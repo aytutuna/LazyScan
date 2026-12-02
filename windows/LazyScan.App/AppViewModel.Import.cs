@@ -179,13 +179,15 @@ public sealed partial class AppViewModel
             // then cleaned up, spooled and added to the queue, or held to be saved at once.
             async Task ImportPage(PhotoFile file, int fileNumber)
             {
-                var (photo, plan) = await Task.Run(() =>
+                var (photo, scanner, plan) = await Task.Run(() =>
                 {
                     var upright = PhotoImport.Oriented(file.Stored, file.Orientation);
-                    return (upright, PhotoImport.Plan(upright, _cornerModel));
+                    var open = _engine.Open(upright);
+                    return (upright, open, open.Plan());
                 }, token);
+                using var _ = scanner;
                 ScannedPage? page = plan.Action == PhotoImportAction.Correct
-                    ? await Task.Run(() => PhotoImport.CorrectedPage(photo, plan.Corners), token)
+                    ? await Task.Run(() => scanner.CorrectedPage(plan.Corners), token)
                     : null;
                 if (page is null)
                 {
@@ -196,7 +198,7 @@ public sealed partial class AppViewModel
                     page = answer switch
                     {
                         { Choice: PhotoCornersChoice.UseCorners, Corners: { } corners } =>
-                            await Task.Run(() => PhotoImport.CorrectedPage(photo, corners) ?? PhotoImport.WholePhotoPage(photo), token),
+                            await Task.Run(() => scanner.CorrectedPage(corners) ?? PhotoImport.WholePhotoPage(photo), token),
                         { Choice: PhotoCornersChoice.WholePhoto } => PhotoImport.WholePhotoPage(photo),
                         _ => null,
                     };

@@ -885,10 +885,10 @@ public sealed partial class AppViewModel : INotifyPropertyChanged
     /// <summary>Makes the QR code of a QR separator sheet.</summary>
     private readonly IQrEncoder _qrEncoder;
     /// <summary>
-    /// Finds the page in an imported photo before the page search does (<see cref="PhotoImport.Plan(RgbaImage, ICornerModel?)"/>);
-    /// null without the model, the page search alone. Twin of the Mac's <c>AppState.cornerModel</c>.
+    /// The Rust scanner: finds the page in an imported photo (<see cref="PhotoScanner.Plan"/>) with the corner model, or the page
+    /// search alone when the model's file is not there. Twin of the Mac's <c>AppState.cornerModel</c>.
     /// </summary>
-    private readonly ICornerModel? _cornerModel;
+    private readonly ScanEngine _engine;
     /// <summary>Opens, shows, shares and copies saved files through Windows (a stand-in in tests).</summary>
     private readonly IFileActions _fileActions;
     private readonly Dispatcher _dispatcher;
@@ -996,7 +996,7 @@ public sealed partial class AppViewModel : INotifyPropertyChanged
                         IOrientationScorer? orientationScorer = null,
                         IBarcodeReader? barcodeReader = null,
                         IQrEncoder? qrEncoder = null,
-                        ICornerModel? cornerModel = null)
+                        ScanEngine? engine = null)
     {
         _dispatcher = Dispatcher.CurrentDispatcher;
         var saved = SettingsStore.Load(out var settingsNotice);
@@ -1025,7 +1025,7 @@ public sealed partial class AppViewModel : INotifyPropertyChanged
         _orientation = orientationScorer ?? new WindowsOrientationScorer(() => Settings.OcrLanguage);
         _barcodes = barcodeReader ?? new ZXingBarcodeReader();
         _qrEncoder = qrEncoder ?? new ZXingQrEncoder();
-        _cornerModel = cornerModel ?? OnnxCornerModel.Load();
+        _engine = engine ?? ScanEngine.Create();
         foreach (var preset in _presetStore.Load()) Presets.Add(preset);
         // Said once at launch, in the error bar, since the status line is overwritten by the scanner search.
         var notices = new[] { settingsNotice, _presetStore.LoadNotice }.OfType<StoreLoadNotice>().Select(n => n.Message).ToList();
@@ -1102,6 +1102,7 @@ public sealed partial class AppViewModel : INotifyPropertyChanged
         FlushSettings();
         StopQueueRecord();
         _spool.Dispose();
+        _engine.Dispose();
         foreach (var backend in _backends.OfType<IDisposable>())
         {
             try

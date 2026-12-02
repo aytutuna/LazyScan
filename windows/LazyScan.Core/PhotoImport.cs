@@ -32,7 +32,7 @@ public readonly record struct PhotoOrientation(int QuarterTurns, bool Mirrored)
     };
 }
 
-/// <summary>What happens to an imported photo (<see cref="PhotoImport.Plan(PhotoDocumentDetection, int, int)"/>).</summary>
+/// <summary>What happens to an imported photo (<see cref="PhotoScanner.Plan"/>).</summary>
 public enum PhotoImportAction
 {
     /// <summary>The page was found clearly: it is cut out along its corners without asking.</summary>
@@ -62,8 +62,8 @@ public enum PhotoReviewReason
 /// </summary>
 /// <param name="Corners">The page's corners in the photo's pixels (upright photo): the page found, else the
 /// best outline seen kept within the photo, else a rectangle inset from the photo's edges.</param>
-public sealed record PhotoImportPlan(PhotoImportAction Action, Quad Corners, PhotoReviewReason Reason,
-                                     PhotoDocumentDetection Detection);
+public sealed record PhotoImportPlan(PhotoImportAction Action, Quad Corners, PhotoReviewReason Reason, double Confidence,
+                                     bool ByModel);
 
 /// <summary>The user's answer in the corner editor.</summary>
 public enum PhotoCornersChoice
@@ -87,15 +87,6 @@ public enum PhotoCornersChoice
 /// </summary>
 public static class PhotoImport
 {
-    /// <summary>A page found with at least this confidence is corrected without asking.</summary>
-    public const double SureConfidence = 0.7;
-    /// <summary>A corner model's page is taken from this confidence up (<see cref="CornerHeatmap"/>: its weakest corner's peak)…</summary>
-    public const double MinModelConfidence = 0.5;
-    /// <summary>
-    /// …and corrected without asking from <see cref="SureConfidence"/> up when the photo's edges back at least
-    /// this share of its weakest side (<see cref="QuadRefinement.Support"/>).
-    /// </summary>
-    public const double MinSureSupport = 0.7;
     /// <summary>The resolution of a page whose paper size is not known (<see cref="PerspectiveCorrector.NominalDpi"/>).</summary>
     public const int NominalDpi = 200;
     /// <summary>The lowest resolution a page from a photo is given (a small photo of a big sheet)…</summary>
@@ -215,79 +206,6 @@ public static class PhotoImport
         return orientation.QuarterTurns % 4 == 0 ? image : image.RotatedQuarterTurns(orientation.QuarterTurns);
     }
 
-    /// <summary>
-    /// What to do with <paramref name="photo"/> (upright): the page looked for, its corners moved onto the
-    /// photo's edges (<see cref="QuadRefiner"/>), then <see cref="Plan(PhotoDocumentDetection, int, int)"/>.
-    /// </summary>
-    public static PhotoImportPlan Plan(RgbaImage photo)
-    {
-        var detection = PhotoDocumentDetector.Detect(photo);
-        if (detection.Quad is { } quad) detection = detection with { Quad = QuadRefiner.Refine(photo, quad).Quad };
-        return Plan(detection, photo.Width, photo.Height);
-    }
-
-    /// <summary>
-    /// What to do with <paramref name="photo"/> (upright) with <paramref name="model"/> tried first: its page
-    /// (<see cref="ModelPlan"/>), else <see cref="Plan(RgbaImage)"/> as without a model.
-    /// </summary>
-    public static PhotoImportPlan Plan(RgbaImage photo, ICornerModel? model) =>
-        (model is not null ? ModelPlan(photo, model) : null) ?? Plan(photo);
-
-    /// <summary>
-    /// The page <paramref name="model"/> finds in <paramref name="photo"/>, taken when its confidence reaches
-    /// <see cref="MinModelConfidence"/> and it is a document page's outline (<see cref="MultiQuadPicker"/>,
-    /// <see cref="CaptureKind.Document"/>) the editor can use; its corners moved onto the photo's edges
-    /// (<see cref="QuadRefiner"/>) and kept within the photo. It is corrected without asking when its
-    /// confidence reaches <see cref="SureConfidence"/>, the edges' support <see cref="MinSureSupport"/> and it
-    /// can be corrected; otherwise the corner editor starts from it (Unsure). Null when no page was found or taken.
-    /// </summary>
-    public static PhotoImportPlan? ModelPlan(RgbaImage photo, ICornerModel model)
-    {
-        if (model.Heatmaps(CornerModelInput.Make(photo)) is not { } heat) return null;
-        if (CornerHeatmap.Decode(heat.Values, heat.Width, heat.Height) is not { } found || found.Confidence < MinModelConfidence) return null;
-        int w = photo.Width, h = photo.Height;
-        var candidate = new QuadCandidate(found.Quad.Scaled(w, h), found.Confidence);
-        var picked = MultiQuadPicker.Pick([candidate], w, h, CaptureKind.Document);
-        if (picked.Count == 0 || !CanUseCorners(picked[0])) return null;
-        var refinement = QuadRefiner.Refine(photo, picked[0]);
-        var corners = ClampedToPhoto(refinement.Quad, w, h);
-        var aspect = PerspectiveCorrector.EstimateAspect(corners, w, h);
-        var detection = new PhotoDocumentDetection(corners, found.Confidence, PhotoDocumentRejection.None, null, aspect,
-                                                   PerspectiveCorrector.MatchPaper(aspect.LongOverShort));
-        bool sure = found.Confidence >= SureConfidence && refinement.Support >= MinSureSupport
-            && PerspectiveCorrector.Plan(corners, w, h) is not null;
-        return sure
-            ? new PhotoImportPlan(PhotoImportAction.Correct, corners, PhotoReviewReason.None, detection)
-            : new PhotoImportPlan(PhotoImportAction.Review, corners, PhotoReviewReason.Unsure, detection);
-    }
-
-    /// <summary>
-    /// What to do with a photo of <paramref name="width"/> × <paramref name="height"/> where the page
-    /// search found <paramref name="detection"/>: a page found with at least <see cref="SureConfidence"/>
-    /// (and that can be corrected) is corrected; anything else is shown in the corner editor, starting
-    /// from the page found, else the best outline seen (kept within the photo), else a rectangle
-    /// <see cref="StartInset"/> in from the photo's edges.
-    /// </summary>
-    public static PhotoImportPlan Plan(PhotoDocumentDetection detection, int width, int height)
-    {
-        if (detection.Quad is { } quad)
-        {
-            bool sure = detection.Confidence >= SureConfidence && PerspectiveCorrector.Plan(quad, width, height) is not null;
-            return sure
-                ? new PhotoImportPlan(PhotoImportAction.Correct, quad, PhotoReviewReason.None, detection)
-                : new PhotoImportPlan(PhotoImportAction.Review, ClampedToPhoto(quad, width, height), PhotoReviewReason.Unsure, detection);
-        }
-        var reason = detection.Rejection switch
-        {
-            PhotoDocumentRejection.CutOff => PhotoReviewReason.CutOff,
-            PhotoDocumentRejection.Ambiguous => PhotoReviewReason.TwoPages,
-            PhotoDocumentRejection.LowConfidence => PhotoReviewReason.Unsure,
-            _ => PhotoReviewReason.NothingFound,
-        };
-        var start = detection.Candidate is { } candidate ? ClampedToPhoto(candidate, width, height) : StartCorners(width, height);
-        return new PhotoImportPlan(PhotoImportAction.Review, start, reason, detection);
-    }
-
     /// <summary>The corners of the whole photo.</summary>
     public static Quad WholePhoto(int width, int height) =>
         new(new PointD(0, 0), new PointD(width, 0), new PointD(width, height), new PointD(0, height));
@@ -363,24 +281,6 @@ public static class PhotoImport
             return CaptureScale.PaperDpi(longSide, regionCode);
         }
         return PageDpi(longSide / Math.Max(inches.Width, inches.Height));
-    }
-
-    /// <summary>
-    /// The page cut out of <paramref name="photo"/> along <paramref name="corners"/> (named again with
-    /// <see cref="Quad.FromCorners"/>), its perspective corrected, at <see cref="PageDpi"/>: a color
-    /// page from a photo (<see cref="PageSource.Photo"/>) whose other version is the photo as it was
-    /// (<see cref="ScannedPage.WithGeometry"/>, <see cref="GeometryBasis.Perspective"/>, the corners
-    /// kept as <see cref="PageGeometry.Quad"/>). Null when the corners outline no page.
-    /// </summary>
-    public static ScannedPage? CorrectedPage(RgbaImage photo, Quad corners, DateTime? createdAt = null)
-    {
-        var named = Quad.FromCorners(corners.Corners);
-        if (PerspectiveCorrector.Correct(photo, named) is not { } corrected) return null;
-        var page = new ScannedPage(photo, PageDpi(corrected.Plan.Dpi), ColorMode.Color, createdAt: createdAt)
-        {
-            Source = PageSource.Photo,
-        };
-        return page.WithGeometry(corrected.Image, new PageGeometry(true, 0, GeometryBasis.Perspective) { Quad = named });
     }
 
     /// <summary>The whole photo as the page (<see cref="WholePhotoDpi"/>), labelled as a photo, with no other version.</summary>

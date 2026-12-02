@@ -176,7 +176,7 @@ public class CapturePageTests
         Assert.Same(captured, step.Apply(captured));
         var cut = new PerspectiveStep().Apply(captured);
         Assert.Same(cut, step.Apply(cut));
-        var imported = PhotoImport.CorrectedPage(PhotoScenes.WoodScene(), PhotoScenes.WoodMap.Corners(PhotoScenes.PageWidth, PhotoScenes.PageHeight))!;
+        var imported = TestScan.CorrectedPage(PhotoScenes.WoodScene(), PhotoScenes.WoodMap.Corners(PhotoScenes.PageWidth, PhotoScenes.PageHeight))!;
         Assert.Same(imported, step.Apply(imported));
     }
 

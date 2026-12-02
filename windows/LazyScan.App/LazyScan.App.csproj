@@ -81,9 +81,9 @@
          Apache-2.0, no dependencies; the core package only, fed the page's gray pixels, so no
          image-binding package is needed. Pinned to an exact version. -->
     <PackageReference Include="ZXing.Net" Version="[0.16.11]" />
-    <!-- The page corner model (Services/OnnxCornerModel.cs), on the CPU. MIT licensed; the same
-         ONNX Runtime release as the Mac and the iPhone. Pinned to an exact version. -->
-    <PackageReference Include="Microsoft.ML.OnnxRuntime" Version="[1.24.2]" />
+    <!-- The page corner model runs on this library, on the CPU, loaded by the Rust scanner (Core's ScanEngine). MIT
+         licensed; the same ONNX Runtime release as the Mac and the iPhone. Pinned to an exact version. -->
+    <PackageReference Include="Microsoft.ML.OnnxRuntime" Version="[1.24.2]" ExcludeAssets="compile;runtime" />
   </ItemGroup>
 
   <!-- DocAligner's FastViT-T8 and its licence, into Models next to the app, from the folder

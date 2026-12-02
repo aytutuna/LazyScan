@@ -97,39 +97,19 @@ public class PhotoImportTests
     public void APageFoundClearlyIsCorrectedWithoutAsking()
     {
         var photo = PhotoScenes.WoodScene();
-        var detection = PhotoDocumentDetector.Detect(photo);
-        Assert.True(detection.Confidence >= PhotoImport.SureConfidence, $"confidence {detection.Confidence:0.000}");
-        var plan = PhotoImport.Plan(photo);
+        var plan = TestScan.Plan(photo);
         Assert.Equal(PhotoImportAction.Correct, plan.Action);
         Assert.Equal(PhotoReviewReason.None, plan.Reason);
-        // The page found, moved onto the photo's edges.
-        Assert.Equal(QuadRefiner.Refine(photo, detection.Quad!.Value).Quad, plan.Corners);
-        Assert.True(plan.Corners.MaxCornerDistance(detection.Quad!.Value) < 1, plan.Corners.ToString());
+        Assert.True(plan.Confidence >= 0.7, $"confidence {plan.Confidence:0.000}");
+        Assert.True(plan.Corners.IsInside(photo.Width, photo.Height), plan.Corners.ToString());
         Assert.Equal("", PhotoImport.ReasonText(plan.Reason));
-    }
-
-    [Fact]
-    public void AnUnsurePageGoesToTheCornerEditorWithItsCorners()
-    {
-        var quad = new Quad(new PointD(40, 30), new PointD(300, 50), new PointD(290, 420), new PointD(30, 400));
-        var unsure = new PhotoDocumentDetection(quad, PhotoImport.SureConfidence - 0.01, PhotoDocumentRejection.None, null, null, null);
-        var plan = PhotoImport.Plan(unsure, 360, 480);
-        Assert.Equal(PhotoImportAction.Review, plan.Action);
-        Assert.Equal(PhotoReviewReason.Unsure, plan.Reason);
-        Assert.Equal(quad, plan.Corners);
-        var sure = unsure with { Confidence = PhotoImport.SureConfidence };
-        Assert.Equal(PhotoImportAction.Correct, PhotoImport.Plan(sure, 360, 480).Action);
-        // An outline seen but not taken is the editor's start too.
-        var low = new PhotoDocumentDetection(null, 0, PhotoDocumentRejection.LowConfidence, quad, null, null);
-        var lowPlan = PhotoImport.Plan(low, 360, 480);
-        Assert.Equal((PhotoImportAction.Review, PhotoReviewReason.Unsure, quad), (lowPlan.Action, lowPlan.Reason, lowPlan.Corners));
     }
 
     [Fact]
     public void APageCutOffByTheFrameStartsFromWhatIsSeenWithinThePhoto()
     {
         var photo = PhotoScenes.CutOffScene();
-        var plan = PhotoImport.Plan(photo);
+        var plan = TestScan.Plan(photo);
         Assert.Equal(PhotoImportAction.Review, plan.Action);
         Assert.Equal(PhotoReviewReason.CutOff, plan.Reason);
         Assert.True(plan.Corners.IsInside(photo.Width, photo.Height), plan.Corners.ToString());
@@ -141,19 +121,16 @@ public class PhotoImportTests
     [Fact]
     public void NoPageOrTwoPagesAskTheUser()
     {
-        var plan = PhotoImport.Plan(PhotoDocumentDetection.Nothing, 360, 480);
-        Assert.Equal((PhotoImportAction.Review, PhotoReviewReason.NothingFound), (plan.Action, plan.Reason));
-        Assert.Equal(PhotoImport.StartCorners(360, 480), plan.Corners);
-        Assert.Equal(new Quad(new PointD(36, 48), new PointD(324, 48), new PointD(324, 432), new PointD(36, 432)), plan.Corners);
+        Assert.Equal(new Quad(new PointD(36, 48), new PointD(324, 48), new PointD(324, 432), new PointD(36, 432)), PhotoImport.StartCorners(360, 480));
         // A table with no page on it: nothing found, or nothing clear enough (the detector may answer either).
         foreach (var scene in new[] { PhotoScenes.NoPageScene(), PhotoScenes.PlainScene() })
         {
-            var asked = PhotoImport.Plan(scene);
+            var asked = TestScan.Plan(scene);
             Assert.Equal(PhotoImportAction.Review, asked.Action);
             Assert.Contains(asked.Reason, new[] { PhotoReviewReason.NothingFound, PhotoReviewReason.Unsure });
             Assert.True(PhotoImport.CanUseCorners(asked.Corners) && asked.Corners.IsInside(scene.Width, scene.Height));
         }
-        var two = PhotoImport.Plan(PhotoScenes.TwoPagesScene());
+        var two = TestScan.Plan(PhotoScenes.TwoPagesScene());
         Assert.Equal((PhotoImportAction.Review, PhotoReviewReason.TwoPages), (two.Action, two.Reason));
         Assert.True(PhotoImport.CanUseCorners(two.Corners));
         foreach (var reason in new[] { PhotoReviewReason.Unsure, PhotoReviewReason.CutOff, PhotoReviewReason.TwoPages, PhotoReviewReason.NothingFound })
@@ -182,10 +159,10 @@ public class PhotoImportTests
         Assert.Equal(200, PhotoImport.WholePhotoDpi(0, 10));
         // A corrected page takes the resolution of the paper size its shape matched.
         var photo = PhotoScenes.WoodScene();
-        var plan = PhotoImport.Plan(photo);
+        var plan = TestScan.Plan(photo);
         var correction = PerspectiveCorrector.Correct(photo, Quad.FromCorners(plan.Corners.Corners))!;
         Assert.Equal(PaperSize.A4, correction.Plan.Paper!.Size);
-        var page = PhotoImport.CorrectedPage(photo, plan.Corners)!;
+        var page = TestScan.CorrectedPage(photo, plan.Corners)!;
         Assert.Equal(PhotoImport.PageDpi(correction.Plan.Dpi), page.Dpi);
     }
 
@@ -193,8 +170,8 @@ public class PhotoImportTests
     public void APageFromAPhotoKeepsThePhotoAsItsOtherVersion()
     {
         var photo = PhotoScenes.WoodScene();
-        var plan = PhotoImport.Plan(photo);
-        var page = PhotoImport.CorrectedPage(photo, plan.Corners)!;
+        var plan = TestScan.Plan(photo);
+        var page = TestScan.CorrectedPage(photo, plan.Corners)!;
         var expected = PerspectiveCorrector.Correct(photo, Quad.FromCorners(plan.Corners.Corners))!.Image;
         Assert.Equal(PhotoScenes.Checksum(expected), PhotoScenes.Checksum(page.Image));
         Assert.Equal(PageSource.Photo, page.Source);
@@ -258,14 +235,14 @@ public class PhotoImportTests
     {
         // Corners dragged around the outline, starting anywhere and either way round, cut out the same page.
         var photo = PhotoScenes.WoodScene();
-        var quad = PhotoImport.Plan(photo).Corners;
-        var expected = PhotoScenes.Checksum(PhotoImport.CorrectedPage(photo, quad)!.Image);
+        var quad = TestScan.Plan(photo).Corners;
+        var expected = PhotoScenes.Checksum(TestScan.CorrectedPage(photo, quad)!.Image);
         var shifted = new Quad(quad.BottomRight, quad.BottomLeft, quad.TopLeft, quad.TopRight);
-        Assert.Equal(expected, PhotoScenes.Checksum(PhotoImport.CorrectedPage(photo, shifted)!.Image));
+        Assert.Equal(expected, PhotoScenes.Checksum(TestScan.CorrectedPage(photo, shifted)!.Image));
         var reversed = new Quad(quad.TopLeft, quad.BottomLeft, quad.BottomRight, quad.TopRight);
-        Assert.Equal(expected, PhotoScenes.Checksum(PhotoImport.CorrectedPage(photo, reversed)!.Image));
+        Assert.Equal(expected, PhotoScenes.Checksum(TestScan.CorrectedPage(photo, reversed)!.Image));
         var line = new Quad(new PointD(0, 0), new PointD(10, 0), new PointD(20, 0), new PointD(30, 0));
-        Assert.Null(PhotoImport.CorrectedPage(photo, line));
+        Assert.Null(TestScan.CorrectedPage(photo, line));
     }
 
     [Fact]
@@ -397,7 +374,7 @@ public class PhotoImportTests
                      PageProcessor.ForPhotoImport(s, new StubScorer(false)).Steps.Select(step => step.Name));
 
         var photo = PhotoScenes.WoodScene();
-        var page = PhotoImport.CorrectedPage(photo, PhotoImport.Plan(photo).Corners)!;
+        var page = TestScan.CorrectedPage(photo, TestScan.Plan(photo).Corners)!;
         var processed = PageProcessor.ForPhotoImport(s).Process([page]).Pages.Single();
         Assert.Equal(page.Id, processed.Id);
         Assert.NotNull(processed.Blank);
@@ -425,7 +402,7 @@ public class PhotoImportTests
         Assert.Equal(["adjust"], processor.Steps.Select(step => step.Name));
 
         var photo = PhotoScenes.WoodScene();
-        var page = PhotoImport.CorrectedPage(photo, PhotoImport.Plan(photo).Corners)!;
+        var page = TestScan.CorrectedPage(photo, TestScan.Plan(photo).Corners)!;
         var processed = processor.Process([page]).Pages.Single();
         Assert.Equal(page.Id, processed.Id);
         Assert.Null(processed.Blank);
@@ -527,7 +504,7 @@ public class PhotoImportTests
     public void TheStatusAfterAScanLeavesPagesFromPhotosToTheImport()
     {
         var photo = PhotoScenes.WoodScene();
-        var fromPhoto = PhotoImport.CorrectedPage(photo, PhotoImport.Plan(photo).Corners)!;
+        var fromPhoto = TestScan.CorrectedPage(photo, TestScan.Plan(photo).Corners)!;
         var scanned = new ScannedPage(photo, 300, ColorMode.Color).WithGeometry(photo, new PageGeometry(true, 2.4, GeometryBasis.PageEdges));
         Assert.Equal("", PageCorrections.ScanNote([fromPhoto]));
         Assert.Equal(" 1 cropped and straightened.", PageCorrections.ScanNote([fromPhoto, scanned]));
