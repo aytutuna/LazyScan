@@ -12,8 +12,26 @@ public sealed class PhotoImportFlowTests
     [CornerModelFact]
     public void ThePagePhotosComeInAsPagesOfTheQueueAndTheCornerEditorIsAskedForTheOthers()
     {
+        var (pages, asked) = Import(null);
+        Assert.All(pages, p => Assert.NotNull(p.Geometry));
+        Assert.True(asked < pages.Count, "The corner model should place most of the pages without asking.");
+    }
+
+    [Fact]
+    public void AScannerThatDoesNotLoadLeavesEveryPhotoToTheCornerEditorAndTheWholePhoto()
+    {
+        var (pages, asked) = Import(() => throw new DllNotFoundException("lazy_scan_ffi.dll"));
+        Assert.Equal(pages.Count, asked);
+        // No page could be cut, so the corners the editor started from were refused and the photo is the page.
+        Assert.All(pages, p => Assert.Null(p.Geometry));
+    }
+
+    private static (IReadOnlyList<ScannedPage> Pages, int Asked) Import(Func<ScanEngine>? engineFactory)
+    {
         string profile = Directory.CreateTempSubdirectory("LazyScan-import-flow-").FullName;
         Exception? failure = null;
+        IReadOnlyList<ScannedPage> result = [];
+        int asked = 0;
         var thread = new Thread(() =>
         {
             string[] names = ["USERPROFILE", "APPDATA", "LOCALAPPDATA"];
@@ -23,13 +41,12 @@ public sealed class PhotoImportFlowTests
             Environment.SetEnvironmentVariable("LOCALAPPDATA", Path.Combine(profile, "AppData", "Local"));
             var dispatcher = Dispatcher.CurrentDispatcher;
             SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext(dispatcher));
-            var model = new AppViewModel();
+            var model = new AppViewModel(engineFactory: engineFactory);
             try
             {
                 model.StartTask(ScanTask.Document);
                 model.Settings.DocumentMultiPage = true;
                 model.SettingsEdited();
-                int asked = 0;
                 model.ReviewPhotoCorners = request =>
                 {
                     asked++;
@@ -48,8 +65,7 @@ public sealed class PhotoImportFlowTests
                 Assert.Empty(model.ErrorMessage ?? "");
                 Assert.Equal(photos.Count, model.ScannedPages.Count);
                 Assert.All(model.ScannedPages, item => Assert.Equal(PageSource.Photo, item.Page.Source));
-                Assert.All(model.ScannedPages, item => Assert.NotNull(item.Page.Geometry));
-                Assert.True(asked < photos.Count, "The corner model should place most of the pages without asking.");
+                result = model.ScannedPages.Select(item => item.Page).ToList();
             }
             catch (Exception e) { failure = e; }
             finally
@@ -64,5 +80,6 @@ public sealed class PhotoImportFlowTests
         try { Directory.Delete(profile, recursive: true); }
         catch (IOException) { }
         if (failure is not null) throw new Exception("The photo import failed.", failure);
+        return (result, asked);
     }
 }

@@ -11,9 +11,13 @@ public sealed class PhotoScanner : IDisposable
     private readonly RgbaImage _photo;
     private readonly PhotoScan? _native;
 
-    internal PhotoScanner(ScanEngine engine, RgbaImage photo)
+    /// <summary>A photo for <paramref name="engine"/>; with none (the scanner did not load) every plan asks for the corners and no page is cut.</summary>
+    public static PhotoScanner Open(ScanEngine? engine, RgbaImage photo) => new(engine, photo);
+
+    internal PhotoScanner(ScanEngine? engine, RgbaImage photo)
     {
         _photo = photo;
+        if (engine is null) return;
         try
         {
             _native = new PhotoScan(engine.Native, ScanEngine.Image(photo));

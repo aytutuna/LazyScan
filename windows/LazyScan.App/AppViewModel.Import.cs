@@ -182,7 +182,7 @@ public sealed partial class AppViewModel
                 var (photo, scanner, plan) = await Task.Run(() =>
                 {
                     var upright = PhotoImport.Oriented(file.Stored, file.Orientation);
-                    var open = _engine.Open(upright);
+                    var open = PhotoScanner.Open(_engine, upright);
                     return (upright, open, open.Plan());
                 }, token);
                 using var _ = scanner;

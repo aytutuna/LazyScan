@@ -886,9 +886,9 @@ public sealed partial class AppViewModel : INotifyPropertyChanged
     private readonly IQrEncoder _qrEncoder;
     /// <summary>
     /// The Rust scanner: finds the page in an imported photo (<see cref="PhotoScanner.Plan"/>) with the corner model, or the page
-    /// search alone when the model's file is not there. Twin of the Mac's <c>AppState.cornerModel</c>.
+    /// search alone when the model's file is not there; null when the scanner did not load. Twin of the Mac's <c>AppState.cornerModel</c>.
     /// </summary>
-    private readonly ScanEngine _engine;
+    private readonly ScanEngine? _engine;
     /// <summary>Opens, shows, shares and copies saved files through Windows (a stand-in in tests).</summary>
     private readonly IFileActions _fileActions;
     private readonly Dispatcher _dispatcher;
@@ -996,7 +996,7 @@ public sealed partial class AppViewModel : INotifyPropertyChanged
                         IOrientationScorer? orientationScorer = null,
                         IBarcodeReader? barcodeReader = null,
                         IQrEncoder? qrEncoder = null,
-                        ScanEngine? engine = null)
+                        Func<ScanEngine>? engineFactory = null)
     {
         _dispatcher = Dispatcher.CurrentDispatcher;
         var saved = SettingsStore.Load(out var settingsNotice);
@@ -1025,7 +1025,15 @@ public sealed partial class AppViewModel : INotifyPropertyChanged
         _orientation = orientationScorer ?? new WindowsOrientationScorer(() => Settings.OcrLanguage);
         _barcodes = barcodeReader ?? new ZXingBarcodeReader();
         _qrEncoder = qrEncoder ?? new ZXingQrEncoder();
-        _engine = engine ?? ScanEngine.Create();
+        try
+        {
+            _engine = engineFactory is null ? ScanEngine.Create() : engineFactory();
+        }
+        catch (Exception)
+        {
+            // The Rust scanner did not load (its library missing, the wrong one, or not what the bindings expect): photos
+            // go to the corner editor and then the whole photo, and the rest of the app runs.
+        }
         foreach (var preset in _presetStore.Load()) Presets.Add(preset);
         // Said once at launch, in the error bar, since the status line is overwritten by the scanner search.
         var notices = new[] { settingsNotice, _presetStore.LoadNotice }.OfType<StoreLoadNotice>().Select(n => n.Message).ToList();
@@ -1102,7 +1110,7 @@ public sealed partial class AppViewModel : INotifyPropertyChanged
         FlushSettings();
         StopQueueRecord();
         _spool.Dispose();
-        _engine.Dispose();
+        _engine?.Dispose();
         foreach (var backend in _backends.OfType<IDisposable>())
         {
             try

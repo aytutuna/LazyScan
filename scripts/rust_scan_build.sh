@@ -24,7 +24,7 @@ for arch in "${archs[@]}"; do
     *) echo "unknown architecture $arch" >&2; exit 1 ;;
   esac
   # The C runtime is linked in: a Store package does not carry the Visual C++ redistributable, and a clean PC may not have it.
-  (cd "$kit/rust" && CARGO_TARGET_DIR="$target" RUSTFLAGS="-C target-feature=+crt-static" cargo build --release -p lazy-scan-ffi --target "$triple")
+  (cd "$kit/rust" && CARGO_TARGET_DIR="$target" RUSTFLAGS="-C target-feature=+crt-static" cargo build --locked --release -p lazy-scan-ffi --target "$triple")
   rm -rf "${out:?}/$arch"
   mkdir -p "$out/$arch"
   cp "$target/$triple/release/lazy_scan_ffi.dll" "$out/$arch/"

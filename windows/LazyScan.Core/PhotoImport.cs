@@ -78,8 +78,8 @@ public enum PhotoCornersChoice
 
 /// <summary>
 /// Importing photos of documents (JPEG, PNG, HEIC… files) as pages of the queue: each photo is
-/// turned upright by its orientation tag, the page is found (<see cref="PhotoDocumentDetector"/>)
-/// and cut out along its corners with its perspective corrected (<see cref="PerspectiveCorrector"/>);
+/// turned upright by its orientation tag, the page is found and cut out along its corners with its
+/// perspective corrected by the Rust scanner (<see cref="PhotoScanner"/>);
 /// when the page is not found clearly the user places the corners (or takes the whole photo). The
 /// page then goes through the clean-up stage like a scan (<see cref="PageProcessor.ForPhotoImport"/>),
 /// with the photo as it was kept as its other version, so one click shows it as photographed. The

@@ -12,7 +12,7 @@ namespace LazyScan.App;
 
 /// <summary>
 /// The corner editor of a photo of a document whose page was not found clearly
-/// (<see cref="PhotoImport.Plan(RgbaImage)"/>): the whole photo with the page's four corners, each
+/// (<see cref="PhotoScanner.Plan"/>): the whole photo with the page's four corners, each
 /// dragged on its own onto a corner of the page (a magnifier shows the photo around the corner being
 /// moved), or moved with the arrow keys. Use corners cuts the page out along them, Use whole
 /// photo takes the photo as it is, and Skip leaves the photo out. Built like the crop editor
