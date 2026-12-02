@@ -10,6 +10,12 @@ public class DocumentGeometryTests
 {
     private static RgbaImage Rgba(GrayImage page) => page.ToRgba();
 
+    private static (RgbaImage Image, PageGeometry Geometry)? Correct(RgbaImage page, bool crop, bool straighten)
+    {
+        using var scan = FlatbedScanner.Open(page, 100);
+        return scan.Correct(crop, straighten);
+    }
+
     // MARK: - The pages are the same on both platforms
 
     [Fact]
@@ -291,7 +297,7 @@ public class DocumentGeometryTests
     public void Correct_SheetOnADarkBackdrop_GivesTheSheetUpright()
     {
         var page = TestPages.SheetOnBackdrop(TestPages.Minus4, 30, 240, 0, 0x5EE70002);
-        var result = DocumentGeometry.Correct(Rgba(page), 100, crop: true, straighten: true)!;
+        var result = Correct(Rgba(page), crop: true, straighten: true)!.Value;
         Assert.True(result.Geometry.Cropped);
         Assert.InRange(result.Geometry.AngleDegrees, TestPages.Minus4.Degrees - 0.3, TestPages.Minus4.Degrees + 0.3);
         Assert.InRange(result.Image.Width, TestPages.SheetWidth - 4, TestPages.SheetWidth + 2);
@@ -306,8 +312,8 @@ public class DocumentGeometryTests
     public void Correct_WhiteSheetOnALid_TrimsTheShadow()
     {
         var page = TestPages.SheetOnBackdrop(TestPages.Plus2, 245, 250, 2, 0x5EE70001);
-        var result = DocumentGeometry.Correct(Rgba(page), 100, crop: true, straighten: true)!;
-        Assert.Equal(GeometryAction.CropStraightened, result.Plan.Action);
+        var result = Correct(Rgba(page), crop: true, straighten: true)!.Value;
+        Assert.True(result.Geometry.Cropped);
         Assert.InRange(result.Image.Width, TestPages.SheetWidth - 4, TestPages.SheetWidth + 2);
         Assert.InRange(result.Image.Height, TestPages.SheetHeight - 4, TestPages.SheetHeight + 2);
         var gray = GrayImage.Luma(result.Image);
@@ -319,16 +325,16 @@ public class DocumentGeometryTests
     public void Correct_NothingAskedOrNothingFound_LeavesThePage()
     {
         var page = Rgba(TestPages.TextPage());
-        Assert.Null(DocumentGeometry.Correct(page, 100, crop: false, straighten: false));
-        Assert.Null(DocumentGeometry.Correct(page, 100, crop: true, straighten: true));
-        Assert.Null(DocumentGeometry.Correct(Rgba(TestPages.NoisyBlank()), 100, crop: true, straighten: true));
+        Assert.Null(Correct(page, crop: false, straighten: false));
+        Assert.Null(Correct(page, crop: true, straighten: true));
+        Assert.Null(Correct(Rgba(TestPages.NoisyBlank()), crop: true, straighten: true));
     }
 
     [Fact]
     public void Correct_TurnedText_KeepsTheScanSizeAndStraightensIt()
     {
         var page = Rgba(TestPages.Turned(TestPages.TextPage(), TestPages.Plus3, 245));
-        var result = DocumentGeometry.Correct(page, 100, crop: false, straighten: true)!;
+        var result = Correct(page, crop: false, straighten: true)!.Value;
         Assert.Equal((850, 1100), (result.Image.Width, result.Image.Height));
         Assert.False(result.Geometry.Cropped);
         var after = DocumentGeometry.EstimateTextLayout(GrayImage.Luma(result.Image));
@@ -352,27 +358,6 @@ public class DocumentGeometryTests
             Assert.True(Math.Abs(dx * Math.Cos(a) + dy * Math.Sin(a)) <= turned.Size.Width / 2 + 1e-9);
             Assert.True(Math.Abs(-dx * Math.Sin(a) + dy * Math.Cos(a)) <= turned.Size.Height / 2 + 1e-9);
         }
-    }
-
-    [Fact]
-    public void EdgeInsets_TrimOnlyDarkLinesAtTheEdge()
-    {
-        var gray = GrayImage.Filled(200, 300, 240);
-        // A 2 px shadow along the left edge; print 10 px in from the right edge.
-        for (int y = 0; y < 300; y++)
-        {
-            gray.Pixels[y * 200] = 150;
-            gray.Pixels[y * 200 + 1] = 170;
-            gray.Pixels[y * 200 + 189] = 20;
-        }
-        Assert.Equal((2, 0, 0, 0), DocumentGeometry.EdgeInsets(gray.ToRgba(), 100));
-    }
-
-    [Fact]
-    public void BorderColor_IsTheRingsMedianPerChannel()
-    {
-        var image = RgbaImage.Filled(100, 100, 10, 20, 30);
-        Assert.Equal(((byte)10, (byte)20, (byte)30), DocumentGeometry.BorderColor(image, 100));
     }
 
     [Fact]

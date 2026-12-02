@@ -106,13 +106,6 @@ public sealed record GeometryPlan(GeometryAction Action, double AngleDegrees, Ge
     public PageGeometry Geometry => new(Action != GeometryAction.Rotate, AngleDegrees, Basis);
 }
 
-/// <summary>A page cropped or straightened (<see cref="DocumentGeometry.Correct"/>).</summary>
-/// <param name="Image">The new pixels.</param>
-/// <param name="Geometry">What was done.</param>
-/// <param name="Plan">The plan carried out, in analysis pixels.</param>
-/// <param name="Region">The area of the scan taken, in its pixels (for a box crop: the sheet before boxing).</param>
-public sealed record GeometryCorrection(RgbaImage Image, PageGeometry Geometry, GeometryPlan Plan, DetectedPhotoRegion Region);
-
 /// <summary>Why no sheet was taken (<see cref="DocumentGeometry.FindPage"/>).</summary>
 public enum PageRejection
 {
@@ -277,77 +270,10 @@ public static class DocumentGeometry
 
     /// <summary>The full-resolution snap of the sheet's edges may move an edge by up to this many analysis pixels.</summary>
     public const double RefineTolerance = 4;
-    /// <summary>The band along each cut edge searched for the sheet's shadow or the backdrop, in inches.</summary>
-    public const double EdgeTrimInches = 0.04;
-    /// <summary>A line along a cut edge darker than the paper inside by more than this (0...1) is shadow or backdrop.</summary>
-    public const double EdgeTrimDrop = 0.03;
 
     /// <summary>"2.4°": the size of a turn, one decimal (halves rounded up).</summary>
     public static string AngleText(double degrees) =>
         Loc.Decimal(Math.Round(Math.Abs(degrees) * 10, MidpointRounding.AwayFromZero) / 10, 1, 1) + "°";
-
-    // MARK: - Correct
-
-    /// <summary>
-    /// <paramref name="image"/>, scanned at <paramref name="dpi"/>, cropped to the sheet
-    /// (<paramref name="crop"/>) and straightened (<paramref name="straighten"/>); null when the
-    /// page stays as it is (nothing asked, nothing found, or not sure).
-    /// </summary>
-    public static GeometryCorrection? Correct(RgbaImage image, int dpi, bool crop, bool straighten)
-    {
-        if (!crop && !straighten) return null;
-        var gray = GrayImage.From(image, dpi);
-        var plan = Plan(gray, crop, straighten);
-        if (plan is null) return null;
-        double scale = gray.Scale > 0 ? gray.Scale : 1;
-        var fill = BorderColor(image, dpi);
-        switch (plan.Action)
-        {
-            case GeometryAction.Rotate:
-            {
-                var region = new DetectedPhotoRegion(
-                    new PointD(image.Width / 2.0, image.Height / 2.0),
-                    new SizeD(Math.Max(image.Width, Math.Ceiling(plan.Canvas.Width / scale)),
-                              Math.Max(image.Height, Math.Ceiling(plan.Canvas.Height / scale))),
-                    plan.AngleDegrees);
-                var turned = image.ExtractRotated(region.Center, region.Size, region.AngleDegrees, fill.R, fill.G, fill.B);
-                return turned is null ? null : new GeometryCorrection(turned, plan.Geometry, plan, region);
-            }
-            default:
-            {
-                var page = plan.Page!;
-                var coarse = new DetectedPhotoRegion(
-                    new PointD(page.Center.X / scale, page.Center.Y / scale),
-                    new SizeD(page.Size.Width / scale, page.Size.Height / scale),
-                    page.AngleDegrees);
-                double background = BackgroundLuminance(gray) / 255.0;
-                var region = Refined(coarse, image, background, RefineTolerance / scale + 2);
-                bool upright = plan.Action == GeometryAction.CropStraightened || Math.Abs(region.AngleDegrees) < MinCorrectionDegrees;
-                RgbaImage? cut = plan.Action == GeometryAction.CropStraightened
-                    ? image.ExtractRotated(region.Center, region.Size, region.AngleDegrees, fill.R, fill.G, fill.B)
-                    : image.Cropped(region.BoundingBox());
-                if (cut is null) return null;
-                // The sheet's edges lie along the cut: trim the shadow or backdrop left along them.
-                if (upright)
-                {
-                    var (left, top, right, bottom) = EdgeInsets(cut, dpi);
-                    if (left + top + right + bottom > 0
-                        && cut.Cropped(new RectD(left, top, cut.Width - left - right, cut.Height - top - bottom)) is { } trimmed)
-                    {
-                        cut = trimmed;
-                        double a = region.AngleDegrees * Math.PI / 180;
-                        double du = (left - right) / 2.0, dv = (top - bottom) / 2.0;
-                        region = new DetectedPhotoRegion(
-                            new PointD(region.Center.X + du * Math.Cos(a) - dv * Math.Sin(a),
-                                       region.Center.Y + du * Math.Sin(a) + dv * Math.Cos(a)),
-                            new SizeD(region.Size.Width - left - right, region.Size.Height - top - bottom),
-                            region.AngleDegrees);
-                    }
-                }
-                return new GeometryCorrection(cut, plan.Geometry, plan, region);
-            }
-        }
-    }
 
     /// <summary>
     /// What to do with the page whose analysis image is <paramref name="gray"/>; null to leave it.
@@ -703,80 +629,6 @@ public static class DocumentGeometry
         bool steady = Math.Abs(du - dw) <= tolerance && Math.Abs(du + dw) <= tolerance
                       && Math.Abs(dv - dh) <= tolerance && Math.Abs(dv + dh) <= tolerance;
         return steady ? refined : coarse;
-    }
-
-    /// <summary>
-    /// The lines along the edges of <paramref name="cut"/> (an upright crop of a sheet, scanned at
-    /// <paramref name="dpi"/>) that are darker than the paper just inside: the sheet's shadow on a
-    /// light lid, or a sliver of a dark backdrop. At most <see cref="EdgeTrimInches"/> per edge, and
-    /// only lines clearly darker (<see cref="EdgeTrimDrop"/>) than the median of the band inside
-    /// them, so print near the edge stays.
-    /// </summary>
-    internal static (int Left, int Top, int Right, int Bottom) EdgeInsets(RgbaImage cut, int dpi)
-    {
-        int w = cut.Width, h = cut.Height;
-        int band = Math.Max(1, (int)Math.Floor(EdgeTrimInches * Math.Max(1, dpi) + 0.5));
-        if (w < 4 * band + 4 || h < 4 * band + 4) return (0, 0, 0, 0);
-        var px = cut.Pixels;
-        // The mean luma (0...255) of a row or a column, over its middle 80 %.
-        double Row(int y)
-        {
-            int x0 = w / 10, x1 = w - w / 10;
-            long sum = 0;
-            for (int x = x0; x < x1; x++) sum += Luma(px, (y * w + x) * 4);
-            return (double)sum / (x1 - x0);
-        }
-        double Column(int x)
-        {
-            int y0 = h / 10, y1 = h - h / 10;
-            long sum = 0;
-            for (int y = y0; y < y1; y++) sum += Luma(px, (y * w + x) * 4);
-            return (double)sum / (y1 - y0);
-        }
-        int Trim(Func<int, double> line)
-        {
-            var inside = new double[band];
-            for (int i = 0; i < band; i++) inside[i] = line(band + i);
-            Array.Sort(inside);
-            double limit = inside[band / 2] - EdgeTrimDrop * 255;
-            int t = 0;
-            while (t < band && line(t) < limit) t++;
-            return t;
-        }
-        return (Trim(i => Column(i)), Trim(i => Row(i)), Trim(i => Column(w - 1 - i)), Trim(i => Row(h - 1 - i)));
-    }
-
-    /// <summary>Rec. 601 luma of the RGBA pixel at <paramref name="i"/>, rounded (0...255).</summary>
-    private static int Luma(byte[] px, int i) => (299 * px[i] + 587 * px[i + 1] + 114 * px[i + 2] + 500) / 1000;
-
-    /// <summary>
-    /// The color of the outer ring (each channel's median) of <paramref name="image"/>, scanned at
-    /// <paramref name="dpi"/>, to fill what a turn uncovers.
-    /// </summary>
-    public static (byte R, byte G, byte B) BorderColor(RgbaImage image, int dpi)
-    {
-        int w = image.Width, h = image.Height;
-        int ring = RingWidth(w, h, Math.Max(1, dpi));
-        var r = new int[256];
-        var g = new int[256];
-        var b = new int[256];
-        int count = 0;
-        var px = image.Pixels;
-        for (int y = 0; y < h; y++)
-        {
-            bool edgeRow = y < ring || y >= h - ring;
-            for (int x = 0; x < w; x++)
-            {
-                if (!edgeRow && x >= ring && x < w - ring) continue;
-                int i = (y * w + x) * 4;
-                r[px[i]]++;
-                g[px[i + 1]]++;
-                b[px[i + 2]]++;
-                count++;
-            }
-        }
-        return (BackgroundMap.Percentile(r, count, 0.5), BackgroundMap.Percentile(g, count, 0.5),
-                BackgroundMap.Percentile(b, count, 0.5));
     }
 
     /// <summary>
