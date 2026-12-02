@@ -14,6 +14,10 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v7
+      - name: LazyKit commit from scripts/kit.pin
+        id: kit
+        shell: bash
+        run: echo "sha=$(tr -d '[:space:]' < scripts/kit.pin)" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 10.0.x
@@ -77,6 +81,22 @@ jobs:
       - name: Fetch the corner model
         shell: bash
         run: bash scripts/fetch_docaligner.sh
+      # The scanner is LazyKit's Rust code at the commit in scripts/kit.pin, loaded through its C# bindings.
+      - uses: actions/checkout@v7
+        with:
+          repository: aytutuna/LazyKit
+          ref: ${{ steps.kit.outputs.sha }}
+          path: kit
+      - uses: dtolnay/rust-toolchain@d5e4d57b030548f435d0befec15ff413a2c60eff # 1.100.0
+        with:
+          targets: aarch64-pc-windows-msvc
+      # fc32e9b is the tag v0.12.0+v0.32.0
+      - name: Install uniffi-bindgen-cs
+        run: cargo install uniffi-bindgen-cs --git https://github.com/NordSecurity/uniffi-bindgen-cs --rev fc32e9bbf91ee66b0b92241f575cbce1bf5e3151 --locked
+      # Both architectures, so the Store package's arm64 library is known to build; the tests run on x64.
+      - name: Build the Rust scanner
+        shell: bash
+        run: bash scripts/rust_scan_build.sh kit .scratch/rust-scan x64 arm64
       # Built first, so the tests do not share the runner's cores with the compiler.
       - name: Build
         run: dotnet build windows/LazyScan.sln -c Release

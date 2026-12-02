@@ -28,4 +28,11 @@
     <PackageReference Include="NTwain" Version="[3.7.6]" />
   </ItemGroup>
 
+  <!-- Core carries the Rust scanner's library for the app; a helper never calls it, so it does not copy it. -->
+  <Target Name="LeaveOutRustScan" AfterTargets="GetCopyToOutputDirectoryItems">
+    <ItemGroup>
+      <AllItemsFullPathWithTargetPath Remove="@(AllItemsFullPathWithTargetPath)" Condition="'%(Filename)%(Extension)' == 'lazy_scan_ffi.dll' Or '%(Filename)%(Extension)' == 'RUST-THIRD-PARTY-NOTICES.txt'" />
+    </ItemGroup>
+  </Target>
+
 </Project>

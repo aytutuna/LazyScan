@@ -5,6 +5,8 @@
     <RootNamespace>LazyScan.Core</RootNamespace>
     <NeutralLanguage>en</NeutralLanguage>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <NoWarn>$(NoWarn);CS8981;CS1591;CS0108;CS0649;CS8618</NoWarn>
     <Description>Platform-neutral core of Lazy Scan: photo detection, image pipeline,
 naming, presets, PDF assembly, and the scanner-backend contract. No UI and no OS-specific
 APIs, usable from any .NET UI stack on any OS; the one package dependency, ProtectedData,
@@ -13,6 +15,17 @@ keeps the companion's sync keys on Windows and is not called elsewhere.</Descrip
 
   <ItemGroup>
     <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="10.0.0" />
+  </ItemGroup>
+
+  <!-- LazyKit's scanner (lazy-scan-ffi) with its C# bindings, made first by scripts/rust_scan_build.sh into RustScanDir. -->
+  <Target Name="NeedRustScan" BeforeTargets="BeforeBuild;BeforeResolveReferences;CoreCompile" Condition="!Exists('$(RustScanDir)/lazy_scan_ffi.dll') Or !Exists('$(RustScanDir)/lazy_scan_ffi.cs')">
+    <Error Text="The Rust scanner is not built: $(RustScanDir) has no lazy_scan_ffi.dll and lazy_scan_ffi.cs. Run scripts/rust_scan_build.sh &lt;LazyKit checkout&gt; .scratch/rust-scan x64, or pass -p:RustScanDir=&lt;folder&gt;." />
+  </Target>
+
+  <ItemGroup>
+    <Compile Include="$(RustScanDir)/lazy_scan_ffi.cs" Link="Generated/lazy_scan_ffi.cs" />
+    <None Include="$(RustScanDir)/lazy_scan_ffi.dll" CopyToOutputDirectory="PreserveNewest" Link="lazy_scan_ffi.dll" />
+    <None Include="$(RustScanDir)/RUST-THIRD-PARTY-NOTICES.txt" CopyToOutputDirectory="PreserveNewest" Link="RUST-THIRD-PARTY-NOTICES.txt" Condition="Exists('$(RustScanDir)/RUST-THIRD-PARTY-NOTICES.txt')" />
   </ItemGroup>
 
   <ItemGroup>

@@ -18,7 +18,8 @@ The app and the helper are published with the shipping languages. The manifest's
 from l10n/out/languages.win.txt, which the publish generates, and the script stops if a language folder is
 missing from the package or the helper's folders differ from the app's.
 
-The corner model (scripts/fetch_docaligner.sh) and THIRD-PARTY-NOTICES.txt must be in the checkout.
+The corner model (scripts/fetch_docaligner.sh) and THIRD-PARTY-NOTICES.txt must be in the checkout, and so must the
+Rust scanner for each architecture asked for (scripts/rust_scan_build.sh <LazyKit checkout> .scratch/rust-scan x64 arm64).
 
 The app is published without a reference to the 32-bit TWAIN helper (SkipTwainHelper), which is published on
 its own for win-x86 and goes into the package's Twain folder. Both packages also get the 64-bit helper
@@ -83,10 +84,19 @@ function Get-LanguageFolders([string] $folder) {
 
 function New-Package([string] $arch, [string] $helper, [string] $helper64) {
     $publish = Join-Path $work "publish-$arch"
-    Publish 'windows\LazyScan.App\LazyScan.App.csproj' "win-$arch" $publish @('-p:SkipTwainHelper=true')
+    $rustScan = Join-Path $root ".scratch\rust-scan\$arch"
+    if (-not (Test-Path (Join-Path $rustScan 'lazy_scan_ffi.dll'))) { throw "$rustScan has no lazy_scan_ffi.dll; run scripts/rust_scan_build.sh for $arch" }
+    Publish 'windows\LazyScan.App\LazyScan.App.csproj' "win-$arch" $publish @('-p:SkipTwainHelper=true', "-p:RustScanDir=$rustScan")
     if (-not (Test-Path (Join-Path $publish 'LazyScan.exe'))) { throw "LazyScan.exe is not in $publish" }
-    foreach ($file in 'Models\fastvit_t8_h_e_bifpn_256_fp32.onnx', 'Models\DocAligner-LICENSE.txt', 'THIRD-PARTY-NOTICES.txt', 'LICENSE.txt', 'ONNXRuntime-THIRD-PARTY-NOTICES.txt') {
+    foreach ($file in 'Models\fastvit_t8_h_e_bifpn_256_fp32.onnx', 'Models\DocAligner-LICENSE.txt', 'THIRD-PARTY-NOTICES.txt', 'LICENSE.txt', 'ONNXRuntime-THIRD-PARTY-NOTICES.txt', 'RUST-THIRD-PARTY-NOTICES.txt', 'lazy_scan_ffi.dll', 'onnxruntime.dll') {
         if (-not (Test-Path (Join-Path $publish $file))) { throw "$file is not in $publish" }
+    }
+    # The corner model runs in the Rust scanner, which loads the onnxruntime.dll beside it; both must be the package's architecture.
+    $wanted = if ($arch -eq 'arm64') { 0xAA64 } else { 0x8664 }
+    foreach ($library in 'lazy_scan_ffi.dll', 'onnxruntime.dll') {
+        $bytes = [IO.File]::ReadAllBytes((Join-Path $publish $library))
+        $machine = [BitConverter]::ToUInt16($bytes, [BitConverter]::ToInt32($bytes, 0x3C) + 4)
+        if ($machine -ne $wanted) { throw "$library in $publish is machine type 0x$($machine.ToString('X')), not the $arch one" }
     }
 
     $list = Join-Path $root 'l10n\out\languages.win.txt'
