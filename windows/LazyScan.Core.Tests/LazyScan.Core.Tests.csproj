@@ -26,6 +26,7 @@
        certificates and trust files from either platform. -->
   <ItemGroup>
     <None Include="..\..\Tests\Fixtures\Escl\**\*" LinkBase="Fixtures\Escl" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\Tests\Fixtures\Flatbed\*.json" LinkBase="Fixtures\Flatbed" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <!-- The plural rules and their CLDR samples, shared with the Swift side. -->

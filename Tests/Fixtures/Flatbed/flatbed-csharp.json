@@ -1,0 +1,46 @@
+{
+  "source": "the C# DocumentGeometry and PhotoDetector of LazyScan main c473acc7 on the scenes of FlatbedScenes.cs; regions and sheets in the scan's pixels, checksums of the RGBA pixels (PhotoScenes.Checksum)",
+  "scenes": [
+    {
+      "name": "text-page", "width": 2550, "height": 3300, "dpi": 300, "sceneChecksum": 926911691,
+      "textLayout": { "axis": "Horizontal", "skew": 2.9999, "confidence": 2.1521, "inkPoints": 46079 },
+      "sheet": { "rejection": "TooSmall", "page": null },
+      "corrections": [
+      { "crop": true, "straighten": true, "result": { "cropped": false, "angle": 2.9999, "basis": "TextLines", "width": 2550, "height": 3300, "checksum": 479950436 } },
+      { "crop": false, "straighten": true, "result": { "cropped": false, "angle": 2.9999, "basis": "TextLines", "width": 2550, "height": 3300, "checksum": 479950436 } },
+      { "crop": true, "straighten": false, "result": null }
+      ],
+      "photos": [
+
+      ]
+    },
+    {
+      "name": "sheet-on-backdrop", "width": 2550, "height": 3300, "dpi": 300, "sceneChecksum": 989080435,
+      "textLayout": { "axis": "Horizontal", "skew": 1.9989, "confidence": 1.9795, "inkPoints": 23690 },
+      "sheet": { "rejection": "None", "page": { "cx": 1275, "cy": 1650, "w": 1815.1031, "h": 2415.0993, "angle": 2 } },
+      "corrections": [
+      { "crop": true, "straighten": true, "result": { "cropped": true, "angle": 2, "basis": "PageEdges", "width": 1799, "height": 2397, "checksum": 3240617664 } },
+      { "crop": false, "straighten": true, "result": { "cropped": false, "angle": 2, "basis": "PageEdges", "width": 2550, "height": 3300, "checksum": 1570181611 } },
+      { "crop": true, "straighten": false, "result": { "cropped": true, "angle": 0, "basis": "PageEdges", "width": 1900, "height": 2478, "checksum": 1811166411 } }
+      ],
+      "photos": [
+
+      ]
+    },
+    {
+      "name": "three-photos", "width": 2550, "height": 3300, "dpi": 300, "sceneChecksum": 3721635957,
+      "textLayout": { "axis": "Unknown", "skew": 0, "confidence": 0, "inkPoints": 0 },
+      "sheet": { "rejection": "TooSmall", "page": null },
+      "corrections": [
+      { "crop": true, "straighten": true, "result": null },
+      { "crop": false, "straighten": true, "result": null },
+      { "crop": true, "straighten": false, "result": null }
+      ],
+      "photos": [
+      { "region": { "cx": 600.022, "cy": 699.9927, "w": 901, "h": 602, "angle": -14.9951 }, "width": 901, "height": 602, "checksum": 1140324966 },
+      { "region": { "cx": 1800.0149, "cy": 800.25, "w": 700, "h": 701, "angle": 0 }, "width": 700, "height": 701, "checksum": 2814284438 },
+      { "region": { "cx": 1099.9423, "cy": 2299.9394, "w": 1002, "h": 702, "angle": 20.0081 }, "width": 1002, "height": 702, "checksum": 2220558044 }
+      ]
+    }
+  ]
+}
