@@ -1192,7 +1192,8 @@ public partial class MainWindow : Window
 
     private void PageSwitch_Changed(object sender, RoutedEventArgs e)
     {
-        if (_syncingPageView) return;
+        // The first button is checked while the markup loads, before the second one exists.
+        if (_syncingPageView || ShowPageButton is null) return;
         if (ShowPageButton.IsChecked == true) ViewModel.ShowPage();
         else ViewModel.ShowPreview();
         RefreshFromViewModel();
