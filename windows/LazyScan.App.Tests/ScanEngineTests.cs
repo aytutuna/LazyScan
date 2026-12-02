@@ -85,6 +85,31 @@ public class ScanEngineTests
         }
     }
 
+    // plans-csharp.json holds what the C# page finder planned for the same frames before the move to Rust (made from main 1086c968).
+    [CornerModelFact]
+    public void TheRustPlanMatchesWhatTheCSharpPageFinderPlanned()
+    {
+        using var engine = ScanEngine.Create();
+        using var json = System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(PageFixtures.Folder, "plans-csharp.json")));
+        var plans = json.RootElement.GetProperty("plans").EnumerateArray().ToList();
+        Assert.Equal(PageFixtures.All().Count, plans.Count);
+        foreach (var expected in plans)
+        {
+            string file = expected.GetProperty("file").GetString()!;
+            var photo = PageFixtures.All().Single(p => p.File == file);
+            using var scanner = engine.Open(PageFixtures.Read(photo));
+            var plan = scanner.Plan();
+            Assert.Equal(expected.GetProperty("action").GetString(), plan.Action.ToString());
+            Assert.Equal(expected.GetProperty("reason").GetString(), plan.Reason.ToString());
+            var corners = expected.GetProperty("corners").EnumerateArray().Select(c => new PointD(c[0].GetDouble(), c[1].GetDouble())).ToArray();
+            for (int i = 0; i < 4; i++)
+            {
+                double off = plan.Corners.Corners[i].DistanceTo(corners[i]);
+                Assert.True(off <= 1.0, $"{file} corner {i} is {off:F2} px from the C# plan");
+            }
+        }
+    }
+
     [CornerModelFact]
     public void OnlyTheLibraryTheAppShipsIsLoaded()
     {

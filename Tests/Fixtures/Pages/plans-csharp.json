@@ -1,0 +1,11 @@
+{
+  "source": "PhotoImport.Plan(photo, model) of LazyScan main 1086c968 (the C# page finder, before the move to the Rust scanner), corners in the upright photo's pixels",
+  "plans": [
+    { "file": "background01-magazine004-0157.jpg", "action": "Correct", "reason": "None", "corners": [[268.888, 120.19], [602.455, 113.451], [634.04, 560.9], [223.753, 588.22]] },
+    { "file": "background02-letter001-0141.jpg", "action": "Correct", "reason": "None", "corners": [[483.886, 139.008], [783.371, 115.23], [872.832, 528.067], [524.399, 569.709]] },
+    { "file": "background03-paper004-0111.jpg", "action": "Correct", "reason": "None", "corners": [[443.568, 111.059], [764.256, 86.905], [892.205, 513.984], [511.151, 574.17]] },
+    { "file": "background04-tax004-0125.jpg", "action": "Review", "reason": "Unsure", "corners": [[585.314, 139.458], [1057.187, 212.916], [970.437, 581.875], [492.8, 447.414]] },
+    { "file": "background05-paper002-0055.jpg", "action": "Review", "reason": "Unsure", "corners": [[429.943, 158.795], [751.696, 106.487], [907.682, 565.281], [550.024, 646.272]] },
+    { "file": "background05-patent002-0045.jpg", "action": "Review", "reason": "Unsure", "corners": [[460.363, 187.805], [761.351, 131.265], [926.158, 555.447], [546.602, 590.26]] }
+  ]
+}
