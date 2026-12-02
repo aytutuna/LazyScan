@@ -55,10 +55,10 @@ UI per platform** architecture:
   to the app; `SavePlan.cs`: several files saved all or nothing), and books and
   magazines (`BookSplitter.cs`: the gutter of an open book found on a spread, which is cut into
   its pages in reading order; `SpineShadow.cs`: the shadow along the spine softened on each page),
-  and photos of documents (`PhotoDocumentDetector.cs`: a page's four corners found in a camera
-  photo; `PerspectiveCorrector.cs` over `Quad.cs` and `Homography.cs`: the page made upright with
-  its perspective corrected; `CaptureStability.cs`: when a held-still page should be taken, and
-  `FrameQuality.cs`: whether its frame is sharp and lit enough; `DocumentEnhancer.cs`: a camera page's
+  and photos of documents (a page's four corners found in a camera photo, moved onto its edges and
+  cut out come from LazyKit's Rust scanner through `Rust/ScanEngine.cs` and `Rust/PhotoScanner.cs`, and so
+  does the shutter's tracker, which the Windows app does not use; `PerspectiveCorrector.cs` over `Quad.cs`
+  and `Homography.cs`: the page made upright with its perspective corrected; `DocumentEnhancer.cs`: a camera page's
   lighting evened out, the paper white and the print black;
   `PhotoImport.cs`: importing photos of documents as pages; the camera geometry shared with the
   iPhone app: `PerspectiveWarp.cs`, the reference warp of camera pages, `CaptureScale.cs`, a
@@ -497,7 +497,9 @@ nothing to Core; the page finder without Vision (`QuadFinder`) and an import tha
 Windows are later (I17).
 
 **The camera's automatic shutter and clean-up (I9, shared with the iPhone app, no Windows screen
-yet).** `FrameQuality` measures a live frame over the page found in it: how sharp (the variance of the
+yet).** The Windows copies of `FrameQuality`, `CaptureStability`, `PhotoDocumentDetector`, `QuadRefiner`
+and the corner model's decoding are gone: LazyKit's Rust scanner (`lazy-scan`) does that work, and
+the paragraphs below describe it as the Swift package has it. `FrameQuality` measures a live frame over the page found in it: how sharp (the variance of the
 luma's Laplacian) and how bright (its mean luma), from integer sums, so both platforms read the same
 numbers; `CaptureStability` takes a page held still only from a frame at least 40 sharp and 50 bright
 (`Judge`; thresholds to be tuned on real phones), and `MarkCaptured` counts a page taken by hand as

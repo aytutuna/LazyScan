@@ -11,7 +11,7 @@ namespace LazyScan.Core;
 /// are in the image, not which way up the page's text reads. Near the turn where two edges'
 /// midpoints are equally high (a W × H sheet turned by atan(H / W)), a slight turn names the
 /// corners from the next edge: to tell whether two quads are the same outline, compare them from
-/// every starting corner (<see cref="CaptureStability.Movement"/>), not corner by corner.
+/// every starting corner, not corner by corner.
 /// </summary>
 public readonly record struct Quad(PointD TopLeft, PointD TopRight, PointD BottomRight, PointD BottomLeft)
 {
