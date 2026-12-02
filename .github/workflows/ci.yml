@@ -113,6 +113,12 @@ jobs:
           LAZYSCAN_REQUIRE_WIA: '1'
           # The corner model was fetched above; its test must find it, never be skipped.
           LAZYSCAN_REQUIRE_CORNER_MODEL: '1'
+      # The published program opens its main window on empty settings and keeps running.
+      - name: Publish the program
+        run: dotnet publish windows/LazyScan.App/LazyScan.App.csproj -c Release -r win-x64 --self-contained -o "$env:RUNNER_TEMP\publish-x64" -p:SkipTwainHelper=true -p:L10nShip=true
+      - name: Start the program
+        shell: powershell
+        run: ./scripts/check_start.ps1 -Exe (Join-Path $env:RUNNER_TEMP 'publish-x64\LazyScan.exe')
       # Packs the Store upload with a placeholder identity so a manifest or makeappx break shows here
       # instead of at submission. The package stays in the runner's temp folder and is not uploaded.
       - name: Pack the Store package
