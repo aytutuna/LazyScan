@@ -16,18 +16,18 @@ permissions:
 jobs:
   bench:
     # The same image, Xcode and simulator choice as the ios job in ci.yml.
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 150
     steps:
       - uses: actions/checkout@v7
-      - name: Select Xcode 26.6
-        run: sudo xcode-select -s /Applications/Xcode_26.6.app
+      - name: Select Xcode 27.2
+        run: sudo xcode-select -s /Applications/Xcode_27.2.app
       - name: Fetch the corner model
         run: bash scripts/fetch_docaligner.sh
       - name: Pick the simulator
         id: simulator
         env:
-          IOS_RUNTIME: '26.5'
+          IOS_RUNTIME: '27.2'
           IOS_DEVICE: iPhone 17
         run: |
           set -euo pipefail
