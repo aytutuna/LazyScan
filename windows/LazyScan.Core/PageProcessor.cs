@@ -124,7 +124,7 @@ public sealed class EnhanceStep(DocumentEnhanceMode? mode, double threshold = Do
 }
 
 /// <summary>
-/// Crops the page to the sheet and straightens it (<see cref="DocumentGeometry.Correct"/>), keeping
+/// Crops the page to the sheet and straightens it (<see cref="FlatbedScanner.Correct"/>), keeping
 /// the page as it was as the other version (<see cref="ScannedPage.WithGeometry"/>); a page the
 /// analysis is not sure about stays as it is, and so does a page from a camera or a photo
 /// (<see cref="ScannedPage.Capture"/>, <see cref="GeometryBasis.Perspective"/>), which was cut out
@@ -140,7 +140,9 @@ public sealed class GeometryStep(bool crop, bool straighten) : IPageStep
     public ScannedPage Apply(ScannedPage page)
     {
         if (page.Capture is not null || page.Geometry?.Basis == GeometryBasis.Perspective) return page;
-        return DocumentGeometry.Correct(page.Image, page.Dpi, Crop, Straighten) is { } corrected
+        if (!Crop && !Straighten) return page;
+        using var scan = FlatbedScanner.Open(page.Image, page.Dpi);
+        return scan.Correct(Crop, Straighten) is { } corrected
             ? page.WithGeometry(corrected.Image, corrected.Geometry)
             : page;
     }
@@ -751,10 +753,12 @@ public sealed class PageProcessor(IReadOnlyList<IPageStep> steps,
     /// A scanner's spread turned level by the slant of its sheet or its text; a camera's, which was straightened
     /// when it was cut out, and a spread the analysis is not sure about stay as they are.
     /// </summary>
-    private static ScannedPage StraightenedSpread(ScannedPage page) =>
-        page.Capture is null && DocumentGeometry.Correct(page.Image, page.Dpi, crop: false, straighten: true) is { } turned
-            ? page.WithImage(turned.Image)
-            : page;
+    private static ScannedPage StraightenedSpread(ScannedPage page)
+    {
+        if (page.Capture is not null) return page;
+        using var scan = FlatbedScanner.Open(page.Image, page.Dpi);
+        return scan.Correct(crop: false, straighten: true) is { } turned ? page.WithImage(turned.Image) : page;
+    }
 
     /// <summary>Every step on <paramref name="page"/>, in order.</summary>
     private ScannedPage RunSteps(ScannedPage page, CancellationToken token) => Run(Steps, page, token);

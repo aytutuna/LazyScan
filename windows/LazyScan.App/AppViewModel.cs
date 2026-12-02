@@ -2440,13 +2440,14 @@ public sealed partial class AppViewModel : INotifyPropertyChanged
             MinPhotoSideInches = s.PhotoMinSideInches,
             EdgeInsetPixels = s.PhotoCropInsetPixels,
         };
-        var regions = PhotoDetector.DetectRegions(page.Image, page.Dpi, options);
+        using var scan = FlatbedScanner.Open(page.Image, page.Dpi);
+        var regions = scan.DetectPhotoRegions(options);
         if (regions.Count == 0) return [WholePagePhoto(page)];
         var photos = new List<DetectedPhoto>();
         foreach (var region in regions)
         {
             token.ThrowIfCancellationRequested();
-            if (PhotoDetector.ExtractPhoto(page.Image, region, s.PhotoAutoDeskew) is { } image)
+            if (scan.ExtractPhoto(region, s.PhotoAutoDeskew) is { } image)
             {
                 var photo = new DetectedPhoto(region, image, page.Dpi, sourcePageId: page.Id, colorMode: page.ColorMode);
                 // Only a region that needs no turning is cut from the 16-bit data as well.
@@ -2864,7 +2865,7 @@ public sealed partial class AppViewModel : INotifyPropertyChanged
                     // A receipt is cut out upright and cleaned up again, as it was found.
                     var image = receipt
                         ? ReceiptDetector.ExtractEnhanced(source, edited, dpi)
-                        : PhotoDetector.ExtractPhoto(source, edited, deskew);
+                        : FlatbedScanner.Extract(source, edited, deskew);
                     return image is null
                         ? ((RgbaImage, BitmapSource)?)null
                         : (image, WpfImageCodec.ToThumbnail(image, PhotoItem.ThumbnailMaxSide));
@@ -2936,7 +2937,7 @@ public sealed partial class AppViewModel : INotifyPropertyChanged
             {
                 result = await Task.Run(() =>
                 {
-                    var image = PhotoDetector.ExtractPhoto(source, added, deskew);
+                    var image = FlatbedScanner.Extract(source, added, deskew);
                     return image is null
                         ? ((RgbaImage, BitmapSource)?)null
                         : (image, WpfImageCodec.ToThumbnail(image, PhotoItem.ThumbnailMaxSide));

@@ -210,7 +210,8 @@ public static class OrientationDecision
         clock ??= MonotonicSeconds;
         double start = clock();
         token.ThrowIfCancellationRequested();
-        var layout = DocumentGeometry.EstimateTextLayout(GrayImage.From(image, dpi));
+        TextLayout layout;
+        using (var scan = FlatbedScanner.Open(image, dpi)) layout = scan.EstimateTextLayout();
         var candidates = Candidates(layout);
         var scores = new List<CandidateScore>();
         OrientationCheck Done(OrientationVerdict verdict, int turns = 0) =>
