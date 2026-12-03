@@ -103,56 +103,6 @@ public sealed class BackgroundMap
     }
 
     /// <summary>
-    /// Each tile replaced by the brightest of itself and its eight neighbors, so a tile covered
-    /// mostly by ink or a dark mark still gets the paper around it.
-    /// </summary>
-    public BackgroundMap MaxSmoothed()
-    {
-        var output = new byte[Tiles.Length];
-        for (int ty = 0; ty < Rows; ty++)
-        {
-            for (int tx = 0; tx < Columns; tx++)
-            {
-                byte best = 0;
-                for (int ny = Math.Max(0, ty - 1); ny <= Math.Min(Rows - 1, ty + 1); ny++)
-                {
-                    for (int nx = Math.Max(0, tx - 1); nx <= Math.Min(Columns - 1, tx + 1); nx++)
-                    {
-                        best = Math.Max(best, Tiles[ny * Columns + nx]);
-                    }
-                }
-                output[ty * Columns + tx] = best;
-            }
-        }
-        return new BackgroundMap(X, Y, Width, Height, Columns, Rows, output);
-    }
-
-    /// <summary>
-    /// Each tile replaced by the darkest of itself and its eight neighbors (the counterpart of
-    /// <see cref="MaxSmoothed"/>).
-    /// </summary>
-    public BackgroundMap MinSmoothed()
-    {
-        var output = new byte[Tiles.Length];
-        for (int ty = 0; ty < Rows; ty++)
-        {
-            for (int tx = 0; tx < Columns; tx++)
-            {
-                byte least = 255;
-                for (int ny = Math.Max(0, ty - 1); ny <= Math.Min(Rows - 1, ty + 1); ny++)
-                {
-                    for (int nx = Math.Max(0, tx - 1); nx <= Math.Min(Columns - 1, tx + 1); nx++)
-                    {
-                        least = Math.Min(least, Tiles[ny * Columns + nx]);
-                    }
-                }
-                output[ty * Columns + tx] = least;
-            }
-        }
-        return new BackgroundMap(X, Y, Width, Height, Columns, Rows, output);
-    }
-
-    /// <summary>
     /// Tiles much darker than the paper beside them filled in from it: a tile darker than
     /// <paramref name="share"/> of the brightest of its eight neighbors takes that neighbor's value,
     /// pass after pass (each pass reading the one before), until no tile changes or as many passes as
@@ -250,30 +200,6 @@ public sealed class BackgroundMap
         double top = Lerp(Tiles[_y0[ay] * Columns + _x0[ax]], Tiles[_y0[ay] * Columns + _x1[ax]], _fx[ax]);
         double bottom = Lerp(Tiles[_y1[ay] * Columns + _x0[ax]], Tiles[_y1[ay] * Columns + _x1[ax]], _fx[ax]);
         return top + (bottom - top) * _fy[ay];
-    }
-
-    /// <summary>
-    /// The ink of the area: 1 where a pixel is darker than (1 − <paramref name="contrast"/>) of
-    /// the background there, 0 elsewhere. One byte per pixel, Width × Height, row-major.
-    /// </summary>
-    public byte[] InkMask(GrayImage gray, double contrast)
-    {
-        double keep = 1 - contrast;
-        var mask = new byte[Width * Height];
-        for (int ay = 0; ay < Height; ay++)
-        {
-            int row = (Y + ay) * gray.Width + X;
-            int t0 = _y0[ay] * Columns, t1 = _y1[ay] * Columns;
-            double fy = _fy[ay];
-            for (int ax = 0; ax < Width; ax++)
-            {
-                double top = Lerp(Tiles[t0 + _x0[ax]], Tiles[t0 + _x1[ax]], _fx[ax]);
-                double bottom = Lerp(Tiles[t1 + _x0[ax]], Tiles[t1 + _x1[ax]], _fx[ax]);
-                double background = top + (bottom - top) * fy;
-                if (gray.Pixels[row + ax] < background * keep) mask[ay * Width + ax] = 1;
-            }
-        }
-        return mask;
     }
 
     private static double Lerp(byte a, byte b, double t) => a + (b - a) * t;

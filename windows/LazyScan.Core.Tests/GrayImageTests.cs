@@ -125,44 +125,4 @@ public class GrayImageTests
         Assert.Equal(100, map.ValueAt(500, 500)); // outside: the nearest edge of the area
     }
 
-    [Fact]
-    public void MaxSmoothed_TakesTheBrightestNeighbor_ClampedBelow_RaisesTheFloor()
-    {
-        // 3 × 3 tiles of 10 px with values 10, 20, … 90 row by row.
-        var pixels = new byte[30 * 30];
-        for (int y = 0; y < 30; y++)
-        {
-            for (int x = 0; x < 30; x++) pixels[y * 30 + x] = (byte)(10 * (1 + (y / 10) * 3 + x / 10));
-        }
-        var map = BackgroundMap.Estimate(new GrayImage(30, 30, pixels), 0, 0, 30, 30, 10)!;
-        Assert.Equal(new byte[] { 10, 20, 30, 40, 50, 60, 70, 80, 90 }, map.Tiles);
-        Assert.Equal(50, map.MedianTile());
-        Assert.Equal(new byte[] { 50, 60, 60, 80, 90, 90, 80, 90, 90 }, map.MaxSmoothed().Tiles);
-        Assert.Equal(new byte[] { 10, 10, 20, 10, 10, 20, 40, 40, 50 }, map.MinSmoothed().Tiles);
-        Assert.Equal(new byte[] { 45, 45, 45, 45, 50, 60, 70, 80, 90 }, map.ClampedBelow(45).Tiles);
-        Assert.Equal(new byte[] { 10, 20, 30, 40, 50, 60, 70, 80, 90 }, map.Tiles); // unchanged
-    }
-
-    [Fact]
-    public void InkMask_MarksPixelsClearlyDarkerThanThePaper()
-    {
-        // Paper 200: 141 is 70.5 % of it (not ink), 139 is 69.5 % (ink).
-        var pixels = Enumerable.Repeat((byte)200, 40 * 40).ToArray();
-        pixels[5 * 40 + 5] = 141;
-        pixels[5 * 40 + 6] = 139;
-        pixels[30 * 40 + 30] = 0;
-        var gray = new GrayImage(40, 40, pixels);
-        var map = BackgroundMap.Estimate(gray, 0, 0, 40, 40, 20)!;
-        var mask = map.InkMask(gray, 0.30);
-        Assert.Equal(2, mask.Count(b => b == 1));
-        Assert.Equal(1, mask[5 * 40 + 6]);
-        Assert.Equal(1, mask[30 * 40 + 30]);
-        Assert.Equal(0, mask[5 * 40 + 5]);
-        // A map of part of the image: the mask covers that part only.
-        var part = BackgroundMap.Estimate(gray, 20, 20, 20, 20, 10)!;
-        var partMask = part.InkMask(gray, 0.30);
-        Assert.Equal(400, partMask.Length);
-        Assert.Equal(1, partMask[10 * 20 + 10]);
-        Assert.Equal(1, partMask.Count(b => b == 1));
-    }
 }

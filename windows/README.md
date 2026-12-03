@@ -37,8 +37,8 @@ UI per platform** architecture:
   scanners; see [Network scanners](#network-scanners-escl). Device merging (`DeviceMerge.cs`: one row per physical
   scanner, whichever backends list it) is shared with macOS. So is the page clean-up stage
   (`PageProcessor.cs`: the steps every scanned page goes through before it is queued) and the
-  image toolkit it works with (`GrayImage.cs`, `BackgroundMap.cs`, `MaskOps.cs` next to
-  `RgbaImage.cs`), starting with blank-page detection (`BlankPageDetector.cs`), crop and
+  image toolkit it works with (`GrayImage.cs`, `BackgroundMap.cs` next to
+  `RgbaImage.cs`), starting with blank-page detection (the Rust scanner through `Rust/PageScanner.cs`), crop and
   straighten (the Rust scanner through `Rust/FlatbedScanner.cs`) and rotating pages upright (`Orientation.cs`: which way up a
   page reads; the reading itself is the platform's OCR), the ID card task (`IdCard.cs`, with `Rust/CardScanner.cs`: finding the card on the
   glass, laying both sides out at real size and drawing the page), copy and print
@@ -50,21 +50,21 @@ UI per platform** architecture:
   reading its text with the review's Rotate undoing it, cleaning up faded thermal
   print, and reading the receipt's date from its text for the `{docdate}` file name, shown and editable in the review; Scan more in the review adds the next scan's receipts, and Join with previous makes two pieces one receipt), splitting a
   stack into documents (`DocumentSplitter.cs`; `PatchCode.cs`: separator sheets with patch codes,
-  read and drawn for printing; `Barcodes.cs`: barcode and QR separator sheets, the name a code gives
+  drawn for printing and read by `Rust/PageScanner.cs`; `Barcodes.cs`: barcode and QR separator sheets, the name a code gives
   a document, the QR sheet drawn for printing and Code 39 for the demo, with the reading itself left
   to the app; `SavePlan.cs`: several files saved all or nothing), and books and
   magazines (`BookSplitter.cs`, with `Rust/BookScanner.cs`: the gutter of an open book found on a spread, which is cut into
-  its pages in reading order; `SpineShadow.cs`: the shadow along the spine softened on each page),
+  its pages in reading order; the shadow along the spine softened on each page by `Rust/PageScanner.cs`),
   and photos of documents (a page's four corners found in a camera photo, moved onto its edges and
   cut out come from LazyKit's Rust scanner through `Rust/ScanEngine.cs` and `Rust/PhotoScanner.cs`, and so
   does the shutter's tracker, which the Windows app does not use; `PerspectiveCorrector.cs` over `Quad.cs`
-  and `Homography.cs`: the page made upright with its perspective corrected; `DocumentEnhancer.cs`: a camera page's
+  and `Homography.cs`: the page made upright with its perspective corrected; `Rust/PageScanner.cs`: a camera page's
   lighting evened out, the paper white and the print black;
   `PhotoImport.cs`: importing photos of documents as pages; the camera geometry shared with the
-  iPhone app: `PerspectiveWarp.cs`, the reference warp of camera pages, `CaptureScale.cs`, a
+  iPhone app: `CaptureScale.cs`, a
   captured page's real size and what the camera recorded about it, `MultiQuadPicker.cs`, the
   objects picked from one shot, `CaptureObjects.cs`, those objects as pages (with `PhotoReview`, the
-  photo review's title and Save button), and `GlareDetector.cs`, glare on a card or a glossy print),
+  photo review's title and Save button), and glare on a card or a glossy print, measured by `Rust/PageScanner.cs`),
   and the phone companion (`Companion/`:
   the certificate pin `SpkiFingerprint.cs`, the pairing code `PairingUri.cs`, the one-time pairing
   window `PairingSession.cs`, the paired phones `PairedDeviceStore.cs`, the HTTP subset
