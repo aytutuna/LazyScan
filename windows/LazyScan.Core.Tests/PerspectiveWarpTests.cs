@@ -27,6 +27,12 @@ public class PerspectiveWarpTests
         return new RgbaImage(w, h, p);
     }
 
+    private static RgbaImage? Warp(RgbaImage photo, Quad quad, int width, int height)
+    {
+        using var scan = PageScanner.Open(photo, 300);
+        return scan.Warp(quad, width, height);
+    }
+
     private static Quad Q(double x0, double y0, double x1, double y1, double x2, double y2, double x3, double y3) =>
         new(new PointD(x0, y0), new PointD(x1, y1), new PointD(x2, y2), new PointD(x3, y3));
 
@@ -123,19 +129,19 @@ public class PerspectiveWarpTests
     [Fact]
     public void WarpedBytesAreTheSameOnBothPlatforms()
     {
-        var supersampled = PerspectiveWarp.Warp(Fixture(96, 72), Q(10.25, 6.5, 85.75, 12, 80.5, 66.25, 6, 60.75), 40, 30)!;
+        var supersampled = Warp(Fixture(96, 72), Q(10.25, 6.5, 85.75, 12, 80.5, 66.25, 6, 60.75), 40, 30)!;
         Assert.Equal(0xA255D919u, PhotoScenes.Checksum(supersampled));
         Assert.Equal(new byte[] { 209, 163, 155, 255 }, Pixel(supersampled, 0, 0));
         Assert.Equal(new byte[] { 55, 130, 69, 255 }, Pixel(supersampled, 7, 5));
         Assert.Equal(new byte[] { 227, 174, 62, 255 }, Pixel(supersampled, 19, 13));
 
-        var prefiltered = PerspectiveWarp.Warp(Fixture(240, 180), Q(20.5, 15.25, 220, 30.75, 205.25, 170.5, 12, 150), 48, 36)!;
+        var prefiltered = Warp(Fixture(240, 180), Q(20.5, 15.25, 220, 30.75, 205.25, 170.5, 12, 150), 48, 36)!;
         Assert.Equal(0xB7EA788Du, PhotoScenes.Checksum(prefiltered));
         Assert.Equal(new byte[] { 161, 131, 90, 255 }, Pixel(prefiltered, 0, 0));
         Assert.Equal(new byte[] { 154, 162, 139, 255 }, Pixel(prefiltered, 7, 5));
         Assert.Equal(new byte[] { 142, 201, 145, 255 }, Pixel(prefiltered, 19, 13));
 
-        var enlarged = PerspectiveWarp.Warp(Fixture(32, 24), Q(-4, -3, 30, 1, 36, 26, 2, 22), 50, 40)!;
+        var enlarged = Warp(Fixture(32, 24), Q(-4, -3, 30, 1, 36, 26, 2, 22), 50, 40)!;
         Assert.Equal(0x685B8D2Eu, PhotoScenes.Checksum(enlarged));
         Assert.Equal(new byte[] { 255, 255, 255, 255 }, Pixel(enlarged, 0, 0));
         Assert.Equal(new byte[] { 46, 32, 0, 255 }, Pixel(enlarged, 7, 5));
@@ -143,69 +149,13 @@ public class PerspectiveWarpTests
     }
 
     [Fact]
-    public void ThePrefilterStartsAboveTwiceSmallerAndTakesTheWholePart()
-    {
-        var quad = Q(20.5, 15.25, 220, 30.75, 205.25, 170.5, 12, 150);
-        Assert.Equal(4, PerspectiveWarp.PrefilterFactor(quad, 48, 36));
-        Assert.Equal(1, PerspectiveWarp.PrefilterFactor(quad, 120, 90));
-        Assert.Equal(2, PerspectiveWarp.PrefilterFactor(quad, 90, 60));
-        Assert.Equal(1, PerspectiveWarp.PrefilterFactor(quad, 400, 300));
-        Assert.Equal(1, PerspectiveWarp.PrefilterFactor(quad, 0, 36));
-        // Exactly twice smaller is not more than twice.
-        var square = Q(0, 0, 100, 0, 100, 100, 0, 100);
-        Assert.Equal(1, PerspectiveWarp.PrefilterFactor(square, 50, 50));
-        Assert.Equal(2, PerspectiveWarp.PrefilterFactor(square, 49, 49));
-        Assert.Equal(3, PerspectiveWarp.PrefilterFactor(square, 33, 50));
-    }
-
-    [Fact]
-    public void BoxReducedAveragesWholeAndEdgeBlocksRoundingHalfUp()
-    {
-        // 5 × 3, blocks of 2: a 3 × 2 result whose last column and row hold fewer pixels.
-        var p = new byte[5 * 3 * 4];
-        for (int i = 0; i < 15; i++)
-        {
-            p[i * 4] = (byte)(i * 10);
-            p[i * 4 + 1] = (byte)(i % 2);
-            p[i * 4 + 2] = 255;
-            p[i * 4 + 3] = (byte)(i == 0 ? 0 : 255);
-        }
-        var reduced = PerspectiveWarp.BoxReduced(new RgbaImage(5, 3, p), 2);
-        Assert.Equal(3, reduced.Width);
-        Assert.Equal(2, reduced.Height);
-        // Block (0, 0): pixels 0, 1, 5, 6 → R (0 + 10 + 50 + 60) / 4 = 30, G (0 + 1 + 1 + 0) / 4 = 0.5 → 1, A 765 / 4 = 191.25 → 191.
-        Assert.Equal(new byte[] { 30, 1, 255, 191 }, Pixel(reduced, 0, 0));
-        // Block (2, 0): pixels 4 and 9 → R 65, G (0 + 1) / 2 → 1.
-        Assert.Equal(new byte[] { 65, 1, 255, 255 }, Pixel(reduced, 2, 0));
-        // Block (1, 1): pixels 12 and 13 → R 125, G 0.5 → 1.
-        Assert.Equal(new byte[] { 125, 1, 255, 255 }, Pixel(reduced, 1, 1));
-        // Block (2, 1): pixel 14 alone.
-        Assert.Equal(new byte[] { 140, 0, 255, 255 }, Pixel(reduced, 2, 1));
-        var image = Fixture(7, 5);
-        Assert.Same(image, PerspectiveWarp.BoxReduced(image, 1));
-    }
-
-    [Fact]
-    public void WithoutPrefilterTheWarpIsTheCorrectorsOwn()
-    {
-        var photo = Fixture(96, 72);
-        var quad = Q(10.25, 6.5, 85.75, 12, 80.5, 66.25, 6, 60.75);
-        var options = new PerspectiveOptions { OutputWidth = 40, OutputHeight = 30, SnapToPaper = false };
-        var plan = PerspectiveCorrector.Plan(quad, 96, 72, options)!;
-        Assert.Equal(PerspectiveCorrector.Warp(photo, plan, options).Pixels, PerspectiveWarp.Warp(photo, quad, 40, 30)!.Pixels);
-        var dark = new PerspectiveOptions { FillR = 10, FillG = 20, FillB = 30 };
-        var filled = PerspectiveWarp.Warp(Fixture(32, 24), Q(-4, -3, 30, 1, 36, 26, 2, 22), 50, 40, dark)!;
-        Assert.Equal(new byte[] { 10, 20, 30, 255 }, Pixel(filled, 0, 0));
-    }
-
-    [Fact]
     public void NoWarpForAnOutlineThatIsNotConvexOrASizeOutOfRange()
     {
         var photo = Fixture(32, 24);
-        Assert.Null(PerspectiveWarp.Warp(photo, Q(0, 0, 30, 0, 10, 5, 0, 20), 10, 10));
-        Assert.Null(PerspectiveWarp.Warp(photo, Q(0, 20, 30, 20, 30, 0, 0, 0), 10, 10)); // counterclockwise
-        Assert.Null(PerspectiveWarp.Warp(photo, Q(0, 0, 30, 0, 30, 20, 0, 20), 0, 10));
-        Assert.Null(PerspectiveWarp.Warp(photo, Q(0, 0, 30, 0, 30, 20, 0, 20), 10, PerspectiveCorrector.MaxOutputSide + 1));
+        Assert.Null(Warp(photo, Q(0, 0, 30, 0, 10, 5, 0, 20), 10, 10));
+        Assert.Null(Warp(photo, Q(0, 20, 30, 20, 30, 0, 0, 0), 10, 10)); // counterclockwise
+        Assert.Null(Warp(photo, Q(0, 0, 30, 0, 30, 20, 0, 20), 0, 10));
+        Assert.Null(Warp(photo, Q(0, 0, 30, 0, 30, 20, 0, 20), 10, PerspectiveCorrector.MaxOutputSide + 1));
     }
 
     // MARK: - Round trip
@@ -220,8 +170,7 @@ public class PerspectiveWarpTests
         var photoCorners = Quad.FromCorners([back.Map(new PointD(0, 0)), back.Map(new PointD(640, 0)),
                                              back.Map(new PointD(640, 480)), back.Map(new PointD(0, 480))]);
         Assert.True(photoCorners.IsConvex);
-        var table = new PerspectiveOptions { FillR = 40, FillG = 40, FillB = 40 };
-        var photo = PerspectiveWarp.Warp(page, photoCorners, 640, 480, table)!;
+        var photo = Warp(page, photoCorners, 640, 480)!;
 
         // The page's corners land where the map says, within 1 px.
         foreach (var (x, y) in DotCenters)
@@ -232,7 +181,7 @@ public class PerspectiveWarpTests
         }
 
         // Warped back along the page's corners, it is the page again.
-        var recovered = PerspectiveWarp.Warp(photo, PhotoQuad, 300, 400)!;
+        var recovered = Warp(photo, PhotoQuad, 300, 400)!;
         double psnr = Psnr(page, recovered, 3);
         Assert.True(psnr >= 30, $"PSNR {psnr:0.00} dB");
         foreach (var (x, y) in DotCenters)
@@ -262,8 +211,7 @@ public class PerspectiveWarpTests
         }
         var photo = new RgbaImage(w, h, p);
         var quad = Q(10, 10, 390, 18, 385, 290, 14, 284);
-        var warped = PerspectiveWarp.Warp(photo, quad, 90, 66)!;
-        Assert.Equal(4, PerspectiveWarp.PrefilterFactor(quad, 90, 66));
+        var warped = Warp(photo, quad, 90, 66)!;
         var plain = PerspectiveCorrector.Warp(photo, PerspectiveCorrector.Plan(quad, w, h,
             new PerspectiveOptions { OutputWidth = 90, OutputHeight = 66, SnapToPaper = false })!);
         var gray = RgbaImage.Filled(90, 66, 130, 130, 130);

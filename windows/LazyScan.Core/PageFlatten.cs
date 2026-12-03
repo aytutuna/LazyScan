@@ -435,8 +435,9 @@ public sealed class FlattenStep : IPageStep
     public ScannedPage Apply(ScannedPage page)
     {
         if (page.Capture is not { Scale: not null, Enhancement: null, Filter: null } capture
-            || page.Geometry?.Basis != GeometryBasis.Perspective
-            || PageFlatten.Flatten(page.Image) is not { } flat) return page;
+            || page.Geometry?.Basis != GeometryBasis.Perspective) return page;
+        using var scan = PageScanner.Open(page.Image, page.Dpi);
+        if (scan.Flatten() is not { } flat) return page;
         return page.WithImage(flat).WithCapture(capture with { Flattened = true });
     }
 }
@@ -452,8 +453,9 @@ public sealed class FingerFillStep : IPageStep
     public ScannedPage Apply(ScannedPage page)
     {
         if (page.Capture is not { Scale: not null, Enhancement: null, Filter: null } capture
-            || page.Geometry?.Basis != GeometryBasis.Perspective
-            || PageFlatten.FillFingers(page.Image, page.Dpi) is not { } filled) return page;
+            || page.Geometry?.Basis != GeometryBasis.Perspective) return page;
+        using var scan = PageScanner.Open(page.Image, page.Dpi);
+        if (scan.FillFingers() is not { } filled) return page;
         return page.WithImage(filled).WithCapture(capture with { FingersFilled = true });
     }
 }

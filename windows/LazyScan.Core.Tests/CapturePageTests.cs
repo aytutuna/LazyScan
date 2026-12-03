@@ -12,6 +12,12 @@ public class CapturePageTests
     private static readonly Quad SheetQuad =
         new(new PointD(100, 40), new PointD(380, 40), new PointD(380, 436), new PointD(100, 436));
 
+    private static RgbaImage? Warped(RgbaImage photo, Quad quad, int width, int height)
+    {
+        using var scan = PageScanner.Open(photo, 300);
+        return scan.Warp(quad, width, height);
+    }
+
     private static RgbaImage Photo(int w, int h) => PerspectiveWarpTests.Fixture(w, h);
 
     private static ScannedPage Captured(RgbaImage photo, CaptureFacts capture) =>
@@ -35,7 +41,7 @@ public class CapturePageTests
         Assert.Equal(33, cut.Dpi);
         Assert.Equal((273, 386), (cut.Image.Width, cut.Image.Height));
         Assert.Equal((scale.PixelWidth, scale.PixelHeight), (cut.Image.Width, cut.Image.Height));
-        Assert.Equal(PerspectiveWarp.Warp(photo, SheetQuad, 273, 386)!.Pixels, cut.Image.Pixels);
+        Assert.Equal(Warped(photo, SheetQuad, 273, 386)!.Pixels, cut.Image.Pixels);
         Assert.Equal(new PageGeometry(true, 0, GeometryBasis.Perspective) { Quad = SheetQuad }, cut.Geometry);
         Assert.Same(photo, cut.Alternate!.Image);
         Assert.True(cut.CanSwapVersions);
@@ -62,7 +68,7 @@ public class CapturePageTests
         var quad = SheetQuad.Scaled(0.5, 0.5);
         Assert.Equal(quad, cut.Geometry!.Quad);
         Assert.Equal(16, cut.Dpi); // 198 px over 11.6929 in
-        Assert.Equal(PerspectiveWarp.Warp(half, quad, cut.Image.Width, cut.Image.Height)!.Pixels, cut.Image.Pixels);
+        Assert.Equal(Warped(half, quad, cut.Image.Width, cut.Image.Height)!.Pixels, cut.Image.Pixels);
         // The facts follow the photo kept as the other version: its corners, its size, its focal length.
         Assert.Same(half, cut.Alternate!.Image);
         var kept = cut.Capture!;

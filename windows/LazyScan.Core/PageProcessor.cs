@@ -34,8 +34,11 @@ public sealed class BlankDetectionStep(BlankPageOptions options) : IPageStep
     public BlankPageOptions Options { get; } = options;
     public string Name => "blank";
 
-    public ScannedPage Apply(ScannedPage page) =>
-        page.WithBlank(BlankPageDetector.Analyze(page.Image, page.Dpi, Options));
+    public ScannedPage Apply(ScannedPage page)
+    {
+        using var scan = PageScanner.Open(page.Image, page.Dpi);
+        return page.WithBlank(scan.AnalyzeBlank(Options));
+    }
 }
 
 /// <summary>
@@ -73,7 +76,8 @@ public sealed class PerspectiveStep(bool spread = false) : IPageStep
         if (!quad.IsConvex) return page;
         var scale = CaptureScale.Measure(quad, photo.Width, photo.Height,
                                          Spread ? Array.Empty<CaptureSize>() : CaptureScale.Candidates(facts.Kind), facts.FocalLength);
-        if (PerspectiveWarp.Warp(photo, quad, scale.PixelWidth, scale.PixelHeight) is not { } warped) return page;
+        using var scan = PageScanner.Open(photo, page.Dpi);
+        if (scan.Warp(quad, scale.PixelWidth, scale.PixelHeight) is not { } warped) return page;
         // The facts follow the photo kept as the other version, so its corners and its pixels agree.
         var measured = new ScannedPage(photo, scale.Dpi, page.ColorMode, page.Id, page.CreatedAt, page.FilePath, page.FullPixelSize)
         {
@@ -111,7 +115,8 @@ public sealed class EnhanceStep(DocumentEnhanceMode? mode, double threshold = Do
             : null;
         if ((Mode ?? asPhoto) is not { } mode) return page.WithCapture(capture with { Filter = CaptureFilter.Original });
         var applied = DocumentEnhancer.ModeFor(mode, capture.Kind);
-        var result = DocumentEnhancer.Enhance(page.Image, applied, Threshold);
+        using var scan = PageScanner.Open(page.Image, page.Dpi);
+        if (scan.Enhance(applied, Threshold) is not { } result) return page;
         var colorMode = result.Mode switch
         {
             DocumentEnhanceMode.Gray => ColorMode.Grayscale,
@@ -162,8 +167,9 @@ public sealed class SpineShadowStep(int rotationQuarterTurns) : IPageStep
 
     public ScannedPage Apply(ScannedPage page)
     {
-        if (SpineShadow.GutterEdge(page.Spread, RotationQuarterTurns) is not { } edge) return page;
-        return SpineShadow.Soften(page.Image, page.Dpi, edge) is { } softened
+        if (PageScanner.GutterEdge(page.Spread, RotationQuarterTurns) is not { } edge) return page;
+        using var scan = PageScanner.Open(page.Image, page.Dpi);
+        return scan.SoftenSpineShadow(edge) is { } softened
             ? page.WithSpineShadow(softened.Image, softened.Result)
             : page;
     }
@@ -179,8 +185,11 @@ public sealed class SeparatorStep : IPageStep
 {
     public string Name => "separator";
 
-    public ScannedPage Apply(ScannedPage page) =>
-        page.WithPatch(PatchCodeDetector.Detect(page.Image, page.Dpi)?.Code);
+    public ScannedPage Apply(ScannedPage page)
+    {
+        using var scan = PageScanner.Open(page.Image, page.Dpi);
+        return page.WithPatch(scan.DetectPatchCode()?.Code);
+    }
 }
 
 /// <summary>
@@ -265,7 +274,8 @@ public sealed class CleanUpStep(DocumentEnhanceMode mode, double threshold = Doc
     {
         if (page.CleanedUp is not null || page.Source != PageSource.Scanner || page.Capture is not null || page.Patch is not null
             || page.Blank is { IsBlank: true }) return page;
-        var result = DocumentEnhancer.Enhance(page.Image, Mode, Threshold);
+        using var scan = PageScanner.Open(page.Image, page.Dpi);
+        if (scan.Enhance(Mode, Threshold) is not { } result) return page;
         var colorMode = Mode switch
         {
             DocumentEnhanceMode.Gray => ColorMode.Grayscale,
@@ -309,10 +319,13 @@ public sealed class AdjustmentStep(AdjustmentSettings adjustments, ColorMode col
     public ScannedPage Apply(ScannedPage page)
     {
         var pageMode = ModeFor(page);
-        var adjusted = page.WithImage(ImagePipeline.Apply(Adjustments, page.Image, pageMode, page.Dpi), pageMode);
-        return AdjustsAlternate && page.Alternate is { Image: { } other } version
-            ? adjusted.WithAlternate(version with { Image = ImagePipeline.Apply(Adjustments, other, ColorMode, page.Dpi) })
-            : adjusted;
+        if (PageScanner.Adjust(Adjustments, page.Image, pageMode, page.Dpi) is not { } image) return page;
+        var adjusted = page.WithImage(image, pageMode);
+        if (!AdjustsAlternate || page.Alternate is not { Image: { } other } version) return adjusted;
+        // Either both versions are adjusted or the page is left as it was.
+        return PageScanner.Adjust(Adjustments, other, ColorMode, page.Dpi) is { } adjustedOther
+            ? adjusted.WithAlternate(version with { Image = adjustedOther })
+            : page;
     }
 }
 

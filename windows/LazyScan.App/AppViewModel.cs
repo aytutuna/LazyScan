@@ -4324,7 +4324,7 @@ public sealed partial class AppViewModel : INotifyPropertyChanged
             rendered = await Task.Run(() =>
             {
                 var down = ScanHistory.MakePreview(baseImage, CanvasPreviewMaxSide);
-                return WpfImageCodec.ToBitmapSource(adjusts ? ImagePipeline.Apply(key.Adjustments, down, key.ColorMode) : down);
+                return WpfImageCodec.ToBitmapSource(adjusts ? PageScanner.Adjust(key.Adjustments, down, key.ColorMode, ImagePipeline.DefaultDpi) ?? down : down);
             });
         }
         catch
