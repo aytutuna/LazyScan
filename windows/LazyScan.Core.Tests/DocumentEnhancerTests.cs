@@ -8,6 +8,16 @@ namespace LazyScan.Core.Tests;
 
 public class DocumentEnhancerTests
 {
+    private const double MaxPhotoGain = 1.3;
+
+    /// <summary>The page has paper to even out against: cleaned up in gray, most of it comes out white (a light on dark page keeps its dark ground).</summary>
+    private static bool HasPaper(RgbaImage page)
+    {
+        var done = PageCalls.Enhance(page, DocumentEnhanceMode.Gray).Image;
+        var lumas = Enumerable.Range(0, done.Width * done.Height).Select(i => (int)done.Pixels[i * 4]).Order().ToArray();
+        return lumas[lumas.Length * 9 / 10] >= 240;
+    }
+
     private static int Luma(RgbaImage image, int x, int y)
     {
         int i = (y * image.Width + x) * 4;
@@ -260,7 +270,7 @@ public class DocumentEnhancerTests
         var faded = Ramp(70, 136);
         var result = PageCalls.Enhance(faded, DocumentEnhanceMode.Photo).Image;
         int first = result.Pixels[0], last = result.Pixels[(faded.Width - 1) * 4];
-        Assert.True(last - first <= (136 - 70) * DocumentEnhancer.MaxPhotoGain + 1, $"{first}...{last}");
+        Assert.True(last - first <= (136 - 70) * MaxPhotoGain + 1, $"{first}...{last}");
         Assert.True(last - first > 136 - 70);
         Assert.InRange(first, 55, 75);
         Assert.InRange(last, 130, 150);
@@ -456,7 +466,6 @@ public class DocumentEnhancerTests
     {
         var page = EnhancerPages.DarkGround();
         Assert.Equal(0xE4CFC2D5u, PhotoScenes.Checksum(page));
-        Assert.True(DocumentEnhancer.IsLightOnDark(GrayImage.Luma(page)));
         int w = page.Width, h = page.Height;
         var modes = new[]
         {
@@ -485,11 +494,11 @@ public class DocumentEnhancerTests
             Assert.Equal(0x6EDC8C95u, PhotoScenes.Checksum(result.Image));
         }
         // A page with paper is not light on dark: shadowed, with a dark picture, or under a hard shadow.
-        Assert.False(DocumentEnhancer.IsLightOnDark(GrayImage.Luma(EnhancerPages.Shadowed())));
-        Assert.False(DocumentEnhancer.IsLightOnDark(GrayImage.Luma(EnhancerPages.Shadowed(stamp: false, picture: true))));
-        Assert.False(DocumentEnhancer.IsLightOnDark(GrayImage.Luma(EnhancerPages.HardShadow())));
+        Assert.True(HasPaper(EnhancerPages.Shadowed()));
+        Assert.True(HasPaper(EnhancerPages.Shadowed(stamp: false, picture: true)));
+        Assert.True(HasPaper(EnhancerPages.HardShadow()));
         // Nor is a blank dark sheet: it has no light print.
-        Assert.False(DocumentEnhancer.IsLightOnDark(GrayImage.Luma(RgbaImage.Filled(240, 320, 55, 55, 55))));
+        Assert.True(HasPaper(RgbaImage.Filled(240, 320, 55, 55, 55)));
         // Nor a page with little or no print beside a hard step: the lit paper next to a shadow's edge or
         // around a big dark picture is the ground of the tile beside it, not light print, wherever in its
         // tile the edge falls.
@@ -498,10 +507,10 @@ public class DocumentEnhancerTests
             foreach (var print in new[] { EnhancerPages.ShadowPrint.FewLines, EnhancerPages.ShadowPrint.Blank })
             {
                 var shadowed = EnhancerPages.HardShadow(print: print, edge: edge);
-                Assert.False(DocumentEnhancer.IsLightOnDark(GrayImage.Luma(shadowed)), $"{print}, edge at {edge}");
+                Assert.True(HasPaper(shadowed), $"{print}, edge at {edge}");
             }
         }
-        Assert.False(DocumentEnhancer.IsLightOnDark(GrayImage.Luma(EnhancerPages.PictureWithCaption())));
+        Assert.True(HasPaper(EnhancerPages.PictureWithCaption()));
     }
 
     [Fact]
