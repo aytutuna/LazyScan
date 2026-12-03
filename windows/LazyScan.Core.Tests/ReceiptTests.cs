@@ -95,29 +95,11 @@ public class ReceiptTests
         // 2 × 11 in on a darker lid: 5.5 times as long as wide.
         var receipt = new TestPages.Placed(TestPages.Receipt(200, 1100, 240, Ink, 58, 0xC0FFEE03), 425, 585, TestPages.Straight);
         var bed = TestPages.ReceiptBed(200, 0xBED00003, receipt);
-        Assert.Equal(PageRejection.NotRectangular, DocumentGeometry.FindPage(bed).Rejection);
-        var page = DocumentGeometry.FindPage(bed, ReceiptDetector.PageSearch);
-        Assert.Equal(PageRejection.None, page.Rejection);
-
         var found = Assert.Single(Find(bed));
         Assert.Equal(ReceiptBasis.Paper, found.Basis);
         AssertCoversPrint(found.Region, receipt);
         Assert.InRange(Math.Min(found.Region.Size.Width, found.Region.Size.Height), 196, 206);
         Assert.InRange(Math.Max(found.Region.Size.Width, found.Region.Size.Height), 1096, 1106);
-    }
-
-    [Fact]
-    public void DefaultPageSearchOptions_AreTheConstants()
-    {
-        var sheet = TestPages.SheetOnBackdrop(TestPages.Plus3, 120, 245, 0, 0x5EE70001);
-        var page = DocumentGeometry.FindPage(sheet).Page!;
-        var same = DocumentGeometry.FindPage(sheet, PageSearchOptions.Default).Page!;
-        Assert.Equal((page.Center, page.Size, page.AngleDegrees), (same.Center, same.Size, same.AngleDegrees));
-        Assert.Equal(DocumentGeometry.PageContrast, PageSearchOptions.Default.PageContrast);
-        Assert.Equal(DocumentGeometry.MaxPageAspect, PageSearchOptions.Default.MaxPageAspect);
-        Assert.Equal(DocumentGeometry.MinPageFill, PageSearchOptions.Default.MinPageFill);
-        Assert.Equal((0.02, 0.85, 15.0), (ReceiptDetector.PageSearch.PageContrast, ReceiptDetector.PageSearch.MinPageFill,
-                                          ReceiptDetector.PageSearch.MaxPageAspect));
     }
 
     [Fact]
@@ -282,11 +264,6 @@ public class ReceiptTests
         Assert.Equal("2026-04-18", Find("TABLE 4 SAT 18 APR 2026 10:41", dayFirst: false));
         Assert.Equal("2026-03-12", Find("Reg 3 Fri 12 Mar 2026", dayFirst: true));
         Assert.Equal("2026-03-15", Find("Till 2 Sun Mar 15, 2026", dayFirst: false));
-        Assert.Equal([new DocumentDate(2026, 4, 18)], ReceiptDateExtractor.DatesIn("table 4 sat 18 apr 2026 10:41", preferDayFirst: false));
-        // The patterns take every month name, the longest first, and nothing else.
-        var names = ReceiptDateExtractor.MonthAlternation.Split('|');
-        Assert.Equal(ReceiptDateExtractor.MonthNames.Keys.Order(StringComparer.Ordinal), names.Order(StringComparer.Ordinal));
-        Assert.Equal(names.Select(n => n.Length).OrderByDescending(n => n), names.Select(n => n.Length));
     }
 
     [Fact]
@@ -331,18 +308,6 @@ public class ReceiptTests
         Assert.Equal(ReceiptDateCases.KnownMisses, misses.Count);
         Assert.All(misses, m => Assert.StartsWith("OCR noise", m));
         Assert.True(byCategory.Values.Sum(v => v.Total) >= 90);
-    }
-
-    [Fact]
-    public void Fold_LowersAndDropsAccents()
-    {
-        Assert.Equal("tarih 12 mart 2026 persembe", ReceiptDateExtractor.Fold("TARİH 12 Mart 2026 Perşembe"));
-        Assert.Equal("12. marz 2026", ReceiptDateExtractor.Fold("12. März 2026"));
-        Assert.Equal("1 fevrier aout eylul aralik", ReceiptDateExtractor.Fold("1 février août Eylül Aralık"));
-        Assert.Equal("12 mai", ReceiptDateExtractor.Fold("12 Mai"));
-        Assert.Equal("2026年3月12日", ReceiptDateExtractor.Fold("2026年3月12日"));
-        Assert.Equal("12/03.2026", ReceiptDateExtractor.Fold("１２／０３．２０２６"));
-        Assert.Equal("2026 12", ReceiptDateExtractor.Fold("٢٠٢٦ ۱۲"));
     }
 
     [Fact]

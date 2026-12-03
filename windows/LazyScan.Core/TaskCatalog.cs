@@ -16,8 +16,8 @@ public enum TaskFlowKind
     /// <summary>The scan goes straight to the printer at real size (<see cref="PrintLayout"/>), like a photocopier.</summary>
     Copy,
     /// <summary>
-    /// Receipts are found on the bed (<see cref="ReceiptDetector"/>), cut out, straightened and
-    /// cleaned up (<see cref="ReceiptEnhancer"/>), then reviewed and saved, named by their date.
+    /// Receipts are found on the bed (<see cref="ReceiptScanner"/>), cut out, straightened and
+    /// cleaned up (<see cref="ReceiptScanner.Enhance"/>), then reviewed and saved, named by their date.
     /// </summary>
     ReceiptSplit,
 }

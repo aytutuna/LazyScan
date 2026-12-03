@@ -6,8 +6,8 @@ using LazyScan.Core;
 namespace LazyScan.App;
 
 /// <summary>
-/// The Receipts task: the receipts on a scan are found (<see cref="ReceiptDetector"/>), cut out,
-/// straightened and made easy to read (<see cref="ReceiptEnhancer"/>), reviewed in the photo review,
+/// The Receipts task: the receipts on a scan are found (<see cref="ReceiptScanner"/>), cut out,
+/// straightened and made easy to read (<see cref="ReceiptScanner.Enhance"/>), reviewed in the photo review,
 /// then saved: each one's text is read once with OCR as the review opens for its date (the file
 /// name's {docdate}, which the review shows and lets the user correct), the PDF's text layer and the
 /// text beside it, and the receipts are written as a file each or as one PDF, all or nothing. Twin
