@@ -30,8 +30,6 @@ public static class PerspectiveCorrector
 {
     /// <summary>A shape matches a known size when the long-over-short ratios differ by at most this share (3 %).</summary>
     public const double PaperAspectTolerance = 0.03;
-    /// <summary>The resolution taken for a page whose size is unknown.</summary>
-    public const double NominalDpi = 200;
     /// <summary>A focal length explains a quad only between these multiples of the photo's diagonal…</summary>
     public const double MinFocalDiagonals = 0.3;
     /// <summary>…and this many.</summary>

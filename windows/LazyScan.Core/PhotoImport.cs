@@ -87,7 +87,7 @@ public enum PhotoCornersChoice
 /// </summary>
 public static class PhotoImport
 {
-    /// <summary>The resolution of a page whose paper size is not known (<see cref="PerspectiveCorrector.NominalDpi"/>).</summary>
+    /// <summary>The resolution of a page whose paper size is not known.</summary>
     public const int NominalDpi = 200;
     /// <summary>The lowest resolution a page from a photo is given (a small photo of a big sheet)…</summary>
     public const int MinDpi = 50;
