@@ -141,7 +141,7 @@ public sealed class PageScanner : IDisposable
         try
         {
             if (_native?.MeasureGlare(region is { } r ? ScanEngine.Corners(r) : null) is not { } found) return GlareReading.None;
-            return new GlareReading(found.ClippedShare, found.LargestBlobShare);
+            return new GlareReading(found.ClippedShare, found.LargestBlobShare, found.HasGlare);
         }
         catch (Exception)
         {
