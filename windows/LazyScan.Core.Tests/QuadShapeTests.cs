@@ -3,77 +3,11 @@ using Xunit;
 
 namespace LazyScan.Core.Tests;
 
-// Twin of Tests/LazyScanTests/HomographyTests.swift: the quad, homography and sheet-shape math.
+// Twin of Tests/LazyScanTests/HomographyTests.swift: the quad and sheet-shape math.
 
-public class HomographyTests
+public class QuadShapeTests
 {
     private static readonly Quad Tilted = new(new PointD(105, 90), new PointD(258, 86), new PointD(310, 418), new PointD(48, 414));
-
-    private static void Near(PointD expected, PointD actual, double tolerance)
-    {
-        Assert.True(expected.DistanceTo(actual) <= tolerance, $"expected ({expected.X}, {expected.Y}), got ({actual.X}, {actual.Y})");
-    }
-
-    [Fact]
-    public void SquareToQuadMapsTheUnitSquareOntoTheCorners()
-    {
-        var m = Homography.SquareToQuad(Tilted)!.Value;
-        Near(Tilted.TopLeft, m.Map(new PointD(0, 0)), 1e-9);
-        Near(Tilted.TopRight, m.Map(new PointD(1, 0)), 1e-9);
-        Near(Tilted.BottomRight, m.Map(new PointD(1, 1)), 1e-9);
-        Near(Tilted.BottomLeft, m.Map(new PointD(0, 1)), 1e-9);
-    }
-
-    [Fact]
-    public void RectToQuadAndQuadToRectUndoEachOther()
-    {
-        var forward = Homography.RectToQuad(210, 297, Tilted)!.Value;
-        var back = Homography.QuadToRect(Tilted, 210, 297)!.Value;
-        Near(Tilted.BottomRight, forward.Map(new PointD(210, 297)), 1e-9);
-        var rng = new TestPages.Rng(0x40A0A001);
-        for (int i = 0; i < 50; i++)
-        {
-            var p = new PointD(rng.Below(2100) / 10.0, rng.Below(2970) / 10.0);
-            Near(p, back.Map(forward.Map(p)), 1e-9);
-        }
-    }
-
-    [Fact]
-    public void SolvingTheEquationsGivesTheClosedForm()
-    {
-        var closed = Homography.RectToQuad(210, 297, Tilted)!.Value;
-        var solved = Homography.FromCorrespondences(
-            [new PointD(0, 0), new PointD(210, 0), new PointD(210, 297), new PointD(0, 297)], Tilted.Corners)!.Value;
-        var rng = new TestPages.Rng(0x40A0A002);
-        for (int i = 0; i < 50; i++)
-        {
-            var p = new PointD(rng.Below(2100) / 10.0, rng.Below(2970) / 10.0);
-            Near(closed.Map(p), solved.Map(p), 1e-7);
-        }
-    }
-
-    [Fact]
-    public void InverseAndProductCompose()
-    {
-        var a = Homography.RectToQuad(100, 100, Tilted)!.Value;
-        var b = new Homography(1.5, 0.2, 10, -0.1, 0.9, 5, 0.0004, -0.0002, 1);
-        var ab = Homography.Multiply(a, b);
-        var inverse = ab.Inverse()!.Value;
-        var p = new PointD(37.5, 61.25);
-        Near(a.Map(b.Map(p)), ab.Map(p), 1e-9);
-        Near(p, inverse.Map(ab.Map(p)), 1e-9);
-        Near(p, Homography.Multiply(ab, inverse).Map(p), 1e-9);
-        Near(p, Homography.Identity.Map(p), 0);
-    }
-
-    [Fact]
-    public void ThreeCornersInLineHaveNoMap()
-    {
-        var flat = new Quad(new PointD(0, 0), new PointD(10, 0), new PointD(20, 0), new PointD(5, 10));
-        Assert.Null(Homography.FromCorrespondences(flat.Corners, Tilted.Corners));
-        Assert.Null(new Homography(1, 2, 3, 2, 4, 6, 0, 0, 1).Inverse());
-        Assert.Null(Homography.RectToQuad(0, 10, Tilted));
-    }
 
     [Fact]
     public void CornersAreNamedClockwiseFromTheTopLeft()

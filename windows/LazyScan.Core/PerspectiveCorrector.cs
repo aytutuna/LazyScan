@@ -1,8 +1,7 @@
 namespace LazyScan.Core;
 
 // Twin of Sources/LazyScanKit/Pipeline/PerspectiveCorrector.swift: + − × ÷ and square roots
-// on doubles in the same order, rounding halves to even as RgbaImage's bilinear sampler does, so
-// the same photo and quad give the same bytes on both platforms.
+// on doubles in the same order, so the same quad gives the same shape on both platforms.
 
 /// <summary>The shape of the sheet a quad shows, worked out from the photo (<see cref="PerspectiveCorrector.EstimateAspect(Quad, double, double)"/>).</summary>
 /// <param name="WidthOverHeight">The sheet's width (top edge) over its height (left edge), as it lies in the photo.</param>
@@ -22,64 +21,10 @@ public readonly record struct AspectEstimate(double WidthOverHeight, double? Foc
 /// <param name="LongOverShort">That size's long side over its short side.</param>
 public sealed record PaperMatch(PaperSize Size, double LongOverShort);
 
-/// <summary>How the corrected page is resampled.</summary>
-public enum Supersampling
-{
-    /// <summary>Four samples per pixel when the page is made smaller than the photo shows it (by more than 1.25), one otherwise.</summary>
-    Auto,
-    /// <summary>One bicubic sample per pixel.</summary>
-    Off,
-    /// <summary>Four bicubic samples per pixel (2 × 2), averaged.</summary>
-    On,
-}
-
-/// <summary>Options of <see cref="PerspectiveCorrector"/>.</summary>
-public sealed record PerspectiveOptions
-{
-    /// <summary>The output size, when the caller knows it (both or neither); otherwise it comes from the quad.</summary>
-    public int? OutputWidth { get; init; }
-    public int? OutputHeight { get; init; }
-    /// <summary>
-    /// The longest output side; 0 for no limit of the caller's own (the output is still kept within
-    /// <see cref="PerspectiveCorrector.MaxPhotoDiagonals"/> of the photo and <see cref="PerspectiveCorrector.MaxOutputSide"/>).
-    /// </summary>
-    public int MaxLongSide { get; init; }
-    /// <summary>A sheet's shape matches a known size within this share (<see cref="PerspectiveCorrector.PaperAspectTolerance"/>).</summary>
-    public double PaperAspectTolerance { get; init; } = PerspectiveCorrector.PaperAspectTolerance;
-    /// <summary>Snap the shape to a known size when it matches.</summary>
-    public bool SnapToPaper { get; init; } = true;
-    public Supersampling Supersample { get; init; } = Supersampling.Auto;
-    /// <summary>The color of what lies outside the photo (opaque).</summary>
-    public byte FillR { get; init; } = 255;
-    public byte FillG { get; init; } = 255;
-    public byte FillB { get; init; } = 255;
-
-    public static PerspectiveOptions Default { get; } = new();
-}
-
-/// <summary>What <see cref="PerspectiveCorrector.Plan"/> decided.</summary>
-/// <param name="Width">Output width in pixels.</param>
-/// <param name="Height">Output height in pixels.</param>
-/// <param name="OutputToSource">Maps an output point (continuous pixels) to the photo.</param>
-/// <param name="WidthOverHeight">The shape used for the output.</param>
-/// <param name="Paper">The known size the shape snapped to, if any.</param>
-/// <param name="Dpi">
-/// The resolution of the output when <see cref="Paper"/> is known (output pixels per inch of
-/// that size); null otherwise (callers use <see cref="PerspectiveCorrector.NominalDpi"/>).
-/// </param>
-/// <param name="Supersampled">Four samples per pixel are taken.</param>
-public sealed record PerspectivePlan(int Width, int Height, Homography OutputToSource, double WidthOverHeight,
-                                     PaperMatch? Paper, double? Dpi, bool Supersampled);
-
-/// <summary>A page made upright (<see cref="PerspectiveCorrector.Correct"/>).</summary>
-public sealed record PerspectiveCorrection(RgbaImage Image, PerspectivePlan Plan);
-
 /// <summary>
-/// Turns the page a quad outlines in a photo into an upright rectangle: the homography from the
-/// output rectangle to the quad, the output size from the quad (the longer of each pair of
-/// opposite edges, so the nearer edge keeps its pixels) and the sheet's shape (a known paper
-/// size when it matches, else the camera's view of the quad, else the edge lengths), then
-/// bicubic (Catmull-Rom) resampling, with 2 × 2 supersampling when the page is made smaller.
+/// What the app works out about a page's shape from the quad it was outlined with: the sheet's aspect as the camera saw it
+/// (<see cref="EstimateAspect(Quad, double, double)"/>) and the known paper size it matches (<see cref="MatchPaper"/>). The cut itself
+/// is the Rust scanner's (<see cref="PageScanner.Warp"/>).
 /// </summary>
 public static class PerspectiveCorrector
 {
@@ -91,13 +36,11 @@ public static class PerspectiveCorrector
     public const double MinFocalDiagonals = 0.3;
     /// <summary>…and this many.</summary>
     public const double MaxFocalDiagonals = 4.0;
-    /// <summary>Supersampling (Auto) starts when an output pixel covers more than this many photo pixels across.</summary>
-    public const double SupersampleAbove = 1.25;
     /// <summary>The output's long side is at most this many times the photo's diagonal (a corner dragged far outside the photo)…</summary>
     public const double MaxPhotoDiagonals = 2.0;
     /// <summary>
     /// …and at most this many pixels, so that any output's RGBA bytes fit in one array (23170² × 4
-    /// is less than <see cref="Array.MaxLength"/>); a size given by the caller beyond it has no plan.
+    /// is less than <see cref="Array.MaxLength"/>).
     /// </summary>
     public const int MaxOutputSide = 23170;
 
@@ -186,171 +129,6 @@ public static class PerspectiveCorrector
     }
 
     /// <summary>
-    /// The output size, the map and the resolution for the page <paramref name="quad"/> outlines
-    /// in a photo of <paramref name="imageWidth"/> × <paramref name="imageHeight"/>. The long side
-    /// taken from the quad is cut to <see cref="PerspectiveOptions.MaxLongSide"/>,
-    /// <see cref="MaxPhotoDiagonals"/> of the photo's diagonal and <see cref="MaxOutputSide"/>. Null
-    /// for a quad that is not convex, a photo without pixels, or an output size given beyond
-    /// <see cref="MaxOutputSide"/>.
-    /// </summary>
-    public static PerspectivePlan? Plan(Quad quad, int imageWidth, int imageHeight, PerspectiveOptions? options = null)
-    {
-        var o = options ?? PerspectiveOptions.Default;
-        if (!quad.IsConvex || imageWidth <= 0 || imageHeight <= 0) return null;
-        double top = quad.EdgeLength(0), right = quad.EdgeLength(1), bottom = quad.EdgeLength(2), left = quad.EdgeLength(3);
-        double w0 = Math.Max(top, bottom), h0 = Math.Max(left, right);
-        var estimate = EstimateAspect(quad, imageWidth, imageHeight);
-        double aspect = estimate.WidthOverHeight;
-        PaperMatch? paper = o.SnapToPaper ? MatchPaper(estimate.LongOverShort, o.PaperAspectTolerance, DocumentSizes) : null;
-        if (paper is not null) aspect = aspect >= 1 ? paper.LongOverShort : 1 / paper.LongOverShort;
-
-        int width, height;
-        if (o.OutputWidth is { } fw && o.OutputHeight is { } fh && fw > 0 && fh > 0)
-        {
-            width = fw;
-            height = fh;
-        }
-        else
-        {
-            double longSide = Math.Max(w0, h0);
-            if (o.MaxLongSide > 0) longSide = Math.Min(longSide, o.MaxLongSide);
-            double photoDiagonal = Math.Sqrt((double)imageWidth * imageWidth + (double)imageHeight * imageHeight);
-            longSide = Math.Min(longSide, Math.Min(MaxPhotoDiagonals * photoDiagonal, MaxOutputSide));
-            double wd, hd;
-            if (aspect >= 1)
-            {
-                wd = longSide;
-                hd = longSide / aspect;
-            }
-            else
-            {
-                hd = longSide;
-                wd = longSide * aspect;
-            }
-            if (!double.IsFinite(wd) || !double.IsFinite(hd)) return null;
-            width = Math.Max(1, (int)Math.Floor(wd + 0.5));
-            height = Math.Max(1, (int)Math.Floor(hd + 0.5));
-        }
-        if (!FitsOutput(width, height)) return null;
-        if (Homography.RectToQuad(width, height, quad) is not { } map) return null;
-
-        double? dpi = null;
-        if (paper is not null && PaperSizes.Inches(paper.Size) is { } inches)
-        {
-            dpi = Math.Max(width, height) / Math.Max(inches.Width, inches.Height);
-        }
-        bool supersample = o.Supersample switch
-        {
-            Supersampling.On => true,
-            Supersampling.Off => false,
-            _ => w0 > width * SupersampleAbove || h0 > height * SupersampleAbove,
-        };
-        return new PerspectivePlan(width, height, map, (double)width / height, paper, dpi, supersample);
-    }
-
-    /// <summary><paramref name="image"/> resampled as <paramref name="plan"/> says.</summary>
-    public static RgbaImage Warp(RgbaImage image, PerspectivePlan plan, PerspectiveOptions? options = null)
-    {
-        var o = options ?? PerspectiveOptions.Default;
-        int w = plan.Width, h = plan.Height;
-        if (!FitsOutput(w, h)) throw new ArgumentException($"A {w} × {h} output is not possible.", nameof(plan));
-        var output = new byte[w * h * 4];
-        var m = plan.OutputToSource;
-        var acc = new double[4];
-        for (int oy = 0; oy < h; oy++)
-        {
-            for (int ox = 0; ox < w; ox++)
-            {
-                int di = (oy * w + ox) * 4;
-                if (plan.Supersampled)
-                {
-                    acc[0] = 0; acc[1] = 0; acc[2] = 0; acc[3] = 0;
-                    for (int s = 0; s < 4; s++)
-                    {
-                        double px = ox + ((s & 1) == 0 ? 0.25 : 0.75);
-                        double py = oy + ((s >> 1) == 0 ? 0.25 : 0.75);
-                        Accumulate(image, m, px, py, acc, o);
-                    }
-                    output[di] = RoundByte(acc[0] / 4);
-                    output[di + 1] = RoundByte(acc[1] / 4);
-                    output[di + 2] = RoundByte(acc[2] / 4);
-                    output[di + 3] = RoundByte(acc[3] / 4);
-                }
-                else
-                {
-                    acc[0] = 0; acc[1] = 0; acc[2] = 0; acc[3] = 0;
-                    Accumulate(image, m, ox + 0.5, oy + 0.5, acc, o);
-                    output[di] = RoundByte(acc[0]);
-                    output[di + 1] = RoundByte(acc[1]);
-                    output[di + 2] = RoundByte(acc[2]);
-                    output[di + 3] = RoundByte(acc[3]);
-                }
-            }
-        }
-        return new RgbaImage(w, h, output);
-    }
-
-    /// <summary>The page <paramref name="quad"/> outlines, upright; null for a quad that is not convex.</summary>
-    public static PerspectiveCorrection? Correct(RgbaImage image, Quad quad, PerspectiveOptions? options = null)
-    {
-        if (Plan(quad, image.Width, image.Height, options) is not { } plan) return null;
-        return new PerspectiveCorrection(Warp(image, plan, options), plan);
-    }
-
-    /// <summary>
-    /// Adds the Catmull-Rom sample (4 × 4 taps, a = −0.5) of the photo at output point (px, py)
-    /// (continuous) to acc: pixel centers at i + 0.5, outside the photo the fill color. Near 1:1 a
-    /// bilinear tap halfway between pixels averages them, which greys out one-pixel strokes of fine print.
-    /// </summary>
-    private static void Accumulate(RgbaImage image, Homography m, double px, double py, double[] acc, PerspectiveOptions o)
-    {
-        double w = m.M20 * px + m.M21 * py + m.M22;
-        double sx = (m.M00 * px + m.M01 * py + m.M02) / w - 0.5;
-        double sy = (m.M10 * px + m.M11 * py + m.M12) / w - 0.5;
-        if (!double.IsFinite(sx) || !double.IsFinite(sy) || sx < -2 || sy < -2 || sx > image.Width + 1 || sy > image.Height + 1)
-        {
-            acc[0] += o.FillR;
-            acc[1] += o.FillG;
-            acc[2] += o.FillB;
-            acc[3] += 255;
-            return;
-        }
-        double fx0 = Math.Floor(sx), fy0 = Math.Floor(sy);
-        int x0 = (int)fx0 - 1, y0 = (int)fy0 - 1;
-        Span<double> kx = stackalloc double[4];
-        Span<double> ky = stackalloc double[4];
-        CatmullRom(sx - fx0, kx);
-        CatmullRom(sy - fy0, ky);
-        var pixels = image.Pixels;
-        int iw = image.Width, ih = image.Height;
-        bool inside = x0 >= 0 && y0 >= 0 && x0 + 3 < iw && y0 + 3 < ih;
-        for (int j = 0; j < 4; j++)
-        {
-            int cy = y0 + j;
-            for (int i = 0; i < 4; i++)
-            {
-                int cx = x0 + i;
-                double weight = kx[i] * ky[j];
-                if (inside || (cx >= 0 && cx < iw && cy >= 0 && cy < ih))
-                {
-                    int si = (cy * iw + cx) * 4;
-                    acc[0] += weight * pixels[si];
-                    acc[1] += weight * pixels[si + 1];
-                    acc[2] += weight * pixels[si + 2];
-                    acc[3] += weight * pixels[si + 3];
-                }
-                else
-                {
-                    acc[0] += weight * o.FillR;
-                    acc[1] += weight * o.FillG;
-                    acc[2] += weight * o.FillB;
-                    acc[3] += weight * 255;
-                }
-            }
-        }
-    }
-
-    /// <summary>
     /// The Catmull-Rom weights of the taps at −1, 0, 1 and 2 from the pixel <paramref name="t"/>
     /// (0 to 1) before the point; at t = 0 they are exactly 0, 1, 0, 0.
     /// </summary>
@@ -361,13 +139,6 @@ public static class PerspectiveCorrector
         k[2] = ((-1.5 * t + 2) * t + 0.5) * t;
         k[3] = (0.5 * t - 0.5) * t * t;
     }
-
-    /// <summary>An output of <paramref name="width"/> × <paramref name="height"/> can be made: both sides 1 to <see cref="MaxOutputSide"/>.</summary>
-    private static bool FitsOutput(int width, int height) =>
-        width >= 1 && height >= 1 && width <= MaxOutputSide && height <= MaxOutputSide;
-
-    /// <summary>Rounded to the nearest byte, halves to even (as <see cref="RgbaImage"/>'s sampler), clamped.</summary>
-    private static byte RoundByte(double value) => (byte)Math.Clamp(Math.Round(value, MidpointRounding.ToEven), 0, 255);
 
     /// <summary>Zhang and He's n2 and n3: the directions of the rectangle's top and left edges in camera space.</summary>
     private readonly record struct PlaneRays(double N2X, double N2Y, double N2Z, double N3X, double N3Y, double N3Z);

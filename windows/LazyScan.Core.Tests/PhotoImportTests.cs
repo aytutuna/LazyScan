@@ -160,10 +160,11 @@ public class PhotoImportTests
         // A corrected page takes the resolution of the paper size its shape matched.
         var photo = PhotoScenes.WoodScene();
         var plan = TestScan.Plan(photo);
-        var correction = PerspectiveCorrector.Correct(photo, Quad.FromCorners(plan.Corners.Corners))!;
-        Assert.Equal(PaperSize.A4, correction.Plan.Paper!.Size);
+        var quad = Quad.FromCorners(plan.Corners.Corners);
+        var shape = PerspectiveCorrector.EstimateAspect(quad, photo.Width, photo.Height);
+        Assert.Equal(PaperSize.A4, PerspectiveCorrector.MatchPaper(shape.LongOverShort, sizes: PerspectiveCorrector.DocumentSizes)!.Size);
         var page = TestScan.CorrectedPage(photo, plan.Corners)!;
-        Assert.Equal(PhotoImport.PageDpi(correction.Plan.Dpi), page.Dpi);
+        Assert.Equal(PhotoImport.PageDpi(Math.Max(page.Image.Width, page.Image.Height) / Math.Max(a4.Width, a4.Height)), page.Dpi);
     }
 
     [Fact]
@@ -172,8 +173,7 @@ public class PhotoImportTests
         var photo = PhotoScenes.WoodScene();
         var plan = TestScan.Plan(photo);
         var page = TestScan.CorrectedPage(photo, plan.Corners)!;
-        var expected = PerspectiveCorrector.Correct(photo, Quad.FromCorners(plan.Corners.Corners))!.Image;
-        Assert.Equal(PhotoScenes.Checksum(expected), PhotoScenes.Checksum(page.Image));
+        Assert.Equal(0x6694E617u, PhotoScenes.Checksum(page.Image));
         Assert.Equal(PageSource.Photo, page.Source);
         Assert.Equal(ColorMode.Color, page.ColorMode);
         Assert.Equal(new PageGeometry(true, 0, GeometryBasis.Perspective) { Quad = Quad.FromCorners(plan.Corners.Corners) }, page.Geometry);

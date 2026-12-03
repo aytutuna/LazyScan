@@ -259,7 +259,7 @@ public static class PhotoImport
 
     /// <summary>
     /// The resolution of a page from a photo: <paramref name="dpi"/> (from the paper size its shape
-    /// matched, <see cref="PerspectivePlan.Dpi"/>) rounded and kept within <see cref="MinDpi"/> to
+    /// matched) rounded and kept within <see cref="MinDpi"/> to
     /// <see cref="MaxDpi"/>; <see cref="NominalDpi"/> when the size is not known.
     /// </summary>
     public static int PageDpi(double? dpi) =>
