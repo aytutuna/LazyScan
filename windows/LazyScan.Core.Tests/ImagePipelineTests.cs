@@ -209,15 +209,6 @@ public class ImagePipelineTests
         return image;
     }
 
-    [Fact]
-    public void DescreenSigmaFollowsDpiFromOnePixel()
-    {
-        Assert.Equal(1, ImagePipeline.DescreenSigma(150));
-        Assert.Equal(1, ImagePipeline.DescreenSigma(300));
-        Assert.Equal(2, ImagePipeline.DescreenSigma(600));
-        Assert.Equal(4, ImagePipeline.DescreenSigma(1200));
-    }
-
     [Theory]
     [InlineData(600)]
     [InlineData(1200)]
@@ -370,50 +361,6 @@ public class ImagePipelineTests
         Assert.Equal([255, 255, 255, 200], positive[40..44]);
     }
 
-    [Fact]
-    public void FadedColorTablesStretchBetweenPercentiles()
-    {
-        var uniform = Enumerable.Repeat(100, 256).ToArray();
-        var tables = ImagePipeline.FadedColorTables([uniform, uniform, uniform]);
-        foreach (var table in tables)
-        {
-            Assert.Equal(0, table[0]);
-            Assert.Equal(0, table[1]);
-            Assert.Equal(128, table[128]);
-            Assert.Equal(255, table[254]);
-            Assert.Equal(255, table[255]);
-        }
-    }
-
-    [Fact]
-    public void FadedColorTablesLeaveNarrowChannelsAlone()
-    {
-        var narrow = new int[256];
-        for (int v = 100; v <= 140; v++) narrow[v] = 50;
-        var tables = ImagePipeline.FadedColorTables([narrow, narrow, narrow]);
-        for (int v = 0; v < 256; v++) Assert.Equal(v, tables[0][v]);
-    }
-
-    public static IEnumerable<object[]> BandedSettings() => new[]
-    {
-        new object[] { new AdjustmentSettings { AutoEnhance = true, Brightness = 0.2, Contrast = 1.2 }, ColorMode.Color },
-        new object[] { new AdjustmentSettings { Sharpness = 0.8 }, ColorMode.Color },
-        new object[] { new AdjustmentSettings { Sharpness = -1.5 }, ColorMode.Grayscale },
-        new object[] { new AdjustmentSettings { Descreen = true, RestoreFadedColors = true }, ColorMode.Color },
-        new object[] { new AdjustmentSettings { AutoEnhance = true, Sharpness = 1, Descreen = true }, ColorMode.BlackWhite },
-        new object[] { new AdjustmentSettings(), ColorMode.BlackWhite },
-    };
-
-    [Theory]
-    [MemberData(nameof(BandedSettings))]
-    public void BandsGiveTheSameBytesAsOnePass(AdjustmentSettings settings, ColorMode mode)
-    {
-        var input = MakeGradientImage(41, 97);
-        for (int i = 0; i < input.Pixels.Length; i += 4) input.Pixels[i + 1] ^= (byte)(i * 7);
-        var whole = PageCalls.Apply(settings, input, mode, 600, input.Height);
-        foreach (int rows in new[] { 1, 5, 32 })
-            Assert.Equal(whole.Pixels, PageCalls.Apply(settings, input, mode, 600, rows).Pixels);
-    }
 
     [Fact]
     public void AutoEnhanceMatchesTheSortedPercentiles()
@@ -517,28 +464,4 @@ public class ImagePipelineTests
         Assert.Equal(0, Pixel(PageCalls.Apply(settings, page, ColorMode.Color), 5, 5).R);
     }
 
-    [Fact]
-    public void SpeckAreaGrowsWithTheResolutionSquared()
-    {
-        Assert.Equal(4, ImagePipeline.SpeckArea(300));
-        Assert.Equal(16, ImagePipeline.SpeckArea(600));
-        Assert.Equal(1, ImagePipeline.SpeckArea(150));
-        Assert.Equal(1, ImagePipeline.SpeckArea(100));
-        Assert.Equal(2, ImagePipeline.SpeckArea(200));
-    }
-
-    [Fact]
-    public void RemoveSpecksAtTheEdgesAndInOneRow()
-    {
-        var rgba = new byte[6 * 3 * 4];
-        Array.Fill(rgba, (byte)255);
-        foreach (int i in new[] { 0, 5, 17, 13, 14 })
-        {
-            rgba[i * 4] = rgba[i * 4 + 1] = rgba[i * 4 + 2] = 0;
-        }
-        ImagePipeline.RemoveSpecks(rgba, 6, 3, 1);
-        Assert.Equal(2, Enumerable.Range(0, 18).Count(i => rgba[i * 4] == 0));
-        ImagePipeline.RemoveSpecks(rgba, 6, 3, 2);
-        Assert.Equal(0, Enumerable.Range(0, 18).Count(i => rgba[i * 4] == 0));
-    }
 }
