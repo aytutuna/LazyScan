@@ -11,7 +11,7 @@ publish = false
 
 [workspace.dependencies]
 # One commit of the shared kit, so a build never moves with its main.
-lazy-office-zip = { git = "https://github.com/aytutuna/LazyKit", rev = "4d2d26bb629b47de35aebd495de87949855fc191" }
-lazy-pdf-filters = { git = "https://github.com/aytutuna/LazyKit", rev = "4d2d26bb629b47de35aebd495de87949855fc191" }
-lazy-pdf-write = { git = "https://github.com/aytutuna/LazyKit", rev = "4d2d26bb629b47de35aebd495de87949855fc191" }
-lazy-tiff = { git = "https://github.com/aytutuna/LazyKit", rev = "4d2d26bb629b47de35aebd495de87949855fc191" }
+lazy-office-zip = { git = "https://github.com/aytutuna/LazyKit", rev = "409d0aee9b91ca29f52722d4da79834d8ce8d370" }
+lazy-pdf-filters = { git = "https://github.com/aytutuna/LazyKit", rev = "409d0aee9b91ca29f52722d4da79834d8ce8d370" }
+lazy-pdf-write = { git = "https://github.com/aytutuna/LazyKit", rev = "409d0aee9b91ca29f52722d4da79834d8ce8d370" }
+lazy-tiff = { git = "https://github.com/aytutuna/LazyKit", rev = "409d0aee9b91ca29f52722d4da79834d8ce8d370" }

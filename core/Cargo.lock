@@ -94,12 +94,12 @@ dependencies = [
 [[package]]
 name = "lazy-office-zip"
 version = "0.1.0"
-source = "git+https://github.com/aytutuna/LazyKit?rev=4d2d26bb629b47de35aebd495de87949855fc191#4d2d26bb629b47de35aebd495de87949855fc191"
+source = "git+https://github.com/aytutuna/LazyKit?rev=409d0aee9b91ca29f52722d4da79834d8ce8d370#409d0aee9b91ca29f52722d4da79834d8ce8d370"
 
 [[package]]
 name = "lazy-pdf-filters"
 version = "0.1.0"
-source = "git+https://github.com/aytutuna/LazyKit?rev=4d2d26bb629b47de35aebd495de87949855fc191#4d2d26bb629b47de35aebd495de87949855fc191"
+source = "git+https://github.com/aytutuna/LazyKit?rev=409d0aee9b91ca29f52722d4da79834d8ce8d370#409d0aee9b91ca29f52722d4da79834d8ce8d370"
 dependencies = [
  "zlib-rs",
 ]
@@ -107,7 +107,7 @@ dependencies = [
 [[package]]
 name = "lazy-pdf-syntax"
 version = "0.1.0"
-source = "git+https://github.com/aytutuna/LazyKit?rev=4d2d26bb629b47de35aebd495de87949855fc191#4d2d26bb629b47de35aebd495de87949855fc191"
+source = "git+https://github.com/aytutuna/LazyKit?rev=409d0aee9b91ca29f52722d4da79834d8ce8d370#409d0aee9b91ca29f52722d4da79834d8ce8d370"
 dependencies = [
  "sha2",
 ]
@@ -115,7 +115,7 @@ dependencies = [
 [[package]]
 name = "lazy-pdf-write"
 version = "0.1.0"
-source = "git+https://github.com/aytutuna/LazyKit?rev=4d2d26bb629b47de35aebd495de87949855fc191#4d2d26bb629b47de35aebd495de87949855fc191"
+source = "git+https://github.com/aytutuna/LazyKit?rev=409d0aee9b91ca29f52722d4da79834d8ce8d370#409d0aee9b91ca29f52722d4da79834d8ce8d370"
 dependencies = [
  "getrandom",
  "lazy-pdf-filters",
@@ -125,7 +125,7 @@ dependencies = [
 [[package]]
 name = "lazy-tiff"
 version = "0.1.0"
-source = "git+https://github.com/aytutuna/LazyKit?rev=4d2d26bb629b47de35aebd495de87949855fc191#4d2d26bb629b47de35aebd495de87949855fc191"
+source = "git+https://github.com/aytutuna/LazyKit?rev=409d0aee9b91ca29f52722d4da79834d8ce8d370#409d0aee9b91ca29f52722d4da79834d8ce8d370"
 dependencies = [
  "lazy-pdf-filters",
 ]
