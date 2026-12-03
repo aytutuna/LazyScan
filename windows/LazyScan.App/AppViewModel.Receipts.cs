@@ -63,7 +63,8 @@ public sealed partial class AppViewModel
     private (List<DetectedPhoto> Receipts, int LeftOut) SplitReceipts(ScannedPage page, ScanSettings s, CancellationToken token)
     {
         var options = new ReceiptDetectorOptions { SingleReceipt = s.Source == ScanSource.DocumentFeeder };
-        var (search, leftOut) = ReceiptDetector.FindCounting(page.Image, page.Dpi, options);
+        using var scan = ReceiptScanner.Open(page.Image, page.Dpi);
+        var (search, leftOut) = scan.FindCounting(options);
         var regions = search.Select(r => r.Region).ToList();
         if (regions.Count == 0)
         {
@@ -74,7 +75,7 @@ public sealed partial class AppViewModel
         foreach (var region in regions)
         {
             token.ThrowIfCancellationRequested();
-            if (ReceiptDetector.ExtractEnhanced(page.Image, region, page.Dpi) is { } image)
+            if (scan.ExtractEnhanced(region) is { } image)
             {
                 receipts.Add(new DetectedPhoto(region, image, page.Dpi, sourcePageId: page.Id)
                 {
@@ -386,7 +387,7 @@ public sealed partial class AppViewModel
                     else
                     {
                         int dpi = pieces[start].Dpi;
-                        saved.Add(await Task.Run(() => WpfImageCodec.SaveAsNew(Receipts.Stack(images.GetRange(start, count)), path, format, dpi, s.JpegQuality)));
+                        saved.Add(await Task.Run(() => WpfImageCodec.SaveAsNew(ReceiptScanner.Stack(images.GetRange(start, count)), path, format, dpi, s.JpegQuality)));
                     }
                 }
             }, alsoWritten: textFiles);

@@ -1,0 +1,2140 @@
+{
+  "source": "the C# ReceiptDetector, ReceiptEnhancer, Receipts.Stack and ReceiptDateExtractor of LazyScan main f461b3f9 on the beds of ReceiptScenes.cs; regions in the pixels of the scan, checksums of the RGBA pixels (PhotoScenes.Checksum)",
+  "beds": [
+    {
+      "name": "two-on-white-lid",
+      "width": 850,
+      "height": 1170,
+      "dpi": 100,
+      "sceneChecksum": 551721085,
+      "searches": [
+        {
+          "search": "default",
+          "leftOut": 0,
+          "receipts": [
+            {
+              "cx": 220.44188068410605,
+              "cy": 585.3259250112786,
+              "w": 300,
+              "h": 800,
+              "angle": 2.998021819557124,
+              "basis": "Paper"
+            },
+            {
+              "cx": 630.4654396919827,
+              "cy": 584.9682232996726,
+              "w": 300,
+              "h": 801,
+              "angle": -2.990344975165371,
+              "basis": "Paper"
+            }
+          ]
+        },
+        {
+          "search": "single",
+          "leftOut": 0,
+          "receipts": [
+            {
+              "cx": 441.9236216278483,
+              "cy": 575.0242891044289,
+              "w": 719.2443989092463,
+              "h": 742.1925494617466,
+              "angle": 3.0002396076652045,
+              "basis": "Text"
+            }
+          ]
+        },
+        {
+          "search": "max1",
+          "leftOut": 1,
+          "receipts": [
+            {
+              "cx": 220.44188068410605,
+              "cy": 585.3259250112786,
+              "w": 300,
+              "h": 800,
+              "angle": 2.998021819557124,
+              "basis": "Paper"
+            }
+          ]
+        }
+      ],
+      "cuts": [
+        {
+          "cx": 220.44188068410605,
+          "cy": 585.3259250112786,
+          "w": 300,
+          "h": 800,
+          "angle": 2.998021819557124,
+          "image": {
+            "width": 300,
+            "height": 800,
+            "checksum": 3297496953
+          },
+          "enhanced": {
+            "width": 300,
+            "height": 800,
+            "checksum": 75547424
+          }
+        },
+        {
+          "cx": 630.4654396919827,
+          "cy": 584.9682232996726,
+          "w": 300,
+          "h": 801,
+          "angle": -2.990344975165371,
+          "image": {
+            "width": 300,
+            "height": 801,
+            "checksum": 1048173933
+          },
+          "enhanced": {
+            "width": 300,
+            "height": 801,
+            "checksum": 3389046321
+          }
+        },
+        {
+          "cx": 765,
+          "cy": 117,
+          "w": 340,
+          "h": 351,
+          "angle": 7,
+          "image": {
+            "width": 340,
+            "height": 351,
+            "checksum": 3311908248
+          },
+          "enhanced": {
+            "width": 340,
+            "height": 351,
+            "checksum": 901474585
+          }
+        },
+        {
+          "cx": 425,
+          "cy": 585,
+          "w": 850,
+          "h": 1170,
+          "angle": 0,
+          "image": {
+            "width": 850,
+            "height": 1170,
+            "checksum": 551721085
+          },
+          "enhanced": {
+            "width": 850,
+            "height": 1170,
+            "checksum": 3963216363
+          }
+        }
+      ]
+    },
+    {
+      "name": "two-on-white-lid-300",
+      "width": 2550,
+      "height": 3510,
+      "dpi": 300,
+      "sceneChecksum": 1384996877,
+      "searches": [
+        {
+          "search": "default",
+          "leftOut": 0,
+          "receipts": [
+            {
+              "cx": 659.8799965184371,
+              "cy": 1754.9006914760885,
+              "w": 901,
+              "h": 2401,
+              "angle": 2.998021819557124,
+              "basis": "Paper"
+            },
+            {
+              "cx": 1889.8983615662316,
+              "cy": 1754.9829214107192,
+              "w": 901,
+              "h": 2401,
+              "angle": -2.990344975165371,
+              "basis": "Paper"
+            }
+          ]
+        },
+        {
+          "search": "single",
+          "leftOut": 0,
+          "receipts": [
+            {
+              "cx": 1325.770864883545,
+              "cy": 1725.072867313287,
+              "w": 2157.733196727739,
+              "h": 2226.57764838524,
+              "angle": 3.0002396076652045,
+              "basis": "Text"
+            }
+          ]
+        },
+        {
+          "search": "max1",
+          "leftOut": 1,
+          "receipts": [
+            {
+              "cx": 659.8799965184371,
+              "cy": 1754.9006914760885,
+              "w": 901,
+              "h": 2401,
+              "angle": 2.998021819557124,
+              "basis": "Paper"
+            }
+          ]
+        }
+      ],
+      "cuts": [
+        {
+          "cx": 659.8799965184371,
+          "cy": 1754.9006914760885,
+          "w": 901,
+          "h": 2401,
+          "angle": 2.998021819557124,
+          "image": {
+            "width": 901,
+            "height": 2401,
+            "checksum": 1429667721
+          },
+          "enhanced": {
+            "width": 901,
+            "height": 2401,
+            "checksum": 668982146
+          }
+        },
+        {
+          "cx": 1889.8983615662316,
+          "cy": 1754.9829214107192,
+          "w": 901,
+          "h": 2401,
+          "angle": -2.990344975165371,
+          "image": {
+            "width": 901,
+            "height": 2401,
+            "checksum": 3013650279
+          },
+          "enhanced": {
+            "width": 901,
+            "height": 2401,
+            "checksum": 2313540760
+          }
+        },
+        {
+          "cx": 2295,
+          "cy": 351,
+          "w": 1020,
+          "h": 1053,
+          "angle": 7,
+          "image": {
+            "width": 1020,
+            "height": 1053,
+            "checksum": 3536187512
+          },
+          "enhanced": {
+            "width": 1020,
+            "height": 1053,
+            "checksum": 474626057
+          }
+        },
+        {
+          "cx": 1275,
+          "cy": 1755,
+          "w": 2550,
+          "h": 3510,
+          "angle": 0,
+          "image": {
+            "width": 2550,
+            "height": 3510,
+            "checksum": 1384996877
+          },
+          "enhanced": {
+            "width": 2550,
+            "height": 3510,
+            "checksum": 1879471286
+          }
+        }
+      ]
+    },
+    {
+      "name": "paper-as-light-as-lid",
+      "width": 850,
+      "height": 1170,
+      "dpi": 100,
+      "sceneChecksum": 3366485660,
+      "searches": [
+        {
+          "search": "default",
+          "leftOut": 0,
+          "receipts": [
+            {
+              "cx": 219.76547527453312,
+              "cy": 570.4727215499755,
+              "w": 275.04488807793325,
+              "h": 728.0293456260522,
+              "angle": 3.0015243276991583,
+              "basis": "Text"
+            },
+            {
+              "cx": 628.2344786211146,
+              "cy": 570.5885152335705,
+              "w": 275.03548577445116,
+              "h": 727.9660532540641,
+              "angle": -3.0006614134621543,
+              "basis": "Text"
+            }
+          ]
+        },
+        {
+          "search": "single",
+          "leftOut": 0,
+          "receipts": [
+            {
+              "cx": 441.9236216278483,
+              "cy": 575.0242891044289,
+              "w": 719.2443989092463,
+              "h": 742.1925494617466,
+              "angle": 3.0002396076652045,
+              "basis": "Text"
+            }
+          ]
+        },
+        {
+          "search": "max1",
+          "leftOut": 1,
+          "receipts": [
+            {
+              "cx": 219.76547527453312,
+              "cy": 570.4727215499755,
+              "w": 275.04488807793325,
+              "h": 728.0293456260522,
+              "angle": 3.0015243276991583,
+              "basis": "Text"
+            }
+          ]
+        }
+      ],
+      "cuts": [
+        {
+          "cx": 219.76547527453312,
+          "cy": 570.4727215499755,
+          "w": 275.04488807793325,
+          "h": 728.0293456260522,
+          "angle": 3.0015243276991583,
+          "image": {
+            "width": 275,
+            "height": 728,
+            "checksum": 2387583239
+          },
+          "enhanced": {
+            "width": 275,
+            "height": 728,
+            "checksum": 2545904206
+          }
+        },
+        {
+          "cx": 628.2344786211146,
+          "cy": 570.5885152335705,
+          "w": 275.03548577445116,
+          "h": 727.9660532540641,
+          "angle": -3.0006614134621543,
+          "image": {
+            "width": 275,
+            "height": 728,
+            "checksum": 676256803
+          },
+          "enhanced": {
+            "width": 275,
+            "height": 728,
+            "checksum": 1235967598
+          }
+        },
+        {
+          "cx": 765,
+          "cy": 117,
+          "w": 340,
+          "h": 351,
+          "angle": 7,
+          "image": {
+            "width": 340,
+            "height": 351,
+            "checksum": 2108901607
+          },
+          "enhanced": {
+            "width": 340,
+            "height": 351,
+            "checksum": 1140452945
+          }
+        },
+        {
+          "cx": 425,
+          "cy": 585,
+          "w": 850,
+          "h": 1170,
+          "angle": 0,
+          "image": {
+            "width": 850,
+            "height": 1170,
+            "checksum": 3366485660
+          },
+          "enhanced": {
+            "width": 850,
+            "height": 1170,
+            "checksum": 507778458
+          }
+        }
+      ]
+    },
+    {
+      "name": "long-receipt",
+      "width": 850,
+      "height": 1170,
+      "dpi": 100,
+      "sceneChecksum": 1221721518,
+      "searches": [
+        {
+          "search": "default",
+          "leftOut": 0,
+          "receipts": [
+            {
+              "cx": 425,
+              "cy": 585,
+              "w": 200,
+              "h": 1100,
+              "angle": 0,
+              "basis": "Paper"
+            }
+          ]
+        },
+        {
+          "search": "single",
+          "leftOut": 0,
+          "receipts": [
+            {
+              "cx": 425,
+              "cy": 585,
+              "w": 200,
+              "h": 1100,
+              "angle": 0,
+              "basis": "Paper"
+            }
+          ]
+        },
+        {
+          "search": "max1",
+          "leftOut": 0,
+          "receipts": [
+            {
+              "cx": 425,
+              "cy": 585,
+              "w": 200,
+              "h": 1100,
+              "angle": 0,
+              "basis": "Paper"
+            }
+          ]
+        }
+      ],
+      "cuts": [
+        {
+          "cx": 425,
+          "cy": 585,
+          "w": 200,
+          "h": 1100,
+          "angle": 0,
+          "image": {
+            "width": 200,
+            "height": 1100,
+            "checksum": 1647321690
+          },
+          "enhanced": {
+            "width": 200,
+            "height": 1100,
+            "checksum": 426550104
+          }
+        },
+        {
+          "cx": 765,
+          "cy": 117,
+          "w": 340,
+          "h": 351,
+          "angle": 7,
+          "image": {
+            "width": 340,
+            "height": 351,
+            "checksum": 334951660
+          },
+          "enhanced": {
+            "width": 340,
+            "height": 351,
+            "checksum": 680737104
+          }
+        },
+        {
+          "cx": 425,
+          "cy": 585,
+          "w": 850,
+          "h": 1170,
+          "angle": 0,
+          "image": {
+            "width": 850,
+            "height": 1170,
+            "checksum": 1221721518
+          },
+          "enhanced": {
+            "width": 850,
+            "height": 1170,
+            "checksum": 2843947794
+          }
+        }
+      ]
+    },
+    {
+      "name": "prices-far-from-items",
+      "width": 850,
+      "height": 1170,
+      "dpi": 100,
+      "sceneChecksum": 2747193672,
+      "searches": [
+        {
+          "search": "default",
+          "leftOut": 0,
+          "receipts": [
+            {
+              "cx": 298.9856010501192,
+              "cy": 445.5000188481921,
+              "w": 274.6660582136899,
+              "h": 547.337266186802,
+              "angle": -0.07500000000000001,
+              "basis": "Text"
+            }
+          ]
+        },
+        {
+          "search": "single",
+          "leftOut": 0,
+          "receipts": [
+            {
+              "cx": 298.9856010501192,
+              "cy": 445.5000188481921,
+              "w": 274.6660582136899,
+              "h": 547.337266186802,
+              "angle": -0.07500000000000001,
+              "basis": "Text"
+            }
+          ]
+        },
+        {
+          "search": "max1",
+          "leftOut": 0,
+          "receipts": [
+            {
+              "cx": 298.9856010501192,
+              "cy": 445.5000188481921,
+              "w": 274.6660582136899,
+              "h": 547.337266186802,
+              "angle": -0.07500000000000001,
+              "basis": "Text"
+            }
+          ]
+        }
+      ],
+      "cuts": [
+        {
+          "cx": 298.9856010501192,
+          "cy": 445.5000188481921,
+          "w": 274.6660582136899,
+          "h": 547.337266186802,
+          "angle": -0.07500000000000001,
+          "image": {
+            "width": 275,
+            "height": 547,
+            "checksum": 2920206875
+          },
+          "enhanced": {
+            "width": 275,
+            "height": 547,
+            "checksum": 247788814
+          }
+        },
+        {
+          "cx": 765,
+          "cy": 117,
+          "w": 340,
+          "h": 351,
+          "angle": 7,
+          "image": {
+            "width": 340,
+            "height": 351,
+            "checksum": 4005706567
+          },
+          "enhanced": {
+            "width": 340,
+            "height": 351,
+            "checksum": 2524952021
+          }
+        },
+        {
+          "cx": 425,
+          "cy": 585,
+          "w": 850,
+          "h": 1170,
+          "angle": 0,
+          "image": {
+            "width": 850,
+            "height": 1170,
+            "checksum": 2747193672
+          },
+          "enhanced": {
+            "width": 850,
+            "height": 1170,
+            "checksum": 2757857267
+          }
+        }
+      ]
+    },
+    {
+      "name": "close-together",
+      "width": 850,
+      "height": 1170,
+      "dpi": 100,
+      "sceneChecksum": 4030087555,
+      "searches": [
+        {
+          "search": "default",
+          "leftOut": 0,
+          "receipts": [
+            {
+              "cx": 269,
+              "cy": 570.5,
+              "w": 274,
+              "h": 727,
+              "angle": 0,
+              "basis": "Text"
+            },
+            {
+              "cx": 584,
+              "cy": 570.5,
+              "w": 274,
+              "h": 727,
+              "angle": 0,
+              "basis": "Text"
+            }
+          ]
+        },
+        {
+          "search": "single",
+          "leftOut": 0,
+          "receipts": [
+            {
+              "cx": 426.4999957247493,
+              "cy": 570.5000000000026,
+              "w": 589.0004208067178,
+              "h": 727.0003499596794,
+              "angle": -3.4993403542320764e-05,
+              "basis": "Text"
+            }
+          ]
+        },
+        {
+          "search": "max1",
+          "leftOut": 1,
+          "receipts": [
+            {
+              "cx": 269,
+              "cy": 570.5,
+              "w": 274,
+              "h": 727,
+              "angle": 0,
+              "basis": "Text"
+            }
+          ]
+        }
+      ],
+      "cuts": [
+        {
+          "cx": 269,
+          "cy": 570.5,
+          "w": 274,
+          "h": 727,
+          "angle": 0,
+          "image": {
+            "width": 274,
+            "height": 727,
+            "checksum": 2296477988
+          },
+          "enhanced": {
+            "width": 274,
+            "height": 727,
+            "checksum": 300137813
+          }
+        },
+        {
+          "cx": 584,
+          "cy": 570.5,
+          "w": 274,
+          "h": 727,
+          "angle": 0,
+          "image": {
+            "width": 274,
+            "height": 727,
+            "checksum": 1317021334
+          },
+          "enhanced": {
+            "width": 274,
+            "height": 727,
+            "checksum": 2419306886
+          }
+        },
+        {
+          "cx": 765,
+          "cy": 117,
+          "w": 340,
+          "h": 351,
+          "angle": 7,
+          "image": {
+            "width": 340,
+            "height": 351,
+            "checksum": 1109578564
+          },
+          "enhanced": {
+            "width": 340,
+            "height": 351,
+            "checksum": 3110382832
+          }
+        },
+        {
+          "cx": 425,
+          "cy": 585,
+          "w": 850,
+          "h": 1170,
+          "angle": 0,
+          "image": {
+            "width": 850,
+            "height": 1170,
+            "checksum": 4030087555
+          },
+          "enhanced": {
+            "width": 850,
+            "height": 1170,
+            "checksum": 403242910
+          }
+        }
+      ]
+    },
+    {
+      "name": "two-blocks-apart",
+      "width": 850,
+      "height": 1170,
+      "dpi": 100,
+      "sceneChecksum": 2393901350,
+      "searches": [
+        {
+          "search": "default",
+          "leftOut": 0,
+          "receipts": [
+            {
+              "cx": 298.9725112352419,
+              "cy": 251.50008395991523,
+              "w": 274.68601889620743,
+              "h": 259.786881470555,
+              "angle": -0.17500000000000002,
+              "basis": "Text"
+            },
+            {
+              "cx": 298.97251123524194,
+              "cy": 701.5000839599152,
+              "w": 274.68601889620743,
+              "h": 259.78688147055504,
+              "angle": -0.17500000000000002,
+              "basis": "Text"
+            }
+          ]
+        },
+        {
+          "search": "single",
+          "leftOut": 0,
+          "receipts": [
+            {
+              "cx": 299,
+              "cy": 476.5,
+              "w": 274,
+              "h": 709,
+              "angle": 0,
+              "basis": "Text"
+            }
+          ]
+        },
+        {
+          "search": "max1",
+          "leftOut": 1,
+          "receipts": [
+            {
+              "cx": 298.9725112352419,
+              "cy": 251.50008395991523,
+              "w": 274.68601889620743,
+              "h": 259.786881470555,
+              "angle": -0.17500000000000002,
+              "basis": "Text"
+            }
+          ]
+        }
+      ],
+      "cuts": [
+        {
+          "cx": 298.9725112352419,
+          "cy": 251.50008395991523,
+          "w": 274.68601889620743,
+          "h": 259.786881470555,
+          "angle": -0.17500000000000002,
+          "image": {
+            "width": 275,
+            "height": 260,
+            "checksum": 3698794887
+          },
+          "enhanced": {
+            "width": 275,
+            "height": 260,
+            "checksum": 1330994419
+          }
+        },
+        {
+          "cx": 298.97251123524194,
+          "cy": 701.5000839599152,
+          "w": 274.68601889620743,
+          "h": 259.78688147055504,
+          "angle": -0.17500000000000002,
+          "image": {
+            "width": 275,
+            "height": 260,
+            "checksum": 1277846872
+          },
+          "enhanced": {
+            "width": 275,
+            "height": 260,
+            "checksum": 3531955294
+          }
+        },
+        {
+          "cx": 765,
+          "cy": 117,
+          "w": 340,
+          "h": 351,
+          "angle": 7,
+          "image": {
+            "width": 340,
+            "height": 351,
+            "checksum": 1164256469
+          },
+          "enhanced": {
+            "width": 340,
+            "height": 351,
+            "checksum": 2524952021
+          }
+        },
+        {
+          "cx": 425,
+          "cy": 585,
+          "w": 850,
+          "h": 1170,
+          "angle": 0,
+          "image": {
+            "width": 850,
+            "height": 1170,
+            "checksum": 2393901350
+          },
+          "enhanced": {
+            "width": 850,
+            "height": 1170,
+            "checksum": 1425557194
+          }
+        }
+      ]
+    },
+    {
+      "name": "empty-glass",
+      "width": 850,
+      "height": 1170,
+      "dpi": 100,
+      "sceneChecksum": 1482339477,
+      "searches": [
+        {
+          "search": "default",
+          "leftOut": 0,
+          "receipts": []
+        },
+        {
+          "search": "single",
+          "leftOut": 0,
+          "receipts": []
+        },
+        {
+          "search": "max1",
+          "leftOut": 0,
+          "receipts": []
+        }
+      ],
+      "cuts": [
+        {
+          "cx": 765,
+          "cy": 117,
+          "w": 340,
+          "h": 351,
+          "angle": 7,
+          "image": {
+            "width": 340,
+            "height": 351,
+            "checksum": 3122191960
+          },
+          "enhanced": {
+            "width": 340,
+            "height": 351,
+            "checksum": 2524952021
+          }
+        },
+        {
+          "cx": 425,
+          "cy": 585,
+          "w": 850,
+          "h": 1170,
+          "angle": 0,
+          "image": {
+            "width": 850,
+            "height": 1170,
+            "checksum": 1482339477
+          },
+          "enhanced": {
+            "width": 850,
+            "height": 1170,
+            "checksum": 1925591285
+          }
+        }
+      ]
+    },
+    {
+      "name": "scrap",
+      "width": 850,
+      "height": 1170,
+      "dpi": 100,
+      "sceneChecksum": 1065366444,
+      "searches": [
+        {
+          "search": "default",
+          "leftOut": 0,
+          "receipts": []
+        },
+        {
+          "search": "single",
+          "leftOut": 0,
+          "receipts": []
+        },
+        {
+          "search": "max1",
+          "leftOut": 0,
+          "receipts": []
+        }
+      ],
+      "cuts": [
+        {
+          "cx": 765,
+          "cy": 117,
+          "w": 340,
+          "h": 351,
+          "angle": 7,
+          "image": {
+            "width": 340,
+            "height": 351,
+            "checksum": 2719793889
+          },
+          "enhanced": {
+            "width": 340,
+            "height": 351,
+            "checksum": 2524952021
+          }
+        },
+        {
+          "cx": 425,
+          "cy": 585,
+          "w": 850,
+          "h": 1170,
+          "angle": 0,
+          "image": {
+            "width": 850,
+            "height": 1170,
+            "checksum": 1065366444
+          },
+          "enhanced": {
+            "width": 850,
+            "height": 1170,
+            "checksum": 2527215173
+          }
+        }
+      ]
+    }
+  ],
+  "enhance": [
+    {
+      "name": "faded",
+      "dpi": 100,
+      "sceneChecksum": 3756891086,
+      "width": 300,
+      "height": 400,
+      "checksum": 3522684371
+    },
+    {
+      "name": "faded",
+      "dpi": 200,
+      "sceneChecksum": 3756891086,
+      "width": 300,
+      "height": 400,
+      "checksum": 219587747
+    },
+    {
+      "name": "little-print",
+      "dpi": 100,
+      "sceneChecksum": 3221720677,
+      "width": 300,
+      "height": 400,
+      "checksum": 3008793573
+    },
+    {
+      "name": "little-print",
+      "dpi": 200,
+      "sceneChecksum": 3221720677,
+      "width": 300,
+      "height": 400,
+      "checksum": 3008793573
+    },
+    {
+      "name": "dark-logo",
+      "dpi": 100,
+      "sceneChecksum": 2565592453,
+      "width": 300,
+      "height": 400,
+      "checksum": 3462866693
+    },
+    {
+      "name": "dark-logo",
+      "dpi": 200,
+      "sceneChecksum": 2565592453,
+      "width": 300,
+      "height": 400,
+      "checksum": 1175280773
+    }
+  ],
+  "stack": {
+    "width": 300,
+    "height": 1610,
+    "checksum": 4188527053
+  },
+  "dates": {
+    "today": "2026-10-19",
+    "cases": [
+      {
+        "lines": [
+          "2026-03-12"
+        ],
+        "dayFirst": false,
+        "yearFirst": false,
+        "date": "2026-03-12"
+      },
+      {
+        "lines": [
+          "Date: 2026/03/12 14:22"
+        ],
+        "dayFirst": false,
+        "yearFirst": false,
+        "date": "2026-03-12"
+      },
+      {
+        "lines": [
+          "2026.03.12"
+        ],
+        "dayFirst": true,
+        "yearFirst": false,
+        "date": "2026-03-12"
+      },
+      {
+        "lines": [
+          "2026-3-5"
+        ],
+        "dayFirst": false,
+        "yearFirst": false,
+        "date": "2026-03-05"
+      },
+      {
+        "lines": [
+          "DATE 2025-12-31 23:59"
+        ],
+        "dayFirst": true,
+        "yearFirst": false,
+        "date": "2025-12-31"
+      },
+      {
+        "lines": [
+          "Bon 0042 2026-10-19T08:15"
+        ],
+        "dayFirst": true,
+        "yearFirst": false,
+        "date": "2026-10-19"
+      },
+      {
+        "lines": [
+          "Order 2026-0012"
+        ],
+        "dayFirst": true,
+        "yearFirst": false,
+        "date": null
+      },
+      {
+        "lines": [
+          "03/12/2026"
+        ],
+        "dayFirst": false,
+        "yearFirst": false,
+        "date": "2026-03-12"
+      },
+      {
+        "lines": [
+          "12/31/2025"
+        ],
+        "dayFirst": false,
+        "yearFirst": false,
+        "date": "2025-12-31"
+      },
+      {
+        "lines": [
+          "1/5/26"
+        ],
+        "dayFirst": false,
+        "yearFirst": false,
+        "date": "2026-01-05"
+      },
+      {
+        "lines": [
+          "Date: 10/01/2026 08:15 PM"
+        ],
+        "dayFirst": false,
+        "yearFirst": false,
+        "date": "2026-10-01"
+      },
+      {
+        "lines": [
+          "Trans 4471 07-04-2026"
+        ],
+        "dayFirst": false,
+        "yearFirst": false,
+        "date": "2026-07-04"
+      },
+      {
+        "lines": [
+          "SALE 09/30/26 11:02"
+        ],
+        "dayFirst": false,
+        "yearFirst": false,
+        "date": "2026-09-30"
+      },
+      {
+        "lines": [
+          "Store 0815 Reg 3 Date 6/7/2026"
+        ],
+        "dayFirst": false,
+        "yearFirst": false,
+        "date": "2026-06-07"
+      },
+      {
+        "lines": [
+          "Cashier: Pat 08/15/2026"
+        ],
+        "dayFirst": false,
+        "yearFirst": false,
+        "date": "2026-08-15"
+      },
+      {
+        "lines": [
+          "12/03/2026"
+        ],
+        "dayFirst": true,
+        "yearFirst": false,
+        "date": "2026-03-12"
+      },
+      {
+        "lines": [
+          "31/12/25"
+        ],
+        "dayFirst": true,
+        "yearFirst": false,
+        "date": "2025-12-31"
+      },
+      {
+        "lines": [
+          "05-01-2026"
+        ],
+        "dayFirst": true,
+        "yearFirst": false,
+        "date": "2026-01-05"
+      },
+      {
+        "lines": [
+          "Datum: 12.03.2026"
+        ],
+        "dayFirst": true,
+        "yearFirst": false,
+        "date": "2026-03-12"
+      },
+      {
+        "lines": [
+          "Fecha: 07/08/2026 13:45"
+        ],
+        "dayFirst": true,
+        "yearFirst": false,
+        "date": "2026-08-07"
+      },
+      {
+        "lines": [
+          "Le 15/09/2026 à 10:12"
+        ],
+        "dayFirst": true,
+        "yearFirst": false,
+        "date": "2026-09-15"
+      },
+      {
+        "lines": [
+          "Data 3.9.2026"
+        ],
+        "dayFirst": true,
+        "yearFirst": false,
+        "date": "2026-09-03"
+      },
+      {
+        "lines": [
+          "13/05/2026"
+        ],
+        "dayFirst": false,
+        "yearFirst": false,
+        "date": "2026-05-13"
+      },
+      {
+        "lines": [
+          "12. 03. 2026"
+        ],
+        "dayFirst": true,
+        "yearFirst": false,
+        "date": "2026-03-12"
+      },
+      {
+        "lines": [
+          "Tarih: 12.03.2026 Saat: 14:35"
+        ],
+        "dayFirst": false,
+        "yearFirst": false,
+        "date": "2026-03-12"
+      },
+      {
+        "lines": [
+          "TARİH : 05.01.2026"
+        ],
+        "dayFirst": true,
+        "yearFirst": false,
+        "date": "2026-01-05"
+      },
+      {
+        "lines": [
+          "12.03.26"
+        ],
+        "dayFirst": true,
+        "yearFirst": false,
+        "date": "2026-03-12"
+      },
+      {
+        "lines": [
+          "FİŞ TARİHİ: 30.09.2026"
+        ],
+        "dayFirst": true,
+        "yearFirst": false,
+        "date": "2026-09-30"
+      },
+      {
+        "lines": [
+          "Düzenleme tarihi 01.10.2026"
+        ],
+        "dayFirst": true,
+        "yearFirst": false,
+        "date": "2026-10-01"
+      },
+      {
+        "lines": [
+          "14/09/2026 SAAT 19:20"
+        ],
+        "dayFirst": true,
+        "yearFirst": false,
+        "date": "2026-09-14"
+      },
+      {
+        "lines": [
+          "12 Mart 2026"
+        ],
+        "dayFirst": true,
+        "yearFirst": false,
+        "date": "2026-03-12"
+      },
+      {
+        "lines": [
+          "5 Ağustos 2025 Salı"
+        ],
+        "dayFirst": true,
+        "yearFirst": false,
+        "date": "2025-08-05"
+      },
+      {
+        "lines": [
+          "01 OCAK 2026"
+        ],
+        "dayFirst": true,
+        "yearFirst": false,
+        "date": "2026-01-01"
+      },
+      {
+        "lines": [
+          "28 Şubat 2026 Cumartesi"
+        ],
+        "dayFirst": true,
+        "yearFirst": false,
+        "date": "2026-02-28"
+      },
+      {
+        "lines": [
+          "3 Eylül 2026"
+        ],
+        "dayFirst": true,
+        "yearFirst": false,
+        "date": "2026-09-03"
+      },
+      {
+        "lines": [
+          "19 Ekim 2026"
+        ],
+        "dayFirst": true,
+        "yearFirst": false,
+        "date": "2026-10-19"
+      },
+      {
+        "lines": [
+          "9 Kasım 2025"
+        ],
+        "dayFirst": true,
+        "yearFirst": false,
+        "date": "2025-11-09"
+      },
+      {
+        "lines": [
+          "31 Aralık 2025"
+        ],
+        "dayFirst": true,
+        "yearFirst": false,
+        "date": "2025-12-31"
+      },
+      {
+        "lines": [
+          "7 Haziran 2026"
+        ],
+        "dayFirst": true,
+        "yearFirst": false,
+        "date": "2026-06-07"
+      },
+      {
+        "lines": [
+          "15 Mayıs 2026"
+        ],
+        "dayFirst": true,
+        "yearFirst": false,
+        "date": "2026-05-15"
+      },
+      {
+        "lines": [
+          "12 Mar 2026"
+        ],
+        "dayFirst": false,
+        "yearFirst": false,
+        "date": "2026-03-12"
+      },
+      {
+        "lines": [
+          "Mar 12, 2026"
+        ],
+        "dayFirst": true,
+        "yearFirst": false,
+        "date": "2026-03-12"
+      },
+      {
+        "lines": [
+          "March 12th, 2026"
+        ],
+        "dayFirst": true,
+        "yearFirst": false,
+        "date": "2026-03-12"
+      },
+      {
+        "lines": [
+          "12-MAR-26"
+        ],
+        "dayFirst": false,
+        "yearFirst": false,
+        "date": "2026-03-12"
+      },
+      {
+        "lines": [
+          "Jan 5,2026"
+        ],
+        "dayFirst": true,
+        "yearFirst": false,
+        "date": "2026-01-05"
+      },
+      {
+        "lines": [
+          "5 January 2026"
+        ],
+        "dayFirst": false,
+        "yearFirst": false,
+        "date": "2026-01-05"
+      },
+      {
+        "lines": [
+          "Sept 9, 2025"
+        ],
+        "dayFirst": true,
+        "yearFirst": false,
+        "date": "2025-09-09"
+      },
+      {
+        "lines": [
+          "Dec. 3 2025"
+        ],
+        "dayFirst": true,
+        "yearFirst": false,
+        "date": "2025-12-03"
+      },
+      {
+        "lines": [
+          "1st February 2026"
+        ],
+        "dayFirst": false,
+        "yearFirst": false,
+        "date": "2026-02-01"
+      },
+      {
+        "lines": [
+          "SAT 18 APR 2026 10:41"
+        ],
+        "dayFirst": false,
+        "yearFirst": false,
+        "date": "2026-04-18"
+      },
+      {
+        "lines": [
+          "TABLE 4 SAT 18 APR 2026 10:41"
+        ],
+        "dayFirst": false,
+        "yearFirst": false,
+        "date": "2026-04-18"
+      },
+      {
+        "lines": [
+          "Reg 3 Fri 12 Mar 2026"
+        ],
+        "dayFirst": true,
+        "yearFirst": false,
+        "date": "2026-03-12"
+      },
+      {
+        "lines": [
+          "18-OCT-26 07:55"
+        ],
+        "dayFirst": false,
+        "yearFirst": false,
+        "date": "2026-10-18"
+      },
+      {
+        "lines": [
+          "Thursday, October 1, 2026"
+        ],
+        "dayFirst": false,
+        "yearFirst": false,
+        "date": "2026-10-01"
+      },
+      {
+        "lines": [
+          "12. März 2026"
+        ],
+        "dayFirst": true,
+        "yearFirst": false,
+        "date": "2026-03-12"
+      },
+      {
+        "lines": [
+          "12 mars 2026"
+        ],
+        "dayFirst": true,
+        "yearFirst": false,
+        "date": "2026-03-12"
+      },
+      {
+        "lines": [
+          "12 de marzo de 2026"
+        ],
+        "dayFirst": true,
+        "yearFirst": false,
+        "date": "2026-03-12"
+      },
+      {
+        "lines": [
+          "3 giugno 2026"
+        ],
+        "dayFirst": true,
+        "yearFirst": false,
+        "date": "2026-06-03"
+      },
+      {
+        "lines": [
+          "12 maart 2026"
+        ],
+        "dayFirst": true,
+        "yearFirst": false,
+        "date": "2026-03-12"
+      },
+      {
+        "lines": [
+          "1 février 2026"
+        ],
+        "dayFirst": true,
+        "yearFirst": false,
+        "date": "2026-02-01"
+      },
+      {
+        "lines": [
+          "15 dezembro 2025"
+        ],
+        "dayFirst": true,
+        "yearFirst": false,
+        "date": "2025-12-15"
+      },
+      {
+        "lines": [
+          "2 août 2026"
+        ],
+        "dayFirst": true,
+        "yearFirst": false,
+        "date": "2026-08-02"
+      },
+      {
+        "lines": [
+          "21 Okt. 2025"
+        ],
+        "dayFirst": true,
+        "yearFirst": false,
+        "date": "2025-10-21"
+      },
+      {
+        "lines": [
+          "2026年3月12日"
+        ],
+        "dayFirst": false,
+        "yearFirst": false,
+        "date": "2026-03-12"
+      },
+      {
+        "lines": [
+          "2026 年 10 月 1 日 14:20"
+        ],
+        "dayFirst": false,
+        "yearFirst": false,
+        "date": "2026-10-01"
+      },
+      {
+        "lines": [
+          "2026년 3월 12일"
+        ],
+        "dayFirst": false,
+        "yearFirst": false,
+        "date": "2026-03-12"
+      },
+      {
+        "lines": [
+          "03/04/2026"
+        ],
+        "dayFirst": true,
+        "yearFirst": false,
+        "date": "2026-04-03"
+      },
+      {
+        "lines": [
+          "03/04/2026"
+        ],
+        "dayFirst": false,
+        "yearFirst": false,
+        "date": "2026-03-04"
+      },
+      {
+        "lines": [
+          "03.04.2026"
+        ],
+        "dayFirst": false,
+        "yearFirst": false,
+        "date": "2026-04-03"
+      },
+      {
+        "lines": [
+          "04/25/2026"
+        ],
+        "dayFirst": true,
+        "yearFirst": false,
+        "date": "2026-04-25"
+      },
+      {
+        "lines": [
+          "12:30"
+        ],
+        "dayFirst": true,
+        "yearFirst": false,
+        "date": null
+      },
+      {
+        "lines": [
+          "Tel 12.34.56"
+        ],
+        "dayFirst": true,
+        "yearFirst": false,
+        "date": null
+      },
+      {
+        "lines": [
+          "Total 12.50"
+        ],
+        "dayFirst": true,
+        "yearFirst": false,
+        "date": null
+      },
+      {
+        "lines": [
+          "Card **** 1234"
+        ],
+        "dayFirst": true,
+        "yearFirst": false,
+        "date": null
+      },
+      {
+        "lines": [
+          "EXP 12/28"
+        ],
+        "dayFirst": true,
+        "yearFirst": false,
+        "date": null
+      },
+      {
+        "lines": [
+          "31/02/2026"
+        ],
+        "dayFirst": true,
+        "yearFirst": false,
+        "date": null
+      },
+      {
+        "lines": [
+          "12/03/2030"
+        ],
+        "dayFirst": true,
+        "yearFirst": false,
+        "date": null
+      },
+      {
+        "lines": [
+          "12/03/2010"
+        ],
+        "dayFirst": true,
+        "yearFirst": false,
+        "date": null
+      },
+      {
+        "lines": [
+          "Qty 2 x 3.50"
+        ],
+        "dayFirst": true,
+        "yearFirst": false,
+        "date": null
+      },
+      {
+        "lines": [
+          "1 SET 25.00"
+        ],
+        "dayFirst": true,
+        "yearFirst": false,
+        "date": null
+      },
+      {
+        "lines": [
+          "IP 192.168.1.10"
+        ],
+        "dayFirst": true,
+        "yearFirst": false,
+        "date": null
+      },
+      {
+        "lines": [
+          "Ref 20260312"
+        ],
+        "dayFirst": true,
+        "yearFirst": false,
+        "date": null
+      },
+      {
+        "lines": [
+          "Phone 0212 555 12 34"
+        ],
+        "dayFirst": true,
+        "yearFirst": false,
+        "date": null
+      },
+      {
+        "lines": [
+          "Mar 12"
+        ],
+        "dayFirst": true,
+        "yearFirst": false,
+        "date": null
+      },
+      {
+        "lines": [
+          "DEMO CAFE",
+          "123 Example St",
+          "Tel 555-0100",
+          "12:41 Table 4",
+          "Latte 3.50",
+          "TOTAL 3.50",
+          "VISA **** 4242 EXP 09/28",
+          "Date 03/12/2026"
+        ],
+        "dayFirst": false,
+        "yearFirst": false,
+        "date": "2026-03-12"
+      },
+      {
+        "lines": [
+          "TEST MARKET A.Ş.",
+          "VKN 1234567890",
+          "TARİH: 14.09.2026",
+          "SAAT: 19:20",
+          "FİŞ NO: 0042",
+          "TOPLAM *45,90"
+        ],
+        "dayFirst": true,
+        "yearFirst": false,
+        "date": "2026-09-14"
+      },
+      {
+        "lines": [
+          "SAMPLE MART",
+          "Returns accepted until 2026-12-31",
+          "2026-10-02 18:03",
+          "BREAD 2.10"
+        ],
+        "dayFirst": true,
+        "yearFirst": false,
+        "date": "2026-10-02"
+      },
+      {
+        "lines": [
+          "FICTIONAL FUEL CO",
+          "Pump 3 Unleaded",
+          "18-OCT-26 07:55",
+          "40.12 L @ 1.799",
+          "TOTAL 72.18"
+        ],
+        "dayFirst": false,
+        "yearFirst": false,
+        "date": "2026-10-18"
+      },
+      {
+        "lines": [
+          "DEMO CAFE",
+          "Latte 3.50",
+          "TOTAL 3.50"
+        ],
+        "dayFirst": true,
+        "yearFirst": false,
+        "date": null
+      },
+      {
+        "lines": [
+          "EXAMPLE BAKERY",
+          "2 x Croissant 2.40",
+          "Best before 25.10.2026",
+          "Printed 17.10.2026 09:12"
+        ],
+        "dayFirst": true,
+        "yearFirst": false,
+        "date": "2026-10-17"
+      },
+      {
+        "lines": [
+          "MUSTERLADEN GMBH",
+          "Bon 1234 Kasse 2",
+          "Datum 12.03.2026 Uhrzeit 10:15",
+          "Gültig bis 12.04.2026"
+        ],
+        "dayFirst": true,
+        "yearFirst": false,
+        "date": "2026-03-12"
+      },
+      {
+        "lines": [
+          "PLACEHOLDER PHARMACY",
+          "Rx 55120",
+          "FILLED 09/02/2026",
+          "EXPIRES 09/02/2027"
+        ],
+        "dayFirst": false,
+        "yearFirst": false,
+        "date": "2026-09-02"
+      },
+      {
+        "lines": [
+          "SAMPLE TAXI",
+          "From 22:10 to 22:41",
+          "Fare 18.40",
+          "4 Oct 2026"
+        ],
+        "dayFirst": true,
+        "yearFirst": false,
+        "date": "2026-10-04"
+      },
+      {
+        "lines": [
+          "DEMO HOTEL",
+          "Arrival 01/10/2026",
+          "Departure 04/10/2026",
+          "Invoice date 04/10/2026"
+        ],
+        "dayFirst": true,
+        "yearFirst": false,
+        "date": "2026-10-04"
+      },
+      {
+        "lines": [
+          "2O26-03-12"
+        ],
+        "dayFirst": true,
+        "yearFirst": false,
+        "date": null
+      },
+      {
+        "lines": [
+          "12/03/2O26"
+        ],
+        "dayFirst": true,
+        "yearFirst": false,
+        "date": null
+      },
+      {
+        "lines": [
+          "12 / 03 / 2026"
+        ],
+        "dayFirst": true,
+        "yearFirst": false,
+        "date": null
+      },
+      {
+        "lines": [
+          "Date:12/03/2026"
+        ],
+        "dayFirst": true,
+        "yearFirst": false,
+        "date": "2026-03-12"
+      },
+      {
+        "lines": [
+          "DATE12.03.2026"
+        ],
+        "dayFirst": true,
+        "yearFirst": false,
+        "date": "2026-03-12"
+      },
+      {
+        "lines": [
+          "12/03/2025"
+        ],
+        "dayFirst": true,
+        "yearFirst": false,
+        "date": "2025-03-12"
+      },
+      {
+        "lines": [
+          "12/03/2025"
+        ],
+        "dayFirst": false,
+        "yearFirst": false,
+        "date": "2025-12-03"
+      },
+      {
+        "lines": [
+          "31/12/25"
+        ],
+        "dayFirst": false,
+        "yearFirst": false,
+        "date": "2025-12-31"
+      },
+      {
+        "lines": [
+          "2026-01-05"
+        ],
+        "dayFirst": true,
+        "yearFirst": false,
+        "date": "2026-01-05"
+      },
+      {
+        "lines": [
+          "Jan 5, 2026"
+        ],
+        "dayFirst": true,
+        "yearFirst": false,
+        "date": "2026-01-05"
+      },
+      {
+        "lines": [
+          "12/03/2030"
+        ],
+        "dayFirst": true,
+        "yearFirst": false,
+        "date": null
+      },
+      {
+        "lines": [
+          "12:30"
+        ],
+        "dayFirst": true,
+        "yearFirst": false,
+        "date": null
+      },
+      {
+        "lines": [
+          "Tel 12.34.56"
+        ],
+        "dayFirst": true,
+        "yearFirst": false,
+        "date": null
+      },
+      {
+        "lines": [
+          "20.10.2026"
+        ],
+        "dayFirst": true,
+        "yearFirst": false,
+        "date": "2026-10-20"
+      },
+      {
+        "lines": [
+          "21.10.2026"
+        ],
+        "dayFirst": true,
+        "yearFirst": false,
+        "date": null
+      },
+      {
+        "lines": [
+          "19.10.2016"
+        ],
+        "dayFirst": true,
+        "yearFirst": false,
+        "date": "2016-10-19"
+      },
+      {
+        "lines": [
+          "18.10.2016"
+        ],
+        "dayFirst": true,
+        "yearFirst": false,
+        "date": null
+      },
+      {
+        "lines": [
+          "29.02.2026"
+        ],
+        "dayFirst": true,
+        "yearFirst": false,
+        "date": null
+      },
+      {
+        "lines": [
+          "29.02.2024"
+        ],
+        "dayFirst": true,
+        "yearFirst": false,
+        "date": "2024-02-29"
+      },
+      {
+        "lines": [
+          "Printed 01.09.2026",
+          "Tarih: 14.09.2026"
+        ],
+        "dayFirst": true,
+        "yearFirst": false,
+        "date": "2026-09-14"
+      },
+      {
+        "lines": [
+          "Valid until 2026-10-18",
+          "2026-10-02 18:03"
+        ],
+        "dayFirst": true,
+        "yearFirst": false,
+        "date": "2026-10-02"
+      },
+      {
+        "lines": [
+          "EXP 10/03/2026"
+        ],
+        "dayFirst": false,
+        "yearFirst": false,
+        "date": null
+      },
+      {
+        "lines": [
+          "TABLE 4 SAT 18 APR 2026 10:41"
+        ],
+        "dayFirst": false,
+        "yearFirst": false,
+        "date": "2026-04-18"
+      },
+      {
+        "lines": [
+          "Reg 3 Fri 12 Mar 2026"
+        ],
+        "dayFirst": true,
+        "yearFirst": false,
+        "date": "2026-03-12"
+      },
+      {
+        "lines": [
+          "Till 2 Sun Mar 15, 2026"
+        ],
+        "dayFirst": false,
+        "yearFirst": false,
+        "date": "2026-03-15"
+      },
+      {
+        "lines": [
+          "26/03/20"
+        ],
+        "dayFirst": false,
+        "yearFirst": true,
+        "date": "2026-03-20"
+      },
+      {
+        "lines": [
+          "26.03.20"
+        ],
+        "dayFirst": true,
+        "yearFirst": true,
+        "date": "2026-03-20"
+      },
+      {
+        "lines": [
+          "26/03/20"
+        ],
+        "dayFirst": true,
+        "yearFirst": false,
+        "date": "2020-03-26"
+      },
+      {
+        "lines": [
+          "20/03/26"
+        ],
+        "dayFirst": true,
+        "yearFirst": true,
+        "date": "2026-03-20"
+      },
+      {
+        "lines": [
+          "31/12/25"
+        ],
+        "dayFirst": true,
+        "yearFirst": true,
+        "date": "2025-12-31"
+      },
+      {
+        "lines": [
+          "12/03/2025"
+        ],
+        "dayFirst": false,
+        "yearFirst": true,
+        "date": "2025-12-03"
+      },
+      {
+        "lines": [
+          "令和8年3月12日"
+        ],
+        "dayFirst": false,
+        "yearFirst": false,
+        "date": "2026-03-12"
+      },
+      {
+        "lines": [
+          "令和元年5月1日"
+        ],
+        "dayFirst": false,
+        "yearFirst": false,
+        "date": "2019-05-01"
+      },
+      {
+        "lines": [
+          "平成30年1月5日"
+        ],
+        "dayFirst": false,
+        "yearFirst": false,
+        "date": "2018-01-05"
+      },
+      {
+        "lines": [
+          "12/03/2569"
+        ],
+        "dayFirst": true,
+        "yearFirst": false,
+        "date": "2026-03-12"
+      },
+      {
+        "lines": [
+          "2569-03-12"
+        ],
+        "dayFirst": true,
+        "yearFirst": false,
+        "date": "2026-03-12"
+      },
+      {
+        "lines": [
+          "２０２６年３月１２日"
+        ],
+        "dayFirst": false,
+        "yearFirst": false,
+        "date": "2026-03-12"
+      },
+      {
+        "lines": [
+          "１２／０３／２０２６"
+        ],
+        "dayFirst": true,
+        "yearFirst": false,
+        "date": "2026-03-12"
+      },
+      {
+        "lines": [
+          "١٢/٠٣/٢٠٢٦"
+        ],
+        "dayFirst": true,
+        "yearFirst": false,
+        "date": "2026-03-12"
+      }
+    ]
+  }
+}

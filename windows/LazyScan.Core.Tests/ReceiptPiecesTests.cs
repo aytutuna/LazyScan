@@ -82,7 +82,7 @@ public class ReceiptPiecesTests
         var wide = RgbaImage.Filled(20, 10, 0, 0, 0);
         var narrow = RgbaImage.Filled(10, 10, 255, 255, 255);
 
-        var stacked = Receipts.Stack([wide, narrow]);
+        var stacked = ReceiptScanner.Stack([wide, narrow]);
 
         // The narrow piece is scaled up to 20 pixels wide, so it is 20 tall.
         Assert.Equal(20, stacked.Width);
@@ -98,6 +98,6 @@ public class ReceiptPiecesTests
     {
         var image = RgbaImage.Filled(10, 10, 1, 2, 3);
 
-        Assert.Same(image, Receipts.Stack([image]));
+        Assert.Same(image, ReceiptScanner.Stack([image]));
     }
 }

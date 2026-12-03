@@ -685,25 +685,7 @@ public static partial class ReceiptDateExtractor
     public static DocumentDate? FindDate(IReadOnlyList<string> lines, DocumentDate today, bool preferDayFirst, bool? yearFirst = null)
     {
         bool yearOrder = yearFirst ?? PrefersYearFirst(CultureInfo.CurrentCulture.DateTimeFormat.ShortDatePattern);
-        var earliest = today.AddingYears(-MaxAgeYears);
-        int latest = today.DayNumber + 1;
-        DocumentDate? first = null;
-        foreach (string line in lines)
-        {
-            string folded = Fold(line);
-            bool other = OtherDateWords.Any(word => ContainsWord(folded, word));
-            DocumentDate? found = null;
-            foreach (var date in DatesIn(folded, preferDayFirst, yearOrder, earliest.DayNumber, latest))
-            {
-                if (date < earliest || date.DayNumber > latest) continue;
-                found = date;
-                break;
-            }
-            if (found is not { } candidate) continue;
-            if (DateWords.Any(word => ContainsWord(folded, word)) && !other) return candidate;
-            if (!other) first ??= candidate;
-        }
-        return first;
+        return ReceiptScanner.FindDate(lines, today, preferDayFirst, yearOrder);
     }
 
     /// <summary>

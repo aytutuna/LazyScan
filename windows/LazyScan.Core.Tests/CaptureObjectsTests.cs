@@ -371,7 +371,7 @@ public class CaptureObjectsTests
         var page = CaptureObjects.FallbackPage(photo);
         var processed = PageProcessor.ForCapture(Task(ScanTask.Receipt)).Process([page]).Pages.Single();
         Assert.Equal(ColorMode.Grayscale, processed.ColorMode);
-        var regions = ReceiptDetector.DetectRegions(processed.Image, processed.Dpi);
+        var regions = ReceiptScanner.FindCounting(processed.Image, processed.Dpi).Receipts.Select(r => r.Region).ToList();
         Assert.Equal(2, regions.Count);
         Assert.InRange(regions[0].Center.X, 440 - 20, 440 + 20);
         Assert.InRange(regions[1].Center.X, 1260 - 20, 1260 + 20);

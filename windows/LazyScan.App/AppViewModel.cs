@@ -2864,7 +2864,7 @@ public sealed partial class AppViewModel : INotifyPropertyChanged
                 {
                     // A receipt is cut out upright and cleaned up again, as it was found.
                     var image = receipt
-                        ? ReceiptDetector.ExtractEnhanced(source, edited, dpi)
+                        ? ReceiptScanner.ExtractEnhanced(source, edited, dpi)
                         : FlatbedScanner.Extract(source, edited, deskew);
                     return image is null
                         ? ((RgbaImage, BitmapSource)?)null

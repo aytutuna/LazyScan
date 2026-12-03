@@ -419,7 +419,7 @@ public class MockScannerTests
         var preview = await session.PerformOverviewScanAsync(settings);
         Assert.Equal((int)(11.7 * 100), preview.Height);
         var scan = Assert.Single(await session.PerformScanAsync(settings, selection: null));
-        var found = ReceiptDetector.Find(scan.Image, 150);
+        var found = ReceiptScanner.FindCounting(scan.Image, 150).Receipts;
         var places = MockBedRenderer.ReceiptPlaces;
         Assert.Equal(places.Count, found.Count);
         for (int i = 0; i < found.Count; i++)

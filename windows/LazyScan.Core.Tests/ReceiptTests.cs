@@ -18,6 +18,10 @@ public class ReceiptTests
     private static TestPages.Placed RightReceipt(int paper = Paper) =>
         new(TestPages.Receipt(300, 800, paper, Ink, 40, 0xC0FFEE02), 630, 585, TestPages.Minus3);
 
+    /// <summary>The receipts on a bed of <see cref="TestPages"/>, taken as a scan at 100 dpi.</summary>
+    private static List<ReceiptRegion> Find(GrayImage bed, ReceiptDetectorOptions? options = null) =>
+        ReceiptScanner.FindCounting(bed.ToRgba(), 100, options).Receipts;
+
     /// <summary>Every print pixel of the receipt lies inside the region.</summary>
     private static void AssertCoversPrint(DetectedPhotoRegion region, TestPages.Placed receipt, double scale = 1)
     {
@@ -47,7 +51,7 @@ public class ReceiptTests
         var left = LeftReceipt();
         var right = RightReceipt();
         var bed = TestPages.ReceiptBed(Lid, 0xBED00001, left, right);
-        var found = ReceiptDetector.Find(bed);
+        var found = Find(bed);
         Assert.Equal(2, found.Count);
         // Left to right, as photos are sorted.
         Assert.True(found[0].Region.Center.X < found[1].Region.Center.X);
@@ -70,7 +74,7 @@ public class ReceiptTests
         var left = LeftReceipt(paper: Lid);
         var right = RightReceipt(paper: Lid);
         var bed = TestPages.ReceiptBed(Lid, 0xBED00002, left, right);
-        var found = ReceiptDetector.Find(bed);
+        var found = Find(bed);
         Assert.Equal(2, found.Count);
         AssertCoversPrint(found[0].Region, left);
         AssertCoversPrint(found[1].Region, right);
@@ -95,7 +99,7 @@ public class ReceiptTests
         var page = DocumentGeometry.FindPage(bed, ReceiptDetector.PageSearch);
         Assert.Equal(PageRejection.None, page.Rejection);
 
-        var found = Assert.Single(ReceiptDetector.Find(bed));
+        var found = Assert.Single(Find(bed));
         Assert.Equal(ReceiptBasis.Paper, found.Basis);
         AssertCoversPrint(found.Region, receipt);
         Assert.InRange(Math.Min(found.Region.Size.Width, found.Region.Size.Height), 196, 206);
@@ -122,7 +126,7 @@ public class ReceiptTests
         // The prices stand 1.2 in after the longest item: their column is a block of its own.
         var receipt = new TestPages.Placed(TestPages.Receipt(300, 700, Lid, Ink, 30, 0xC0FFEE04, priceGap: 120), 300, 500, TestPages.Straight);
         var bed = TestPages.ReceiptBed(Lid, 0xBED00004, receipt);
-        var found = Assert.Single(ReceiptDetector.Find(bed));
+        var found = Assert.Single(Find(bed));
         AssertCoversPrint(found.Region, receipt);
     }
 
@@ -133,7 +137,7 @@ public class ReceiptTests
         var left = new TestPages.Placed(TestPages.Receipt(300, 800, Paper, Ink, 40, 0xC0FFEE08), 270, 585, TestPages.Straight);
         var right = new TestPages.Placed(TestPages.Receipt(300, 800, Paper, Ink, 40, 0xC0FFEE09), 585, 585, TestPages.Straight);
         var bed = TestPages.ReceiptBed(Lid, 0xBED00008, left, right);
-        var found = ReceiptDetector.Find(bed);
+        var found = Find(bed);
         Assert.Equal(2, found.Count);
         AssertCoversPrint(found[0].Region, left);
         AssertCoversPrint(found[1].Region, right);
@@ -146,24 +150,24 @@ public class ReceiptTests
         var top = new TestPages.Placed(TestPages.Receipt(300, 300, Lid, Ink, 14, 0xC0FFEE05), 300, 250, TestPages.Straight);
         var bottom = new TestPages.Placed(TestPages.Receipt(300, 300, Lid, Ink, 14, 0xC0FFEE06), 300, 700, TestPages.Straight);
         var bed = TestPages.ReceiptBed(Lid, 0xBED00005, top, bottom);
-        Assert.Equal(2, ReceiptDetector.Find(bed).Count);
-        var one = Assert.Single(ReceiptDetector.Find(bed, new ReceiptDetectorOptions { SingleReceipt = true }));
+        Assert.Equal(2, Find(bed).Count);
+        var one = Assert.Single(Find(bed, new ReceiptDetectorOptions { SingleReceipt = true }));
         AssertCoversPrint(one.Region, top);
         AssertCoversPrint(one.Region, bottom);
-        Assert.Single(ReceiptDetector.Find(bed, new ReceiptDetectorOptions { MaxReceipts = 1 }));
-        var (kept, leftOut) = ReceiptDetector.FindCounting(bed, new ReceiptDetectorOptions { MaxReceipts = 1 });
+        Assert.Single(Find(bed, new ReceiptDetectorOptions { MaxReceipts = 1 }));
+        var (kept, leftOut) = ReceiptScanner.FindCounting(bed.ToRgba(), 100, new ReceiptDetectorOptions { MaxReceipts = 1 });
         Assert.Single(kept);
         Assert.Equal(1, leftOut);
-        Assert.Equal(0, ReceiptDetector.FindCounting(bed).LeftOut);
+        Assert.Equal(0, ReceiptScanner.FindCounting(bed.ToRgba(), 100).LeftOut);
     }
 
     [Fact]
     public void NothingOnTheGlass_FindsNoReceipt()
     {
-        Assert.Empty(ReceiptDetector.Find(TestPages.ReceiptBed(Lid, 0xBED00006)));
+        Assert.Empty(Find(TestPages.ReceiptBed(Lid, 0xBED00006)));
         // Dust and a scrap too small to be a receipt.
         var scrap = new TestPages.Placed(TestPages.Receipt(80, 60, Paper, Ink, 2, 0xC0FFEE07), 400, 400, TestPages.Straight);
-        Assert.Empty(ReceiptDetector.Find(TestPages.ReceiptBed(Lid, 0xBED00007, scrap)));
+        Assert.Empty(Find(TestPages.ReceiptBed(Lid, 0xBED00007, scrap)));
     }
 
     [Fact]
@@ -173,68 +177,29 @@ public class ReceiptTests
         var right = RightReceipt();
         var bed = TestPages.ReceiptBed(Lid, 0xBED00001, left, right);
         var scan = TestPages.Enlarged(bed, 3);
-        var regions = ReceiptDetector.DetectRegions(scan, 300);
+        var regions = ReceiptScanner.FindCounting(scan, 300).Receipts.Select(r => r.Region).ToList();
         Assert.Equal(2, regions.Count);
         AssertCoversPrint(regions[0], left, scale: 3);
         AssertCoversPrint(regions[1], right, scale: 3);
-        var analysis = ReceiptDetector.Find(bed);
+        var analysis = Find(bed);
         for (int i = 0; i < 2; i++)
         {
             Assert.InRange(regions[i].Center.X, analysis[i].Region.Center.X * 3 - 9, analysis[i].Region.Center.X * 3 + 9);
             Assert.InRange(regions[i].Center.Y, analysis[i].Region.Center.Y * 3 - 9, analysis[i].Region.Center.Y * 3 + 9);
         }
         // Cut out and cleaned up: upright, gray, about 3 × 8 in.
-        var receipt = ReceiptDetector.ExtractEnhanced(scan, regions[0], 300)!;
+        var receipt = ReceiptScanner.ExtractEnhanced(scan, regions[0], 300)!;
         Assert.InRange(receipt.Width, 880, 930);
         Assert.InRange(receipt.Height, 2380, 2430);
     }
 
     // MARK: Enhancer
 
-    /// <summary>A 3 × 4 in receipt at 100 dpi: paper darkening from 0.95 at the top to 0.80 at the bottom, with print at 0.62.</summary>
-    private static RgbaImage FadedReceipt(out bool[] print)
-    {
-        const int w = 300, h = 400;
-        var gray = new byte[w * h];
-        print = new bool[w * h];
-        for (int y = 0; y < h; y++)
-        {
-            byte paper = (byte)((242 * (h - 1 - y) + 204 * y) / (h - 1));
-            for (int x = 0; x < w; x++) gray[y * w + x] = paper;
-        }
-        var rng = new TestPages.Rng(0xFADE0001);
-        for (int line = 0; line < 20; line++)
-        {
-            int y = 20 + line * 18;
-            int x = 20;
-            while (x < w - 40)
-            {
-                int length = 5 + rng.Below(30);
-                for (int py = y; py < y + 6; py++)
-                {
-                    for (int px = x; px < Math.Min(w - 20, x + length); px++)
-                    {
-                        gray[py * w + px] = 158;
-                        print[py * w + px] = true;
-                    }
-                }
-                x += length + 8 + rng.Below(10);
-            }
-        }
-        var rgba = new byte[w * h * 4];
-        for (int i = 0; i < gray.Length; i++)
-        {
-            rgba[i * 4] = rgba[i * 4 + 1] = rgba[i * 4 + 2] = gray[i];
-            rgba[i * 4 + 3] = 255;
-        }
-        return new RgbaImage(w, h, rgba);
-    }
-
     [Fact]
     public void Enhancer_WhitensFadingPaper_AndDarkensFadedPrint()
     {
-        var image = FadedReceipt(out var print);
-        var enhanced = ReceiptEnhancer.Enhance(image, 100);
+        var image = ReceiptScenes.Faded(out var print);
+        var enhanced = ReceiptScanner.Enhance(image, 100);
         Assert.Equal((image.Width, image.Height), (enhanced.Width, enhanced.Height));
         int paperMin = 255, printMax = 0;
         for (int i = 0; i < print.Length; i++)
@@ -253,17 +218,9 @@ public class ReceiptTests
     public void Enhancer_KeepsALittlePrintFromTurningGray()
     {
         // One short line on a whole receipt: under 1 % of the pixels, so the darkest print is capped.
-        const int w = 300, h = 400;
-        var image = RgbaImage.Filled(w, h, 236, 236, 236);
-        for (int y = 200; y < 206; y++)
-        {
-            for (int x = 40; x < 140; x++)
-            {
-                int i = (y * w + x) * 4;
-                image.Pixels[i] = image.Pixels[i + 1] = image.Pixels[i + 2] = 150;
-            }
-        }
-        var enhanced = ReceiptEnhancer.Enhance(image, 100);
+        const int w = 300;
+        var image = ReceiptScenes.LittlePrint();
+        var enhanced = ReceiptScanner.Enhance(image, 100);
         Assert.Equal(255, enhanced.Pixels[(10 * w + 10) * 4]);
         Assert.True(enhanced.Pixels[(203 * w + 90) * 4] <= 40);
     }
@@ -272,17 +229,9 @@ public class ReceiptTests
     public void Enhancer_LeavesADarkLogoDark()
     {
         // A solid 1 in black block: its tiles' paper is the floor below the middle tile, not the block.
-        const int w = 300, h = 400;
-        var image = RgbaImage.Filled(w, h, 236, 236, 236);
-        for (int y = 50; y < 150; y++)
-        {
-            for (int x = 100; x < 200; x++)
-            {
-                int i = (y * w + x) * 4;
-                image.Pixels[i] = image.Pixels[i + 1] = image.Pixels[i + 2] = 30;
-            }
-        }
-        var enhanced = ReceiptEnhancer.Enhance(image, 100);
+        const int w = 300;
+        var image = ReceiptScenes.DarkLogo();
+        var enhanced = ReceiptScanner.Enhance(image, 100);
         Assert.True(enhanced.Pixels[(100 * w + 150) * 4] <= 20);
         Assert.Equal(255, enhanced.Pixels[(300 * w + 150) * 4]);
     }
