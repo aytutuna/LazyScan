@@ -505,7 +505,7 @@ public sealed partial class AppViewModel
             {
                 var f = IdCardSideOf(frontPhoto, frontTurns);
                 var b = backPhoto is null ? null : IdCardSideOf(backPhoto, backTurns);
-                return (IdCardComposer.Compose(f, b, dpi, paperInches), IdCardLayout.Place(f.Inches, b?.Inches, paperInches));
+                return (CardScanner.Compose(f, b, dpi, paperInches), CardScanner.Place(f.Inches, b?.Inches, paperInches));
             }, token);
             // The page is the paper; what matters is whether the printer's margins reach the card.
             double clipped = PrintLayout.ClippedInches(layout.Front, setup.Paper.Printable);

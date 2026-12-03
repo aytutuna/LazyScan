@@ -3750,7 +3750,7 @@ public sealed partial class AppViewModel : INotifyPropertyChanged
 
     /// <summary>
     /// One side of the ID card was scanned: the card is found on the scan and cut out straight
-    /// (<see cref="IdCardDetector"/>; a back that does not stand out takes the front's place when
+    /// (<see cref="CardScanner"/>; a back that does not stand out takes the front's place when
     /// both scans cover the same part of the glass), the step records it and moves on (past a back
     /// already scanned or skipped, when the front was scanned again), and once the sides are in, the
     /// review opens. The scan is kept in memory only while the side is, so its crop can be fixed;
@@ -3763,13 +3763,14 @@ public sealed partial class AppViewModel : INotifyPropertyChanged
         var area = new IdCardScanArea(page.Dpi, new SizeD(page.Image.Width, page.Image.Height), selection);
         var fallback = side == PageSide.Back && IdCardFront is { } front
                        && front.Photo.SourcePageId is { } frontScan && _idCardScanAreas.TryGetValue(frontScan, out var frontArea)
-            ? IdCardDetector.FrontPlaceOnBack(front.Photo.Region, frontArea, area)
+            ? CardScanner.FrontPlaceOnBack(front.Photo.Region, frontArea, area)
             : null;
         var (item, note) = await Task.Run(() =>
         {
-            var pick = IdCardDetector.Detect(page.Image, page.Dpi, fallback);
+            using var scan = CardScanner.Open(page.Image, page.Dpi);
+            var pick = scan.Detect(fallback);
             token.ThrowIfCancellationRequested();
-            var image = IdCardDetector.Extract(page.Image, pick);
+            var image = scan.Extract(pick, page.Image);
             var photo = new DetectedPhoto(pick.Region, image, page.Dpi, sourcePageId: page.Id, colorMode: page.ColorMode);
             return (new PhotoItem(photo, WpfImageCodec.ToThumbnail(image, PhotoItem.ThumbnailMaxSide)), pick.Note);
         }, token);
@@ -3905,8 +3906,8 @@ public sealed partial class AppViewModel : INotifyPropertyChanged
             {
                 var f = IdCardSideOf(frontPhoto, frontTurns);
                 var b = backPhoto is null ? null : IdCardSideOf(backPhoto, backTurns);
-                var layout = IdCardLayout.Place(f.Inches, b?.Inches, paperInches);
-                var page = IdCardComposer.ComposePreview(f, b, IdCardPreviewDpi, paperInches);
+                var layout = CardScanner.Place(f.Inches, b?.Inches, paperInches);
+                var page = CardScanner.ComposePreview(f, b, IdCardPreviewDpi, paperInches);
                 return (WpfImageCodec.ToBitmapSource(page), layout);
             });
         }
@@ -4008,7 +4009,7 @@ public sealed partial class AppViewModel : INotifyPropertyChanged
             {
                 result = await Task.Run(() =>
                 {
-                    var image = PhotoDetector.ExtractPhoto(source, edited, deskew: true);
+                    var image = FlatbedScanner.Extract(source, edited, deskew: true);
                     return image is null
                         ? ((RgbaImage, BitmapSource)?)null
                         : (image, WpfImageCodec.ToThumbnail(image, PhotoItem.ThumbnailMaxSide));
@@ -4090,7 +4091,7 @@ public sealed partial class AppViewModel : INotifyPropertyChanged
             {
                 var f = IdCardSideOf(frontPhoto, frontTurns);
                 var b = backPhoto is null ? null : IdCardSideOf(backPhoto, backTurns);
-                return (f, b, IdCardComposer.Compose(f, b, dpi, paperInches));
+                return (f, b, CardScanner.Compose(f, b, dpi, paperInches));
             }, token);
             var saved = new List<string>();
             var failures = new PdfTextFailures();

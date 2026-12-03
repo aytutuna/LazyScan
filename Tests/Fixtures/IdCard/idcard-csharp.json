@@ -1,0 +1,1346 @@
+{
+  "source": "the C# IdCardDetector, IdCardLayout and IdCardComposer of LazyScan main 14adb5fe on the beds and sides of CardScenes.cs; regions in the pixels of the scan, sizes and places in inches, checksums of the RGBA pixels (PhotoScenes.Checksum)",
+  "beds": [
+    {
+      "name": "card-and-squares",
+      "width": 1950,
+      "height": 1950,
+      "dpi": 300,
+      "sceneChecksum": 390438229,
+      "picks": [
+        {
+          "fallback": null,
+          "pick": {
+            "region": {
+              "cx": 689.9969754396604,
+              "cy": 510.02462856276543,
+              "w": 1012,
+              "h": 639,
+              "angle": 7.001267557495339
+            },
+            "kind": "Card",
+            "needsManualCrop": false
+          },
+          "cut": {
+            "width": 1012,
+            "height": 639,
+            "checksum": 3604951716
+          }
+        },
+        {
+          "fallback": {
+            "cx": 975,
+            "cy": 975,
+            "w": 1011,
+            "h": 637.5,
+            "angle": -4
+          },
+          "pick": {
+            "region": {
+              "cx": 689.9969754396604,
+              "cy": 510.02462856276543,
+              "w": 1012,
+              "h": 639,
+              "angle": 7.001267557495339
+            },
+            "kind": "Card",
+            "needsManualCrop": false
+          },
+          "cut": {
+            "width": 1012,
+            "height": 639,
+            "checksum": 3604951716
+          }
+        }
+      ]
+    },
+    {
+      "name": "passport-and-photo",
+      "width": 2400,
+      "height": 2700,
+      "dpi": 300,
+      "sceneChecksum": 4223534013,
+      "picks": [
+        {
+          "fallback": null,
+          "pick": {
+            "region": {
+              "cx": 780.0265542053698,
+              "cy": 629.9904509573294,
+              "w": 1477,
+              "h": 1039,
+              "angle": -1.995561315707744
+            },
+            "kind": "Card",
+            "needsManualCrop": false
+          },
+          "cut": {
+            "width": 1477,
+            "height": 1039,
+            "checksum": 598107737
+          }
+        },
+        {
+          "fallback": {
+            "cx": 1200,
+            "cy": 1350,
+            "w": 1011,
+            "h": 637.5,
+            "angle": -4
+          },
+          "pick": {
+            "region": {
+              "cx": 780.0265542053698,
+              "cy": 629.9904509573294,
+              "w": 1477,
+              "h": 1039,
+              "angle": -1.995561315707744
+            },
+            "kind": "Card",
+            "needsManualCrop": false
+          },
+          "cut": {
+            "width": 1477,
+            "height": 1039,
+            "checksum": 598107737
+          }
+        }
+      ]
+    },
+    {
+      "name": "portrait-card",
+      "width": 1500,
+      "height": 1800,
+      "dpi": 300,
+      "sceneChecksum": 3484039029,
+      "picks": [
+        {
+          "fallback": null,
+          "pick": {
+            "region": {
+              "cx": 720.3877551020408,
+              "cy": 900,
+              "w": 639,
+              "h": 1013,
+              "angle": 0
+            },
+            "kind": "Card",
+            "needsManualCrop": false
+          },
+          "cut": {
+            "width": 639,
+            "height": 1013,
+            "checksum": 3955953771
+          }
+        },
+        {
+          "fallback": {
+            "cx": 750,
+            "cy": 900,
+            "w": 1011,
+            "h": 637.5,
+            "angle": -4
+          },
+          "pick": {
+            "region": {
+              "cx": 720.3877551020408,
+              "cy": 900,
+              "w": 639,
+              "h": 1013,
+              "angle": 0
+            },
+            "kind": "Card",
+            "needsManualCrop": false
+          },
+          "cut": {
+            "width": 639,
+            "height": 1013,
+            "checksum": 3955953771
+          }
+        }
+      ]
+    },
+    {
+      "name": "nothing-card-sized",
+      "width": 2700,
+      "height": 3300,
+      "dpi": 300,
+      "sceneChecksum": 647973669,
+      "picks": [
+        {
+          "fallback": null,
+          "pick": {
+            "region": {
+              "cx": 1349.9999999999998,
+              "cy": 1650,
+              "w": 2100,
+              "h": 2701,
+              "angle": 0
+            },
+            "kind": "LargestRegion",
+            "needsManualCrop": false
+          },
+          "cut": {
+            "width": 2100,
+            "height": 2701,
+            "checksum": 1707449485
+          }
+        },
+        {
+          "fallback": {
+            "cx": 1350,
+            "cy": 1650,
+            "w": 1011,
+            "h": 637.5,
+            "angle": -4
+          },
+          "pick": {
+            "region": {
+              "cx": 1350,
+              "cy": 1650,
+              "w": 1011,
+              "h": 637.5,
+              "angle": -4
+            },
+            "kind": "FrontPlace",
+            "needsManualCrop": false
+          },
+          "cut": {
+            "width": 1011,
+            "height": 638,
+            "checksum": 3470366449
+          }
+        }
+      ]
+    },
+    {
+      "name": "only-small-things",
+      "width": 1500,
+      "height": 1500,
+      "dpi": 300,
+      "sceneChecksum": 347820677,
+      "picks": [
+        {
+          "fallback": null,
+          "pick": {
+            "region": {
+              "cx": 450,
+              "cy": 450,
+              "w": 360,
+              "h": 360,
+              "angle": 0
+            },
+            "kind": "LargestRegion",
+            "needsManualCrop": false
+          },
+          "cut": {
+            "width": 360,
+            "height": 360,
+            "checksum": 965418949
+          }
+        },
+        {
+          "fallback": {
+            "cx": 750,
+            "cy": 750,
+            "w": 1011,
+            "h": 637.5,
+            "angle": -4
+          },
+          "pick": {
+            "region": {
+              "cx": 750,
+              "cy": 750,
+              "w": 1011,
+              "h": 637.5,
+              "angle": -4
+            },
+            "kind": "FrontPlace",
+            "needsManualCrop": false
+          },
+          "cut": {
+            "width": 1011,
+            "height": 638,
+            "checksum": 1431163519
+          }
+        }
+      ]
+    },
+    {
+      "name": "empty-glass",
+      "width": 600,
+      "height": 500,
+      "dpi": 100,
+      "sceneChecksum": 1686554693,
+      "picks": [
+        {
+          "fallback": null,
+          "pick": {
+            "region": {
+              "cx": 300,
+              "cy": 250,
+              "w": 600,
+              "h": 500,
+              "angle": 0
+            },
+            "kind": "WholeScan",
+            "needsManualCrop": true
+          },
+          "cut": {
+            "width": 600,
+            "height": 500,
+            "checksum": 1686554693
+          }
+        },
+        {
+          "fallback": {
+            "cx": 300,
+            "cy": 250,
+            "w": 337,
+            "h": 212.5,
+            "angle": -4
+          },
+          "pick": {
+            "region": {
+              "cx": 300,
+              "cy": 250,
+              "w": 337,
+              "h": 212.5,
+              "angle": -4
+            },
+            "kind": "FrontPlace",
+            "needsManualCrop": false
+          },
+          "cut": {
+            "width": 337,
+            "height": 213,
+            "checksum": 2871658563
+          }
+        }
+      ]
+    }
+  ],
+  "pickCards": [
+    {
+      "dpi": 300,
+      "imageSize": {
+        "width": 2550,
+        "height": 3510
+      },
+      "regions": [
+        {
+          "cx": 1500,
+          "cy": 1500,
+          "w": 780,
+          "h": 780,
+          "angle": 0
+        },
+        {
+          "cx": 1200,
+          "cy": 2400,
+          "w": 1800,
+          "h": 1200,
+          "angle": 0
+        },
+        {
+          "cx": 600,
+          "cy": 600,
+          "w": 1008,
+          "h": 639,
+          "angle": 7
+        },
+        {
+          "cx": 1500,
+          "cy": 600,
+          "w": 1476,
+          "h": 1038,
+          "angle": 0
+        }
+      ],
+      "fallback": null,
+      "pick": {
+        "region": {
+          "cx": 600,
+          "cy": 600,
+          "w": 1008,
+          "h": 639,
+          "angle": 7
+        },
+        "kind": "Card",
+        "needsManualCrop": false
+      }
+    },
+    {
+      "dpi": 300,
+      "imageSize": {
+        "width": 2550,
+        "height": 3510
+      },
+      "regions": [
+        {
+          "cx": 1500,
+          "cy": 1500,
+          "w": 780,
+          "h": 780,
+          "angle": 0
+        },
+        {
+          "cx": 1500,
+          "cy": 600,
+          "w": 1476,
+          "h": 1038,
+          "angle": 0
+        }
+      ],
+      "fallback": null,
+      "pick": {
+        "region": {
+          "cx": 1500,
+          "cy": 600,
+          "w": 1476,
+          "h": 1038,
+          "angle": 0
+        },
+        "kind": "Card",
+        "needsManualCrop": false
+      }
+    },
+    {
+      "dpi": 300,
+      "imageSize": {
+        "width": 2550,
+        "height": 3510
+      },
+      "regions": [
+        {
+          "cx": 600,
+          "cy": 600,
+          "w": 1008,
+          "h": 639,
+          "angle": 7
+        },
+        {
+          "cx": 1800,
+          "cy": 1800,
+          "w": 1008,
+          "h": 639,
+          "angle": 7
+        }
+      ],
+      "fallback": null,
+      "pick": {
+        "region": {
+          "cx": 600,
+          "cy": 600,
+          "w": 1008,
+          "h": 639,
+          "angle": 7
+        },
+        "kind": "Card",
+        "needsManualCrop": false
+      }
+    },
+    {
+      "dpi": 300,
+      "imageSize": {
+        "width": 2550,
+        "height": 3510
+      },
+      "regions": [
+        {
+          "cx": 600,
+          "cy": 600,
+          "w": 600,
+          "h": 480,
+          "angle": 0
+        },
+        {
+          "cx": 1200,
+          "cy": 1500,
+          "w": 2100,
+          "h": 2700,
+          "angle": 0
+        }
+      ],
+      "fallback": null,
+      "pick": {
+        "region": {
+          "cx": 1200,
+          "cy": 1500,
+          "w": 2100,
+          "h": 2700,
+          "angle": 0
+        },
+        "kind": "LargestRegion",
+        "needsManualCrop": false
+      }
+    },
+    {
+      "dpi": 300,
+      "imageSize": {
+        "width": 2550,
+        "height": 3510
+      },
+      "regions": [],
+      "fallback": null,
+      "pick": {
+        "region": {
+          "cx": 1275,
+          "cy": 1755,
+          "w": 2550,
+          "h": 3510,
+          "angle": 0
+        },
+        "kind": "WholeScan",
+        "needsManualCrop": true
+      }
+    },
+    {
+      "dpi": 300,
+      "imageSize": {
+        "width": 2550,
+        "height": 3510
+      },
+      "regions": [
+        {
+          "cx": 1800,
+          "cy": 2400,
+          "w": 480,
+          "h": 480,
+          "angle": 0
+        }
+      ],
+      "fallback": {
+        "cx": 600,
+        "cy": 600,
+        "w": 1011,
+        "h": 637.5,
+        "angle": -4
+      },
+      "pick": {
+        "region": {
+          "cx": 600,
+          "cy": 600,
+          "w": 1011,
+          "h": 637.5,
+          "angle": -4
+        },
+        "kind": "FrontPlace",
+        "needsManualCrop": false
+      }
+    },
+    {
+      "dpi": 300,
+      "imageSize": {
+        "width": 2550,
+        "height": 3510
+      },
+      "regions": [
+        {
+          "cx": 600,
+          "cy": 600,
+          "w": 1008,
+          "h": 639,
+          "angle": 7
+        }
+      ],
+      "fallback": {
+        "cx": 600,
+        "cy": 600,
+        "w": 1011,
+        "h": 637.5,
+        "angle": -4
+      },
+      "pick": {
+        "region": {
+          "cx": 600,
+          "cy": 600,
+          "w": 1008,
+          "h": 639,
+          "angle": 7
+        },
+        "kind": "Card",
+        "needsManualCrop": false
+      }
+    },
+    {
+      "dpi": 300,
+      "imageSize": {
+        "width": 2550,
+        "height": 3510
+      },
+      "regions": [],
+      "fallback": {
+        "cx": 600,
+        "cy": 600,
+        "w": 1011,
+        "h": 637.5,
+        "angle": -4
+      },
+      "pick": {
+        "region": {
+          "cx": 600,
+          "cy": 600,
+          "w": 1011,
+          "h": 637.5,
+          "angle": -4
+        },
+        "kind": "FrontPlace",
+        "needsManualCrop": false
+      }
+    }
+  ],
+  "scores": [
+    {
+      "region": {
+        "cx": 600,
+        "cy": 600,
+        "w": 1011,
+        "h": 637.5,
+        "angle": 0
+      },
+      "dpi": 300,
+      "score": 0
+    },
+    {
+      "region": {
+        "cx": 600,
+        "cy": 600,
+        "w": 637.5,
+        "h": 1011,
+        "angle": 0
+      },
+      "dpi": 300,
+      "score": 0
+    },
+    {
+      "region": {
+        "cx": 600,
+        "cy": 600,
+        "w": 780,
+        "h": 780,
+        "angle": 0
+      },
+      "dpi": 300,
+      "score": 0.5979228486646885
+    },
+    {
+      "region": {
+        "cx": 600,
+        "cy": 600,
+        "w": 1800,
+        "h": 1200,
+        "angle": 0
+      },
+      "dpi": 300,
+      "score": 0.8345697329376854
+    },
+    {
+      "region": {
+        "cx": 600,
+        "cy": 600,
+        "w": 1020,
+        "h": 630,
+        "angle": 0
+      },
+      "dpi": 300,
+      "score": 0.02981489331637692
+    },
+    {
+      "region": {
+        "cx": 600,
+        "cy": 600,
+        "w": 900,
+        "h": 0,
+        "angle": 0
+      },
+      "dpi": 300,
+      "score": 1.7976931348623157E+308
+    }
+  ],
+  "frontPlaces": [
+    {
+      "front": {
+        "cx": 600,
+        "cy": 600,
+        "w": 1011,
+        "h": 637.5,
+        "angle": 4
+      },
+      "frontArea": {
+        "dpi": 300,
+        "pixelSize": {
+          "width": 2550,
+          "height": 3510
+        },
+        "selection": null
+      },
+      "backArea": {
+        "dpi": 300,
+        "pixelSize": {
+          "width": 2550,
+          "height": 3510
+        },
+        "selection": null
+      },
+      "result": {
+        "cx": 600,
+        "cy": 600,
+        "w": 1011,
+        "h": 637.5,
+        "angle": -4
+      }
+    },
+    {
+      "front": {
+        "cx": 600,
+        "cy": 600,
+        "w": 1011,
+        "h": 637.5,
+        "angle": 4
+      },
+      "frontArea": {
+        "dpi": 300,
+        "pixelSize": {
+          "width": 2550,
+          "height": 3510
+        },
+        "selection": null
+      },
+      "backArea": {
+        "dpi": 300,
+        "pixelSize": {
+          "width": 2551,
+          "height": 3509
+        },
+        "selection": null
+      },
+      "result": {
+        "cx": 600,
+        "cy": 600,
+        "w": 1011,
+        "h": 637.5,
+        "angle": -4
+      }
+    },
+    {
+      "front": {
+        "cx": 600,
+        "cy": 600,
+        "w": 1011,
+        "h": 637.5,
+        "angle": 4
+      },
+      "frontArea": {
+        "dpi": 300,
+        "pixelSize": {
+          "width": 2550,
+          "height": 3510
+        },
+        "selection": null
+      },
+      "backArea": {
+        "dpi": 600,
+        "pixelSize": {
+          "width": 5100,
+          "height": 7020
+        },
+        "selection": null
+      },
+      "result": {
+        "cx": 1200,
+        "cy": 1200,
+        "w": 2022,
+        "h": 1275,
+        "angle": -4
+      }
+    },
+    {
+      "front": {
+        "cx": 600,
+        "cy": 600,
+        "w": 1011,
+        "h": 637.5,
+        "angle": 4
+      },
+      "frontArea": {
+        "dpi": 300,
+        "pixelSize": {
+          "width": 2550,
+          "height": 3510
+        },
+        "selection": null
+      },
+      "backArea": {
+        "dpi": 150,
+        "pixelSize": {
+          "width": 1275,
+          "height": 1755
+        },
+        "selection": null
+      },
+      "result": {
+        "cx": 300,
+        "cy": 300,
+        "w": 505.5,
+        "h": 318.75,
+        "angle": -4
+      }
+    },
+    {
+      "front": {
+        "cx": 600,
+        "cy": 600,
+        "w": 1011,
+        "h": 637.5,
+        "angle": 4
+      },
+      "frontArea": {
+        "dpi": 300,
+        "pixelSize": {
+          "width": 2550,
+          "height": 3510
+        },
+        "selection": null
+      },
+      "backArea": {
+        "dpi": 300,
+        "pixelSize": {
+          "width": 1275,
+          "height": 1755
+        },
+        "selection": {
+          "x": 0,
+          "y": 0,
+          "width": 0.5,
+          "height": 0.5
+        }
+      },
+      "result": null
+    },
+    {
+      "front": {
+        "cx": 600,
+        "cy": 600,
+        "w": 1011,
+        "h": 637.5,
+        "angle": 4
+      },
+      "frontArea": {
+        "dpi": 300,
+        "pixelSize": {
+          "width": 1275,
+          "height": 1755
+        },
+        "selection": {
+          "x": 0,
+          "y": 0,
+          "width": 0.5,
+          "height": 0.5
+        }
+      },
+      "backArea": {
+        "dpi": 300,
+        "pixelSize": {
+          "width": 2550,
+          "height": 3510
+        },
+        "selection": null
+      },
+      "result": null
+    },
+    {
+      "front": {
+        "cx": 600,
+        "cy": 600,
+        "w": 1011,
+        "h": 637.5,
+        "angle": 4
+      },
+      "frontArea": {
+        "dpi": 300,
+        "pixelSize": {
+          "width": 1275,
+          "height": 1755
+        },
+        "selection": {
+          "x": 0,
+          "y": 0,
+          "width": 0.5,
+          "height": 0.5
+        }
+      },
+      "backArea": {
+        "dpi": 300,
+        "pixelSize": {
+          "width": 1275,
+          "height": 1755
+        },
+        "selection": {
+          "x": 0,
+          "y": 0,
+          "width": 0.5,
+          "height": 0.5
+        }
+      },
+      "result": {
+        "cx": 600,
+        "cy": 600,
+        "w": 1011,
+        "h": 637.5,
+        "angle": -4
+      }
+    },
+    {
+      "front": {
+        "cx": 600,
+        "cy": 600,
+        "w": 1011,
+        "h": 637.5,
+        "angle": 4
+      },
+      "frontArea": {
+        "dpi": 300,
+        "pixelSize": {
+          "width": 1275,
+          "height": 1755
+        },
+        "selection": {
+          "x": 0,
+          "y": 0,
+          "width": 0.5,
+          "height": 0.5
+        }
+      },
+      "backArea": {
+        "dpi": 300,
+        "pixelSize": {
+          "width": 1275,
+          "height": 1755
+        },
+        "selection": {
+          "x": 0.5,
+          "y": 0,
+          "width": 0.5,
+          "height": 0.5
+        }
+      },
+      "result": null
+    },
+    {
+      "front": {
+        "cx": 600,
+        "cy": 600,
+        "w": 1011,
+        "h": 637.5,
+        "angle": 4
+      },
+      "frontArea": {
+        "dpi": 300,
+        "pixelSize": {
+          "width": 2550,
+          "height": 3510
+        },
+        "selection": null
+      },
+      "backArea": {
+        "dpi": 600,
+        "pixelSize": {
+          "width": 5100,
+          "height": 6600
+        },
+        "selection": null
+      },
+      "result": null
+    },
+    {
+      "front": {
+        "cx": 600,
+        "cy": 600,
+        "w": 1011,
+        "h": 637.5,
+        "angle": 4
+      },
+      "frontArea": {
+        "dpi": 300,
+        "pixelSize": {
+          "width": 2550,
+          "height": 3510
+        },
+        "selection": null
+      },
+      "backArea": {
+        "dpi": 300,
+        "pixelSize": {
+          "width": 2400,
+          "height": 3510
+        },
+        "selection": null
+      },
+      "result": null
+    },
+    {
+      "front": {
+        "cx": 600,
+        "cy": 600,
+        "w": 1011,
+        "h": 637.5,
+        "angle": 4
+      },
+      "frontArea": {
+        "dpi": 0,
+        "pixelSize": {
+          "width": 2550,
+          "height": 3510
+        },
+        "selection": null
+      },
+      "backArea": {
+        "dpi": 300,
+        "pixelSize": {
+          "width": 2550,
+          "height": 3510
+        },
+        "selection": null
+      },
+      "result": null
+    }
+  ],
+  "places": [
+    {
+      "front": {
+        "width": 3.37,
+        "height": 2.125
+      },
+      "back": {
+        "width": 3.37,
+        "height": 2.125
+      },
+      "paper": {
+        "width": 8.5,
+        "height": 11
+      },
+      "result": {
+        "front": {
+          "x": 2.565,
+          "y": 1,
+          "width": 3.37,
+          "height": 2.125
+        },
+        "back": {
+          "x": 2.565,
+          "y": 3.625,
+          "width": 3.37,
+          "height": 2.125
+        },
+        "scale": 1,
+        "backOnOwnPage": false
+      }
+    },
+    {
+      "front": {
+        "width": 3.37,
+        "height": 2.125
+      },
+      "back": {
+        "width": 3.37,
+        "height": 2.125
+      },
+      "paper": {
+        "width": 8.2677,
+        "height": 11.6929
+      },
+      "result": {
+        "front": {
+          "x": 2.4488499999999997,
+          "y": 1,
+          "width": 3.37,
+          "height": 2.125
+        },
+        "back": {
+          "x": 2.4488499999999997,
+          "y": 3.625,
+          "width": 3.37,
+          "height": 2.125
+        },
+        "scale": 1,
+        "backOnOwnPage": false
+      }
+    },
+    {
+      "front": {
+        "width": 3.37,
+        "height": 2.125
+      },
+      "back": null,
+      "paper": {
+        "width": 8.5,
+        "height": 11
+      },
+      "result": {
+        "front": {
+          "x": 2.565,
+          "y": 1,
+          "width": 3.37,
+          "height": 2.125
+        },
+        "back": null,
+        "scale": 1,
+        "backOnOwnPage": false
+      }
+    },
+    {
+      "front": {
+        "width": 2.125,
+        "height": 3.37
+      },
+      "back": null,
+      "paper": {
+        "width": 8.5,
+        "height": 11
+      },
+      "result": {
+        "front": {
+          "x": 3.1875,
+          "y": 1,
+          "width": 2.125,
+          "height": 3.37
+        },
+        "back": null,
+        "scale": 1,
+        "backOnOwnPage": false
+      }
+    },
+    {
+      "front": {
+        "width": 7,
+        "height": 5
+      },
+      "back": null,
+      "paper": {
+        "width": 8.5,
+        "height": 11
+      },
+      "result": {
+        "front": {
+          "x": 0.75,
+          "y": 1,
+          "width": 7,
+          "height": 5
+        },
+        "back": null,
+        "scale": 1,
+        "backOnOwnPage": false
+      }
+    },
+    {
+      "front": {
+        "width": 7,
+        "height": 5
+      },
+      "back": {
+        "width": 7,
+        "height": 5
+      },
+      "paper": {
+        "width": 8.5,
+        "height": 11
+      },
+      "result": {
+        "front": {
+          "x": 0.75,
+          "y": 1,
+          "width": 7,
+          "height": 5
+        },
+        "back": {
+          "x": 0.75,
+          "y": 1,
+          "width": 7,
+          "height": 5
+        },
+        "scale": 1,
+        "backOnOwnPage": true
+      }
+    },
+    {
+      "front": {
+        "width": 3.5,
+        "height": 4.9
+      },
+      "back": {
+        "width": 3.5,
+        "height": 4.9
+      },
+      "paper": {
+        "width": 8.5,
+        "height": 11
+      },
+      "result": {
+        "front": {
+          "x": 2.5,
+          "y": 1,
+          "width": 3.5,
+          "height": 4.9
+        },
+        "back": {
+          "x": 2.5,
+          "y": 1,
+          "width": 3.5,
+          "height": 4.9
+        },
+        "scale": 1,
+        "backOnOwnPage": true
+      }
+    },
+    {
+      "front": {
+        "width": 4,
+        "height": 12
+      },
+      "back": {
+        "width": 7,
+        "height": 5
+      },
+      "paper": {
+        "width": 8.5,
+        "height": 11
+      },
+      "result": {
+        "front": {
+          "x": 2.625,
+          "y": 1,
+          "width": 3.25,
+          "height": 9.75
+        },
+        "back": {
+          "x": 1.40625,
+          "y": 1,
+          "width": 5.6875,
+          "height": 4.0625
+        },
+        "scale": 0.8125,
+        "backOnOwnPage": true
+      }
+    },
+    {
+      "front": {
+        "width": 9,
+        "height": 2
+      },
+      "back": null,
+      "paper": {
+        "width": 8.5,
+        "height": 11
+      },
+      "result": {
+        "front": {
+          "x": 0.25,
+          "y": 1,
+          "width": 8,
+          "height": 1.7777777777777777
+        },
+        "back": null,
+        "scale": 0.8888888888888888,
+        "backOnOwnPage": false
+      }
+    }
+  ],
+  "composes": [
+    {
+      "dpi": 300,
+      "pages": [
+        {
+          "width": 2550,
+          "height": 3300,
+          "checksum": 1216060629
+        }
+      ],
+      "preview": {
+        "width": 2550,
+        "height": 3300,
+        "checksum": 1216060629
+      }
+    },
+    {
+      "dpi": 100,
+      "pages": [
+        {
+          "width": 850,
+          "height": 1100,
+          "checksum": 915980453
+        },
+        {
+          "width": 850,
+          "height": 1100,
+          "checksum": 982824357
+        }
+      ],
+      "preview": {
+        "width": 1725,
+        "height": 1100,
+        "checksum": 3680698213
+      }
+    },
+    {
+      "dpi": 300,
+      "pages": [
+        {
+          "width": 2480,
+          "height": 3508,
+          "checksum": 2237275797
+        }
+      ],
+      "preview": {
+        "width": 2480,
+        "height": 3508,
+        "checksum": 2237275797
+      }
+    },
+    {
+      "dpi": 300,
+      "pages": [
+        {
+          "width": 2550,
+          "height": 3300,
+          "checksum": 619364541
+        }
+      ],
+      "preview": {
+        "width": 2550,
+        "height": 3300,
+        "checksum": 619364541
+      }
+    },
+    {
+      "dpi": 600,
+      "pages": [
+        {
+          "width": 4961,
+          "height": 7016,
+          "checksum": 2029168165
+        }
+      ],
+      "preview": {
+        "width": 4961,
+        "height": 7016,
+        "checksum": 2029168165
+      }
+    },
+    {
+      "dpi": 200,
+      "pages": [
+        {
+          "width": 1700,
+          "height": 2200,
+          "checksum": 4113691033
+        }
+      ],
+      "preview": {
+        "width": 1700,
+        "height": 2200,
+        "checksum": 4113691033
+      }
+    }
+  ]
+}

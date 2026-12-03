@@ -29,6 +29,7 @@
     <None Include="..\..\Tests\Fixtures\Flatbed\*.json" LinkBase="Fixtures\Flatbed" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\Tests\Fixtures\Book\*.json" LinkBase="Fixtures\Book" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\Tests\Fixtures\Receipt\*.json" LinkBase="Fixtures\Receipt" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\Tests\Fixtures\IdCard\*.json" LinkBase="Fixtures\IdCard" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <!-- The plural rules and their CLDR samples, shared with the Swift side. -->

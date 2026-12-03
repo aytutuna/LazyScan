@@ -59,7 +59,7 @@ public sealed partial class AppViewModel
             {
                 var f = IdCardSideOf(frontPhoto, frontTurns);
                 var b = backPhoto is null ? null : IdCardSideOf(backPhoto, backTurns);
-                return IdCardComposer.Compose(f, b, dpi, paperInches);
+                return CardScanner.Compose(f, b, dpi, paperInches);
             }, token);
             OpenInLazyPrint(await WriteHandoff(pages.Select(p => new ScannedPage(p, dpi, pageMode)).ToList(), s, Loc.T("ID card"), token));
         });

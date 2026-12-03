@@ -396,7 +396,8 @@ public class MockScannerTests
         foreach (double angle in new[] { 4.0, -4.0 })
         {
             var scan = Assert.Single(await session.PerformScanAsync(IdCardSettings(150), selection: null));
-            var pick = IdCardDetector.Detect(scan.Image, 150);
+            using var cards = CardScanner.Open(scan.Image, 150);
+            var pick = cards.Detect();
             Assert.Equal(IdCardPickKind.Card, pick.Kind);
             double longSide = Math.Max(pick.Region.Size.Width, pick.Region.Size.Height) / 150;
             double shortSide = Math.Min(pick.Region.Size.Width, pick.Region.Size.Height) / 150;

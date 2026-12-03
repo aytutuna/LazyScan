@@ -9,42 +9,12 @@ namespace LazyScan.Core.Tests;
 
 public class IdCardTests
 {
-    private static readonly SizeD Card = new(IdCardDetector.CardLongSideInches, IdCardDetector.CardShortSideInches);
-    private static readonly SizeD Letter = PaperSizes.Inches(PaperSize.Letter)!.Value;
-    private static readonly SizeD A4 = PaperSizes.Inches(PaperSize.A4)!.Value;
+    private static readonly SizeD Card = CardScenes.Card;
+    private static readonly SizeD Letter = CardScenes.Letter;
+    private static readonly SizeD A4 = CardScenes.A4;
 
-    /// <summary>One flat-colored rectangle on a synthetic bed, in inches, turned clockwise by <paramref name="AngleDegrees"/>.</summary>
-    private sealed record BedItem(PointD Center, SizeD Size, double AngleDegrees, byte R, byte G, byte B);
-
-    /// <summary>A flatbed scan: light gray glass (245) with flat rectangles on it. Pixels whose centre lies inside a rectangle take its color.</summary>
-    private static RgbaImage Bed(int dpi, double widthInches, double heightInches, params BedItem[] items)
-    {
-        int width = (int)Math.Round(widthInches * dpi), height = (int)Math.Round(heightInches * dpi);
-        var image = RgbaImage.Filled(width, height, 245, 245, 245);
-        foreach (var item in items)
-        {
-            double a = item.AngleDegrees * Math.PI / 180, cos = Math.Cos(a), sin = Math.Sin(a);
-            double cx = item.Center.X * dpi, cy = item.Center.Y * dpi;
-            double hw = item.Size.Width * dpi / 2, hh = item.Size.Height * dpi / 2;
-            double reach = Math.Sqrt(hw * hw + hh * hh) + 2;
-            int minX = Math.Max(0, (int)(cx - reach)), maxX = Math.Min(width - 1, (int)(cx + reach));
-            int minY = Math.Max(0, (int)(cy - reach)), maxY = Math.Min(height - 1, (int)(cy + reach));
-            for (int y = minY; y <= maxY; y++)
-            {
-                for (int x = minX; x <= maxX; x++)
-                {
-                    double dx = x + 0.5 - cx, dy = y + 0.5 - cy;
-                    double lx = dx * cos + dy * sin, ly = -dx * sin + dy * cos;
-                    if (Math.Abs(lx) > hw || Math.Abs(ly) > hh) continue;
-                    int i = (y * width + x) * 4;
-                    image.Pixels[i] = item.R;
-                    image.Pixels[i + 1] = item.G;
-                    image.Pixels[i + 2] = item.B;
-                }
-            }
-        }
-        return image;
-    }
+    private static RgbaImage Bed(int dpi, double widthInches, double heightInches, params CardScenes.BedItem[] items) =>
+        CardScenes.Bed(dpi, widthInches, heightInches, items);
 
     private static (byte R, byte G, byte B) Pixel(RgbaImage image, int x, int y)
     {
@@ -192,7 +162,7 @@ public class IdCardTests
     [Fact]
     public void Layout_Letter_BothSidesAtRealSize()
     {
-        var layout = IdCardLayout.Place(Card, Card, Letter);
+        var layout = CardScanner.Place(Card, Card, Letter);
         Assert.False(layout.ScaledToFit);
         Assert.Equal(1, layout.Scale);
         AssertRect(new RectD(2.565, 1.0, 3.370, 2.125), layout.Front);
@@ -202,7 +172,7 @@ public class IdCardTests
     [Fact]
     public void Layout_A4_BothSidesAtRealSize()
     {
-        var layout = IdCardLayout.Place(Card, Card, A4);
+        var layout = CardScanner.Place(Card, Card, A4);
         Assert.False(layout.ScaledToFit);
         AssertRect(new RectD((8.2677 - 3.370) / 2, 1.0, 3.370, 2.125), layout.Front);
         AssertRect(new RectD((8.2677 - 3.370) / 2, 3.625, 3.370, 2.125), layout.Back);
@@ -211,11 +181,11 @@ public class IdCardTests
     [Fact]
     public void Layout_FrontOnly()
     {
-        var layout = IdCardLayout.Place(Card, null, Letter);
+        var layout = CardScanner.Place(Card, null, Letter);
         Assert.Null(layout.Back);
         AssertRect(new RectD(2.565, 1.0, 3.370, 2.125), layout.Front);
         // A card lying the other way round (a portrait licence) keeps its own shape.
-        var portrait = IdCardLayout.Place(new SizeD(2.125, 3.370), null, Letter);
+        var portrait = CardScanner.Place(new SizeD(2.125, 3.370), null, Letter);
         AssertRect(new RectD((8.5 - 2.125) / 2, 1.0, 2.125, 3.370), portrait.Front);
     }
 
@@ -238,29 +208,29 @@ public class IdCardTests
     {
         var large = new SizeD(7, 5);
         // Front only: 1 + 5 in fits in 11 − 0.25 in.
-        var single = IdCardLayout.Place(large, null, Letter);
+        var single = CardScanner.Place(large, null, Letter);
         Assert.False(single.ScaledToFit);
         Assert.False(single.BackOnOwnPage);
         // Both: 1 + 5 + 0.5 + 5 = 11.5 in does not fit one page, so each gets one, not made smaller.
-        var both = IdCardLayout.Place(large, large, Letter);
+        var both = CardScanner.Place(large, large, Letter);
         Assert.False(both.ScaledToFit);
         Assert.True(both.BackOnOwnPage);
         Assert.Equal(1.0, both.Scale);
         AssertRect(new RectD(0.75, 1.0, 7, 5), both.Front);
         AssertRect(new RectD(0.75, 1.0, 7, 5), both.Back);
         // A card-sized pair still shares one page.
-        Assert.False(IdCardLayout.Place(Card, Card, Letter).BackOnOwnPage);
+        Assert.False(CardScanner.Place(Card, Card, Letter).BackOnOwnPage);
         // A passport page, 3.5 × 4.9 in, front and back: 1 + 4.9 + 0.5 + 4.9 = 11.3 in on Letter.
         var passport = new SizeD(3.5, 4.9);
-        Assert.True(IdCardLayout.Place(passport, passport, Letter).BackOnOwnPage);
+        Assert.True(CardScanner.Place(passport, passport, Letter).BackOnOwnPage);
         // Tall sides are made smaller only when one does not fit a page alone: 9.75 / 12.
-        var tall = IdCardLayout.Place(new SizeD(4, 12), large, Letter);
+        var tall = CardScanner.Place(new SizeD(4, 12), large, Letter);
         Assert.True(tall.BackOnOwnPage);
         Assert.True(tall.ScaledToFit);
         Assert.Equal(9.75 / 12, tall.Scale, 6);
         Assert.True(tall.Front.MaxY <= 11 - IdCardLayout.EdgeMarginInches + 1e-9);
         // Too wide: 9 in on 8.5 in paper.
-        var wide = IdCardLayout.Place(new SizeD(9, 2), null, Letter);
+        var wide = CardScanner.Place(new SizeD(9, 2), null, Letter);
         Assert.True(wide.ScaledToFit);
         Assert.Equal(8.0 / 9, wide.Scale, 6);
         Assert.Equal(0.25, wide.Front.X, 6);
@@ -280,9 +250,7 @@ public class IdCardTests
 
     // MARK: - Composer
 
-    private static IdCardSide SolidSide(SizeD inches, int dpi, byte r, byte g, byte b) =>
-        new(RgbaImage.Filled((int)Math.Round(inches.Width * dpi, MidpointRounding.AwayFromZero),
-                             (int)Math.Round(inches.Height * dpi, MidpointRounding.AwayFromZero), r, g, b), dpi);
+    private static IdCardSide SolidSide(SizeD inches, int dpi, byte r, byte g, byte b) => CardScenes.SolidSide(inches, dpi, r, g, b);
 
     [Fact]
     public void Composer_LetterAt300Dpi()
@@ -290,7 +258,7 @@ public class IdCardTests
         var front = SolidSide(Card, 300, 200, 40, 40);
         var back = SolidSide(Card, 300, 40, 90, 200);
         Assert.Equal((1011, 638), (front.Image.Width, front.Image.Height));
-        var page = IdCardComposer.Compose(front, back, 300, Letter)[0];
+        var page = CardScanner.Compose(front, back, 300, Letter)[0];
         Assert.Equal((2550, 3300), (page.Width, page.Height));
         Assert.Equal((2550, 3300), IdCardComposer.CanvasSize(Letter, 300));
         // The centre of each side is its color.
@@ -309,7 +277,7 @@ public class IdCardTests
         var large = new SizeD(7, 5);
         var front = SolidSide(large, 100, 200, 40, 40);
         var back = SolidSide(large, 100, 40, 90, 200);
-        var pages = IdCardComposer.Compose(front, back, 100, Letter);
+        var pages = CardScanner.Compose(front, back, 100, Letter);
         Assert.Equal(2, pages.Count);
         foreach (var page in pages) Assert.Equal((850, 1100), (page.Width, page.Height));
         // Each side at real size, 1 in from the top, with nothing of the other on its page.
@@ -321,18 +289,18 @@ public class IdCardTests
             Assert.Equal(((byte)255, (byte)255, (byte)255), Pixel(page, 425, 800));
         }
         // The review shows both pages side by side.
-        var sheet = IdCardComposer.ComposePreview(front, back, 100, Letter);
+        var sheet = CardScanner.ComposePreview(front, back, 100, Letter);
         Assert.Equal((850 * 2 + 25, 1100), (sheet.Width, sheet.Height));
         Assert.Equal(((byte)200, (byte)40, (byte)40), Pixel(sheet, 425, 350));
         Assert.Equal(((byte)40, (byte)90, (byte)200), Pixel(sheet, 850 + 25 + 425, 350));
         // One page when the sides share it.
-        Assert.Single(IdCardComposer.Compose(SolidSide(Card, 100, 1, 2, 3), SolidSide(Card, 100, 1, 2, 3), 100, Letter));
+        Assert.Single(CardScanner.Compose(SolidSide(Card, 100, 1, 2, 3), SolidSide(Card, 100, 1, 2, 3), 100, Letter));
     }
 
     [Fact]
     public void Composer_A4At300Dpi_FrontOnly()
     {
-        var page = IdCardComposer.Compose(SolidSide(Card, 300, 200, 40, 40), null, 300, A4)[0];
+        var page = CardScanner.Compose(SolidSide(Card, 300, 200, 40, 40), null, 300, A4)[0];
         Assert.Equal((2480, 3508), (page.Width, page.Height));
         Assert.Equal(((byte)200, (byte)40, (byte)40), Pixel(page, 1240, 619));
         // No back: white where it would be.
@@ -345,7 +313,7 @@ public class IdCardTests
         // Scanned at 150 dpi, composed at 300: the side covers its real size.
         var front = SolidSide(Card, 150, 10, 120, 60);
         Assert.Equal((506, 319), (front.Image.Width, front.Image.Height));
-        var page = IdCardComposer.Compose(front, null, 300, Letter)[0];
+        var page = CardScanner.Compose(front, null, 300, Letter)[0];
         Assert.Equal(((byte)10, (byte)120, (byte)60), Pixel(page, 1275, 619));
         // Its edges are where a 300 dpi side's would be (within a pixel).
         Assert.Equal(((byte)10, (byte)120, (byte)60), Pixel(page, 771, 302));
@@ -359,7 +327,7 @@ public class IdCardTests
     {
         var front = SolidSide(Card, 100, 200, 40, 40);
         var back = SolidSide(Card, 100, 40, 90, 200);
-        var composed = IdCardComposer.Compose(front, back, 100, Letter)[0];
+        var composed = CardScanner.Compose(front, back, 100, Letter)[0];
         Assert.Equal((850, 1100), (composed.Width, composed.Height));
         var prepared = PdfBuilder.PreparePage(new ScannedPage(composed, 100, ColorMode.Color), null, 1);
         // The page size comes from the page's pixels and resolution, whatever the JPEG holds.
@@ -385,22 +353,25 @@ public class IdCardTests
 
     // MARK: - Detector
 
-    private static DetectedPhotoRegion Region(double x, double y, double widthInches, double heightInches, int dpi = 300,
-                                              double angle = 0) =>
-        new(new PointD(x * dpi, y * dpi), new SizeD(widthInches * dpi, heightInches * dpi), angle);
+    /// <summary>The same place, size and tilt; the regions are not the same object once they have been through Rust.</summary>
+    private static void SameBox(DetectedPhotoRegion expected, DetectedPhotoRegion actual) =>
+        Assert.Equal((expected.Center, expected.Size, expected.AngleDegrees), (actual.Center, actual.Size, actual.AngleDegrees));
+
+    private static DetectedPhotoRegion Region(double x, double y, double widthInches, double heightInches, int dpi = 300, double angle = 0) =>
+        CardScenes.Region(x, y, widthInches, heightInches, dpi, angle);
 
     [Fact]
     public void Score_ZeroForACard_GrowsWithShapeAndSize()
     {
-        Assert.Equal(0, IdCardDetector.Score(Region(2, 2, 3.370, 2.125), 300), 9);
+        Assert.Equal(0, CardScanner.Score(Region(2, 2, 3.370, 2.125), 300), 9);
         // Either way round.
-        Assert.Equal(0, IdCardDetector.Score(Region(2, 2, 2.125, 3.370), 300), 9);
-        double square = IdCardDetector.Score(Region(2, 2, 2.6, 2.6), 300);
-        double photo = IdCardDetector.Score(Region(2, 2, 6, 4), 300);
+        Assert.Equal(0, CardScanner.Score(Region(2, 2, 2.125, 3.370), 300), 9);
+        double square = CardScanner.Score(Region(2, 2, 2.6, 2.6), 300);
+        double photo = CardScanner.Score(Region(2, 2, 6, 4), 300);
         Assert.Equal(Math.Abs(1 - IdCardDetector.CardAspect) / IdCardDetector.CardAspect + (3.370 - 2.6) / 3.370, square, 9);
         Assert.True(square > 0.5 && photo > 0.5);
-        Assert.True(IdCardDetector.Score(Region(2, 2, 3.4, 2.1), 300) < 0.05);
-        Assert.Equal(double.MaxValue, IdCardDetector.Score(Region(2, 2, 3, 0), 300));
+        Assert.True(CardScanner.Score(Region(2, 2, 3.4, 2.1), 300) < 0.05);
+        Assert.Equal(double.MaxValue, CardScanner.Score(Region(2, 2, 3, 0), 300));
     }
 
     [Fact]
@@ -410,16 +381,16 @@ public class IdCardTests
         var card = Region(2, 2, 3.36, 2.13, angle: 7);
         var passport = Region(5, 2, 4.92, 3.46);
         var photo = Region(4, 8, 6, 4);
-        var pick = IdCardDetector.PickCard([square, photo, card, passport], 300, new SizeD(2550, 3510));
-        Assert.Same(card, pick.Region);
+        var pick = CardScanner.PickCard([square, photo, card, passport], 300, new SizeD(2550, 3510));
+        SameBox(card, pick.Region);
         Assert.Equal(IdCardPickKind.Card, pick.Kind);
         Assert.False(pick.NeedsManualCrop);
         Assert.Null(pick.Note);
         // A passport page qualifies on its own.
-        Assert.Same(passport, IdCardDetector.PickCard([square, passport], 300, new SizeD(2550, 3510)).Region);
+        SameBox(passport, CardScanner.PickCard([square, passport], 300, new SizeD(2550, 3510)).Region);
         // Equals: the first.
         var twin = Region(6, 6, 3.36, 2.13, angle: 7);
-        Assert.Same(card, IdCardDetector.PickCard([card, twin], 300, new SizeD(2550, 3510)).Region);
+        SameBox(card, CardScanner.PickCard([card, twin], 300, new SizeD(2550, 3510)).Region);
     }
 
     [Fact]
@@ -427,8 +398,8 @@ public class IdCardTests
     {
         var small = Region(2, 2, 2.0, 1.6);
         var huge = Region(4, 5, 7, 9);
-        var pick = IdCardDetector.PickCard([small, huge], 300, new SizeD(2550, 3510));
-        Assert.Same(huge, pick.Region);
+        var pick = CardScanner.PickCard([small, huge], 300, new SizeD(2550, 3510));
+        SameBox(huge, pick.Region);
         Assert.Equal(IdCardPickKind.LargestRegion, pick.Kind);
         Assert.False(pick.NeedsManualCrop);
         Assert.Equal("This does not look like the size of an ID card. Check the crop.", pick.Note);
@@ -437,7 +408,7 @@ public class IdCardTests
     [Fact]
     public void PickCard_NothingFound_TakesTheWholeScan()
     {
-        var pick = IdCardDetector.PickCard([], 300, new SizeD(2550, 3510));
+        var pick = CardScanner.PickCard([], 300, new SizeD(2550, 3510));
         Assert.Equal(IdCardPickKind.WholeScan, pick.Kind);
         Assert.True(pick.NeedsManualCrop);
         Assert.Equal(new PointD(1275, 1755), pick.Region.Center);
@@ -450,18 +421,18 @@ public class IdCardTests
     public void PickCard_TheBackFallsBackOnTheFrontsPlace()
     {
         var front = Region(2, 2, 3.37, 2.125, angle: 4);
-        var flipped = IdCardDetector.FlippedInPlace(front);
+        var flipped = CardScanner.FlippedInPlace(front);
         Assert.Equal(front.Center, flipped.Center);
         Assert.Equal(front.Size, flipped.Size);
         Assert.Equal(-4, flipped.AngleDegrees);
-        Assert.Equal(0, IdCardDetector.FlippedInPlace(Region(2, 2, 3, 2)).AngleDegrees);
-        var pick = IdCardDetector.PickCard([Region(6, 8, 1.6, 1.6)], 300, new SizeD(2550, 3510), flipped);
-        Assert.Same(flipped, pick.Region);
+        Assert.Equal(0, CardScanner.FlippedInPlace(Region(2, 2, 3, 2)).AngleDegrees);
+        var pick = CardScanner.PickCard([Region(6, 8, 1.6, 1.6)], 300, new SizeD(2550, 3510), flipped);
+        SameBox(flipped, pick.Region);
         Assert.Equal(IdCardPickKind.FrontPlace, pick.Kind);
         Assert.StartsWith("The card did not stand out", pick.Note);
         // A card on the back's scan wins over the front's place.
         var card = Region(3, 3, 3.37, 2.125);
-        Assert.Same(card, IdCardDetector.PickCard([card], 300, new SizeD(2550, 3510), flipped).Region);
+        SameBox(card, CardScanner.PickCard([card], 300, new SizeD(2550, 3510), flipped).Region);
     }
 
     [Fact]
@@ -469,13 +440,13 @@ public class IdCardTests
     {
         var front = Region(2, 2, 3.37, 2.125, angle: 4);
         var area = new IdCardScanArea(300, new SizeD(2550, 3510), null);
-        var place = IdCardDetector.FrontPlaceOnBack(front, area, area);
+        var place = CardScanner.FrontPlaceOnBack(front, area, area);
         Assert.NotNull(place);
         Assert.Equal(front.Center, place.Center);
         Assert.Equal(front.Size, place.Size);
         Assert.Equal(-4, place.AngleDegrees);
         // A pixel of rounding in the scan's size does not matter.
-        Assert.NotNull(IdCardDetector.FrontPlaceOnBack(front, area, area with { PixelSize = new SizeD(2551, 3509) }));
+        Assert.NotNull(CardScanner.FrontPlaceOnBack(front, area, area with { PixelSize = new SizeD(2551, 3509) }));
     }
 
     [Fact]
@@ -483,7 +454,7 @@ public class IdCardTests
     {
         // The front at 300 dpi, the back at 600 dpi: the place is where the card is on the 600 dpi scan.
         var front = Region(2, 2, 3.37, 2.125, angle: 4);
-        var place = IdCardDetector.FrontPlaceOnBack(front, new IdCardScanArea(300, new SizeD(2550, 3510), null),
+        var place = CardScanner.FrontPlaceOnBack(front, new IdCardScanArea(300, new SizeD(2550, 3510), null),
                                                     new IdCardScanArea(600, new SizeD(5100, 7020), null));
         Assert.NotNull(place);
         Assert.Equal(1200, place.Center.X, 6);
@@ -492,7 +463,7 @@ public class IdCardTests
         Assert.Equal(2.125 * 600, place.Size.Height, 6);
         Assert.Equal(-4, place.AngleDegrees);
         // 300 → 150 dpi halves it.
-        var half = IdCardDetector.FrontPlaceOnBack(front, new IdCardScanArea(300, new SizeD(2550, 3510), null),
+        var half = CardScanner.FrontPlaceOnBack(front, new IdCardScanArea(300, new SizeD(2550, 3510), null),
                                                    new IdCardScanArea(150, new SizeD(1275, 1755), null));
         Assert.Equal(300, half!.Center.X, 6);
         Assert.Equal(3.37 * 150, half.Size.Width, 6);
@@ -505,16 +476,16 @@ public class IdCardTests
         var whole = new IdCardScanArea(300, new SizeD(2550, 3510), null);
         var selected = new IdCardScanArea(300, new SizeD(1275, 1755), new RectD(0, 0, 0.5, 0.5));
         // Another selection.
-        Assert.Null(IdCardDetector.FrontPlaceOnBack(front, whole, selected));
-        Assert.Null(IdCardDetector.FrontPlaceOnBack(front, selected, whole));
-        Assert.Null(IdCardDetector.FrontPlaceOnBack(front, selected, selected with { Selection = new RectD(0.5, 0, 0.5, 0.5) }));
+        Assert.Null(CardScanner.FrontPlaceOnBack(front, whole, selected));
+        Assert.Null(CardScanner.FrontPlaceOnBack(front, selected, whole));
+        Assert.Null(CardScanner.FrontPlaceOnBack(front, selected, selected with { Selection = new RectD(0.5, 0, 0.5, 0.5) }));
         // The same selection.
-        Assert.NotNull(IdCardDetector.FrontPlaceOnBack(front, selected, selected));
+        Assert.NotNull(CardScanner.FrontPlaceOnBack(front, selected, selected));
         // A scan of another size for its resolution (the scanner cut it differently).
-        Assert.Null(IdCardDetector.FrontPlaceOnBack(front, whole, new IdCardScanArea(600, new SizeD(5100, 6600), null)));
-        Assert.Null(IdCardDetector.FrontPlaceOnBack(front, whole, whole with { PixelSize = new SizeD(2400, 3510) }));
+        Assert.Null(CardScanner.FrontPlaceOnBack(front, whole, new IdCardScanArea(600, new SizeD(5100, 6600), null)));
+        Assert.Null(CardScanner.FrontPlaceOnBack(front, whole, whole with { PixelSize = new SizeD(2400, 3510) }));
         // No resolution known.
-        Assert.Null(IdCardDetector.FrontPlaceOnBack(front, whole with { Dpi = 0 }, whole));
+        Assert.Null(CardScanner.FrontPlaceOnBack(front, whole with { Dpi = 0 }, whole));
     }
 
     [Fact]
@@ -531,7 +502,7 @@ public class IdCardTests
         // in one image (at 2400 dpi it would be 19843 × 28063 pixels, too large for one).
         var side = SolidSide(new SizeD(1, 0.5), 2400, 200, 40, 40);
         int dpi = IdCardComposer.PageDpi(side.Dpi);
-        var page = IdCardComposer.Compose(side, null, dpi, A4)[0];
+        var page = CardScanner.Compose(side, null, dpi, A4)[0];
         Assert.Equal(IdCardComposer.CanvasSize(A4, 600), (page.Width, page.Height));
         Assert.Equal(((byte)200, (byte)40, (byte)40), Pixel(page, page.Width / 2, 600 + 150));
         Assert.Equal(((byte)255, (byte)255, (byte)255), Pixel(page, page.Width / 2 - 320, 600 + 150));
@@ -572,10 +543,11 @@ public class IdCardTests
     {
         // 300 dpi, 6.5 × 6.5 in of glass: a blue card turned 7°, a 1 in square and a 2.6 in square.
         var bed = Bed(300, 6.5, 6.5,
-                      new BedItem(new PointD(2.3, 1.7), Card, 7, 40, 90, 160),
-                      new BedItem(new PointD(1.2, 5.2), new SizeD(1, 1), 0, 60, 60, 60),
-                      new BedItem(new PointD(4.6, 4.8), new SizeD(2.6, 2.6), -3, 170, 60, 40));
-        var pick = IdCardDetector.Detect(bed, 300);
+                      new CardScenes.BedItem(new PointD(2.3, 1.7), Card, 7, 40, 90, 160),
+                      new CardScenes.BedItem(new PointD(1.2, 5.2), new SizeD(1, 1), 0, 60, 60, 60),
+                      new CardScenes.BedItem(new PointD(4.6, 4.8), new SizeD(2.6, 2.6), -3, 170, 60, 40));
+        using var scan = CardScanner.Open(bed, 300);
+        var pick = scan.Detect();
         Assert.Equal(IdCardPickKind.Card, pick.Kind);
         var region = pick.Region;
         double longSide = Math.Max(region.Size.Width, region.Size.Height) / 300;
@@ -586,7 +558,7 @@ public class IdCardTests
         Assert.InRange(region.Center.X / 300, 2.25, 2.35);
         Assert.InRange(region.Center.Y / 300, 1.65, 1.75);
         // Cut out straight: the card's own size, its color in the middle.
-        var side = IdCardDetector.Extract(bed, pick);
+        var side = scan.Extract(pick, bed);
         Assert.InRange(side.Width, 1011 - 12, 1011 + 12);
         Assert.InRange(side.Height, 638 - 12, 638 + 12);
         var middle = Pixel(side, side.Width / 2, side.Height / 2);
@@ -599,9 +571,10 @@ public class IdCardTests
     public void Detect_EmptyGlass_TakesTheWholeScan()
     {
         var bed = Bed(100, 6, 5);
-        var pick = IdCardDetector.Detect(bed, 100);
+        using var scan = CardScanner.Open(bed, 100);
+        var pick = scan.Detect();
         Assert.Equal(IdCardPickKind.WholeScan, pick.Kind);
-        var whole = IdCardDetector.Extract(bed, pick);
+        var whole = scan.Extract(pick, bed);
         Assert.Equal((600, 500), (whole.Width, whole.Height));
     }
 }
