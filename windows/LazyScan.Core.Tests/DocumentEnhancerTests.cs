@@ -10,6 +10,9 @@ public class DocumentEnhancerTests
 {
     private const double MaxPhotoGain = 1.3;
 
+    // The tile the Rust scanner estimates the paper in: a sixteenth of the long side, at least 8 pixels.
+    private static int Tile(int width, int height) => Math.Max(8, Math.Max(width, height) / 16);
+
     /// <summary>The page has paper to even out against: cleaned up in gray, most of it comes out white (a light on dark page keeps its dark ground).</summary>
     private static bool HasPaper(RgbaImage page)
     {
@@ -176,17 +179,6 @@ public class DocumentEnhancerTests
     }
 
     [Fact]
-    public void TheBlackShareFollowsTheThreshold()
-    {
-        Assert.Equal(DocumentEnhancer.BilevelShare, DocumentEnhancer.BlackShare(0.5));
-        Assert.Equal(0, DocumentEnhancer.BlackShare(0));
-        Assert.Equal(1, DocumentEnhancer.BlackShare(1));
-        Assert.Equal(DocumentEnhancer.BilevelShare / 2, DocumentEnhancer.BlackShare(0.25), 12);
-        Assert.Equal(0, DocumentEnhancer.BlackShare(-3));
-        Assert.Equal(1, DocumentEnhancer.BlackShare(7));
-    }
-
-    [Fact]
     public void BlackAndWhiteCutsAtTheThreshold()
     {
         static int BlackPixels(RgbaImage image)
@@ -237,12 +229,6 @@ public class DocumentEnhancerTests
         Assert.True(Lumas(result, 0, false, true).Min >= 250);
         var picture = Lumas(result, 3, false, true);
         Assert.True(picture.Mean <= 70, $"picture mean {picture.Mean}");
-        // Its tiles were filled in from the paper around it.
-        var gray = GrayImage.Luma(page);
-        var raw = BackgroundMap.Estimate(gray, 0, 0, page.Width, page.Height, DocumentEnhancer.TileSize(page.Width, page.Height))!;
-        var paper = DocumentEnhancer.PaperMap(gray);
-        Assert.True(raw.ValueAt(90, 245) < 80);
-        Assert.True(paper.ValueAt(90, 245) > 120);
     }
 
     [Fact]
@@ -352,82 +338,13 @@ public class DocumentEnhancerTests
     }
 
     [Fact]
-    public void DarkTilesAreFilledFromThePaperBesideThem()
-    {
-        // A 4 × 4 map: paper at 200 with a gentle step (still paper) and a 2 × 2 dark block.
-        var tiles = new byte[]
-        {
-            200, 200, 190, 180,
-            200, 60, 50, 175,
-            200, 55, 40, 170,
-            200, 200, 180, 170,
-        };
-        var gray = new byte[16 * 16];
-        for (int y = 0; y < 16; y++)
-        {
-            for (int x = 0; x < 16; x++) gray[y * 16 + x] = tiles[y / 4 * 4 + x / 4];
-        }
-        var map = BackgroundMap.Estimate(new GrayImage(16, 16, gray), 0, 0, 16, 16, 4)!;
-        Assert.Equal(tiles, map.Tiles);
-        var raised = map.RaisedDarkTiles(DocumentEnhancer.DarkTileShare);
-        // The block takes the paper beside it; the gentle step stays.
-        Assert.Equal(new byte[]
-        {
-            200, 200, 190, 180,
-            200, 200, 200, 175,
-            200, 200, 200, 170,
-            200, 200, 180, 170,
-        }, raised.Tiles);
-        // A block wider than a tile's neighbors is filled pass after pass, from the paper inwards.
-        var wide = new byte[8 * 8];
-        for (int i = 0; i < wide.Length; i++) wide[i] = 210;
-        for (int y = 1; y < 7; y++)
-        {
-            for (int x = 1; x < 7; x++) wide[y * 8 + x] = 50;
-        }
-        var widePixels = new byte[32 * 32];
-        for (int y = 0; y < 32; y++)
-        {
-            for (int x = 0; x < 32; x++) widePixels[y * 32 + x] = wide[y / 4 * 8 + x / 4];
-        }
-        var filled = BackgroundMap.Estimate(new GrayImage(32, 32, widePixels), 0, 0, 32, 32, 4)!.RaisedDarkTiles(0.7);
-        Assert.All(filled.Tiles, tile => Assert.Equal(210, tile));
-        Assert.Equal(map.Width, raised.Width);
-        Assert.Equal(map.Columns, raised.Columns);
-        // A dark region that reaches the map's edge is a shadow cast from beyond the sheet: it keeps its own
-        // tiles, the one inside it too, while a dark tile inside the paper is still filled.
-        var mixed = new byte[]
-        {
-            200, 200, 200, 200, 200, 90,
-            200, 50, 200, 200, 60, 80,
-            200, 200, 200, 200, 200, 85,
-            200, 200, 200, 200, 200, 200,
-        };
-        var mixedPixels = new byte[24 * 16];
-        for (int y = 0; y < 16; y++)
-        {
-            for (int x = 0; x < 24; x++) mixedPixels[y * 24 + x] = mixed[y / 4 * 6 + x / 4];
-        }
-        var kept = BackgroundMap.Estimate(new GrayImage(24, 16, mixedPixels), 0, 0, 24, 16, 4)!.RaisedDarkTiles(DocumentEnhancer.DarkTileShare);
-        var expected = (byte[])mixed.Clone();
-        expected[7] = 200;
-        Assert.Equal(expected, kept.Tiles);
-    }
-
-    [Fact]
     public void AHardShadowFromTheEdgeIsEvenedOutNotFilledIn()
     {
         var page = EnhancerPages.HardShadow();
         Assert.Equal(0xA8CB3FCDu, PhotoScenes.Checksum(page));
         int w = page.Width, h = page.Height;
-        int tile = DocumentEnhancer.TileSize(w, h);
-        // The shadowed paper is at 45 % of the lit paper, so its tiles are much darker than their lit
-        // neighbors; the shadow reaches the page's edge, so the paper map follows it instead of filling it in.
-        var gray = GrayImage.Luma(page);
-        Assert.True(gray.Pixels[20 * w + 200] <= 105);
-        var paper = DocumentEnhancer.PaperMap(gray);
-        Assert.True(paper.ValueAt(200, 20) < 110, $"shadowed paper map {paper.ValueAt(200, 20)}");
-        Assert.True(paper.ValueAt(40, 20) > 220);
+        int tile = Tile(w, h);
+        // The shadowed paper is at 45 % of the lit paper and the shadow reaches the page's edge, so the paper map follows it.
         // The paper one white on both sides (but within a tile of the shadow's edge, where the map steps
         // between tile centers), the print black on both; in black and white the print stays in the shadow too.
         var result = PageCalls.Enhance(page, DocumentEnhanceMode.Gray);
@@ -524,7 +441,7 @@ public class DocumentEnhancerTests
         {
             var page = EnhancerPages.HardShadow(print: print);
             int w = page.Width, h = page.Height;
-            int tile = DocumentEnhancer.TileSize(w, h);
+            int tile = Tile(w, h);
             // A short note or a blank sheet under a phone's shadow: the shadowed paper white like the lit
             // paper (not black), the print black in the shadow too, in gray and in black and white.
             var gray = PageCalls.Enhance(page, DocumentEnhanceMode.Gray);
@@ -608,8 +525,6 @@ public class DocumentEnhancerTests
         Assert.Equal(DocumentEnhanceMode.Photo, DocumentEnhancer.ModeFor(DocumentEnhanceMode.Auto, CaptureKind.IdCard));
         Assert.Equal(DocumentEnhanceMode.Gray, DocumentEnhancer.ModeFor(DocumentEnhanceMode.Gray, CaptureKind.Receipt));
         Assert.Equal(DocumentEnhanceMode.BlackAndWhite, DocumentEnhancer.ModeFor(DocumentEnhanceMode.BlackAndWhite, CaptureKind.Document));
-        Assert.Equal(20, DocumentEnhancer.TileSize(240, 320));
-        Assert.Equal(DocumentEnhancer.MinTileSize, DocumentEnhancer.TileSize(40, 30));
     }
 
     [Fact]

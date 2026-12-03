@@ -52,7 +52,7 @@ public class PdfMixedTests
     {
         var image = Page();
         var split = PdfImageEncoding.SplitPage(image, 300, ColorMode.Color, PdfSizePreset.Smallest)!.Value;
-        var direct = TextSplit.Split(image, 300);
+        var direct = PageScanner.SplitText(image, 300)!;
         Assert.Equal(direct.Mask, split.Split.Mask);
         Assert.Equal(direct.Background.Pixels, split.Split.Background.Pixels);
         Assert.Equal(CcittG4Encoder.Encode(direct.Mask, Width, Height), split.G4);

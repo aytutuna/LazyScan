@@ -3,7 +3,7 @@ using Xunit;
 
 namespace LazyScan.Core.Tests;
 
-// Twin of Tests/LazyScanTests/GrayImageTests.swift: GrayImage and BackgroundMap, same
+// Twin of Tests/LazyScanTests/GrayImageTests.swift: GrayImage, same
 // cases, same bytes.
 
 public class GrayImageTests
@@ -67,62 +67,4 @@ public class GrayImageTests
         Assert.Equal(new byte[] { 3, 3, 3, 255, 4, 4, 4, 255 }, image.ToRgba().Pixels);
         Assert.Throws<ArgumentException>(() => new GrayImage(2, 2, new byte[3]));
     }
-
-    // MARK: - BackgroundMap
-
-    [Fact]
-    public void Percentile_IsTheSmallestValueWithEnoughBelowIt()
-    {
-        var histogram = new int[256];
-        for (int v = 0; v < 10; v++) histogram[v] = 1;
-        Assert.Equal(8, BackgroundMap.Percentile(histogram, 10, 0.9));
-        Assert.Equal(4, BackgroundMap.Percentile(histogram, 10, 0.5));
-        Assert.Equal(9, BackgroundMap.Percentile(histogram, 10, 1.0));
-        Assert.Equal(0, BackgroundMap.Percentile(histogram, 10, 0));
-    }
-
-    [Fact]
-    public void Estimate_TilesTheAreaWithWholeTiles()
-    {
-        // 100 × 50: left half 200, right half 100, with a dark speck in each half.
-        var pixels = new byte[100 * 50];
-        for (int y = 0; y < 50; y++)
-        {
-            for (int x = 0; x < 100; x++) pixels[y * 100 + x] = (byte)(x < 50 ? 200 : 100);
-        }
-        pixels[10 * 100 + 10] = 0;
-        pixels[10 * 100 + 60] = 0;
-        var gray = new GrayImage(100, 50, pixels);
-        var map = BackgroundMap.Estimate(gray, 0, 0, 100, 50, 50)!;
-        Assert.Equal((2, 1), (map.Columns, map.Rows));
-        Assert.Equal(new byte[] { 200, 100 }, map.Tiles);
-        // Tiles of 30 over 100 × 50: three of 33–34 across, one down.
-        var odd = BackgroundMap.Estimate(gray, 0, 0, 100, 50, 30)!;
-        Assert.Equal((3, 1), (odd.Columns, odd.Rows));
-        Assert.Equal(new byte[] { 200, 200, 100 }, odd.Tiles);
-        // The area is clamped to the image; an empty one has no map.
-        var clamped = BackgroundMap.Estimate(gray, 50, -5, 80, 80, 25)!;
-        Assert.Equal((50, 0, 50, 50, 2, 2), (clamped.X, clamped.Y, clamped.Width, clamped.Height, clamped.Columns, clamped.Rows));
-        Assert.Null(BackgroundMap.Estimate(gray, 100, 0, 10, 10, 5));
-    }
-
-    [Fact]
-    public void ValueAt_InterpolatesBetweenTileCenters()
-    {
-        var pixels = new byte[100 * 50];
-        for (int y = 0; y < 50; y++)
-        {
-            for (int x = 0; x < 100; x++) pixels[y * 100 + x] = (byte)(x < 50 ? 200 : 100);
-        }
-        var map = BackgroundMap.Estimate(new GrayImage(100, 50, pixels), 0, 0, 100, 50, 50)!;
-        Assert.Equal(200, map.ValueAt(0, 0));
-        Assert.Equal(200, map.ValueAt(24, 49));
-        Assert.Equal(199, map.ValueAt(25, 0), 9);   // center 25.5 is 0.5 px past the first tile's center (25)
-        Assert.Equal(151, map.ValueAt(49, 0), 9);
-        Assert.Equal(149, map.ValueAt(50, 0), 9);
-        Assert.Equal(100, map.ValueAt(75, 0));
-        Assert.Equal(100, map.ValueAt(99, 49));
-        Assert.Equal(100, map.ValueAt(500, 500)); // outside: the nearest edge of the area
-    }
-
 }

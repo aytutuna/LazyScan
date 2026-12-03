@@ -10,7 +10,7 @@ public class TextSplitTests
     private const int Width = 240, Height = 320;
 
     private static TextSplit Page(bool picture = false) =>
-        TextSplit.Split(EnhancerPages.Shadowed(Width, Height, stamp: true, picture: picture), 300);
+        PageScanner.SplitText(EnhancerPages.Shadowed(Width, Height, stamp: true, picture: picture), 300)!;
 
     [Fact]
     public void MaskHoldsThePrintAndTheStampAndNothingElse()
@@ -48,7 +48,7 @@ public class TextSplitTests
     [Fact]
     public void ABlankPageHasNoInk()
     {
-        var split = TextSplit.Split(RgbaImage.Filled(100, 60, 230, 226, 210), 200);
+        var split = PageScanner.SplitText(RgbaImage.Filled(100, 60, 230, 226, 210), 200)!;
         Assert.All(split.Mask, b => Assert.Equal(0xFF, b));
         Assert.Equal(50, split.Background.Width);
         Assert.Equal(30, split.Background.Height);

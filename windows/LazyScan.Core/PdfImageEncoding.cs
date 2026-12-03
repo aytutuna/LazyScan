@@ -131,8 +131,7 @@ public static class PdfImageEncoding
         if (mode != ColorMode.Color || !Profile(size).TextMask) return null;
         var maskPlan = Plan(ColorMode.BlackWhite, imageDpi, size, false);
         var page = Downsample(image, imageDpi, maskPlan);
-        var split = TextSplit.Split(page, maskPlan.TargetDpi);
-        if (HasColoredInk(split, page)) return null;
+        if (PageScanner.SplitText(page, maskPlan.TargetDpi) is not { } split || HasColoredInk(split, page)) return null;
         byte[] g4 = CcittG4Encoder.Encode(split.Mask, split.Width, split.Height);
         return g4.Length <= MaxMaskShare * split.Mask.Length ? (split, g4) : null;
     }

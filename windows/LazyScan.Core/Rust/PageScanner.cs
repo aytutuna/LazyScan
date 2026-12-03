@@ -175,6 +175,27 @@ public sealed class PageScanner : IDisposable
         }
     }
 
+    /// <summary>The page cut into its ink and the paper behind it; null when the call fails.</summary>
+    public TextSplit? SplitText()
+    {
+        try
+        {
+            if (_native?.SplitText() is not { } split) return null;
+            return new TextSplit(split.Mask, (int)split.Width, (int)split.Height, ScanEngine.Image(split.Background));
+        }
+        catch (Exception)
+        {
+            return null;
+        }
+    }
+
+    /// <summary><paramref name="image"/> scanned at <paramref name="dpi"/> cut into its ink and the paper behind it; null when the call fails.</summary>
+    public static TextSplit? SplitText(RgbaImage image, int dpi)
+    {
+        using var scan = Open(image, dpi);
+        return scan.SplitText();
+    }
+
     /// <summary>
     /// The page with <paramref name="settings"/> applied and then <paramref name="colorMode"/>: the page itself when they change
     /// nothing; null when the call fails.
