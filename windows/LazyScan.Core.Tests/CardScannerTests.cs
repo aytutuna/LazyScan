@@ -172,6 +172,6 @@ public class CardScannerTests
         var layout = CardScanner.Place(new SizeD(0, 0), null, new SizeD(8.5, 11));
         Assert.Equal(1, layout.Scale);
         var side = new IdCardSide(image, 300);
-        Assert.Same(image, Assert.Single(CardScanner.Compose(side, null, 300, new SizeD(0, 0))));
+        Assert.ThrowsAny<Exception>(() => CardScanner.Compose(side, null, 300, new SizeD(0, 0)));
     }
 }

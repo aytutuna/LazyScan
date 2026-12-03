@@ -103,19 +103,12 @@ public sealed class ReceiptScanner : IDisposable
         }
     }
 
-    /// <summary>The pieces of a receipt one under the other at the widest piece's width; the first piece alone when that fails.</summary>
-    public static RgbaImage Stack(IReadOnlyList<RgbaImage> pieces)
-    {
-        if (pieces.Count == 1) return pieces[0];
-        try
-        {
-            return ScanEngine.Image(LazyScanFfiMethods.StackReceiptPieces(pieces.Select(ScanEngine.Image).ToArray()));
-        }
-        catch (Exception)
-        {
-            return pieces[0];
-        }
-    }
+    /// <summary>
+    /// The pieces of a receipt one under the other at the widest piece's width. A failure is thrown, so a save never keeps only
+    /// part of a receipt.
+    /// </summary>
+    public static RgbaImage Stack(IReadOnlyList<RgbaImage> pieces) =>
+        pieces.Count == 1 ? pieces[0] : ScanEngine.Image(LazyScanFfiMethods.StackReceiptPieces(pieces.Select(ScanEngine.Image).ToArray()));
 
     /// <summary>The date printed in <paramref name="lines"/> (a receipt's text in reading order); null when none is found or the reading fails.</summary>
     public static DocumentDate? FindDate(IReadOnlyList<string> lines, DocumentDate today, bool preferDayFirst, bool yearFirst)

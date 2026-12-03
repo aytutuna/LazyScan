@@ -141,20 +141,11 @@ public sealed class CardScanner : IDisposable
 
     /// <summary>
     /// The pages at <paramref name="dpi"/>: white, <paramref name="paperInches"/> large, with each side in its place; two pages when
-    /// the back goes on its own. The front alone when that fails.
+    /// the back goes on its own. A failure is thrown: what gets saved must not lose the back.
     /// </summary>
-    public static List<RgbaImage> Compose(IdCardSide front, IdCardSide? back, int dpi, SizeD paperInches)
-    {
-        try
-        {
-            return LazyScanFfiMethods.ComposeIdCard(Side(front), back is { } b ? Side(b) : null, (uint)Math.Max(dpi, 1), Size(paperInches))
-                .Select(ScanEngine.Image).ToList();
-        }
-        catch (Exception)
-        {
-            return [front.Image];
-        }
-    }
+    public static List<RgbaImage> Compose(IdCardSide front, IdCardSide? back, int dpi, SizeD paperInches) =>
+        LazyScanFfiMethods.ComposeIdCard(Side(front), back is { } b ? Side(b) : null, (uint)Math.Max(dpi, 1), Size(paperInches))
+            .Select(ScanEngine.Image).ToList();
 
     /// <summary>The pages of <see cref="Compose"/> for the review: side by side on one gray sheet when there are two. The front alone when that fails.</summary>
     public static RgbaImage ComposePreview(IdCardSide front, IdCardSide? back, int dpi, SizeD paperInches)
