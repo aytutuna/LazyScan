@@ -54,4 +54,8 @@ internal static class PageCalls
 
     public static RgbaImage Apply(AdjustmentSettings settings, RgbaImage image, ColorMode colorMode, int dpi = ImagePipeline.DefaultDpi) =>
         PageScanner.Adjust(settings, image, colorMode, dpi) ?? throw new InvalidOperationException("the page was not adjusted");
+
+    /// <summary>The C# code's banded run, for the tests that compare bands with one pass.</summary>
+    public static RgbaImage Apply(AdjustmentSettings settings, RgbaImage image, ColorMode colorMode, int dpi, int bandRows) =>
+        ImagePipeline.Apply(settings, image, colorMode, dpi, bandRows);
 }
