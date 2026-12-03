@@ -97,7 +97,7 @@ public class PhotoDetectorTests
     public void DetectsThreePhotos()
     {
         var bed = RenderBed(ThreePhotos);
-        var regions = PhotoDetector.DetectRegions(bed, 150);
+        var regions = FlatbedScenes.Detect(bed, 150);
         Assert.Equal(3, regions.Count);
 
         foreach (var expected in ThreePhotos)
@@ -123,13 +123,13 @@ public class PhotoDetectorTests
     public void ExtractUpright()
     {
         var bed = RenderBed(ThreePhotos);
-        var regions = PhotoDetector.DetectRegions(bed, 150);
+        var regions = FlatbedScenes.Detect(bed, 150);
         var expected = ThreePhotos[0]; // the -15° red photo
         var region = NearestRegion(expected.Center, regions);
         Assert.NotNull(region);
         Assert.True(region!.Center.DistanceTo(expected.Center) <= 25);
 
-        var extracted = PhotoDetector.ExtractPhoto(bed, region, deskew: true);
+        var extracted = FlatbedScanner.Extract(bed, region, deskew: true);
         Assert.NotNull(extracted);
         Assert.True(Math.Abs(extracted!.Width - region.Size.Width) <= region.Size.Width * 0.05);
         Assert.True(Math.Abs(extracted.Height - region.Size.Height) <= region.Size.Height * 0.05);
@@ -146,7 +146,7 @@ public class PhotoDetectorTests
     {
         var photo = new BedPhoto(new PointD(637, 825), new SizeD(600, 420), 10, (0.85, 0.55, 0.10));
         var bed = RenderBed([photo]);
-        var regions = PhotoDetector.DetectRegions(bed, 150);
+        var regions = FlatbedScenes.Detect(bed, 150);
         Assert.Single(regions);
         var region = regions[0];
         Assert.True(region.Center.DistanceTo(photo.Center) <= 25);
@@ -158,7 +158,7 @@ public class PhotoDetectorTests
     public void EmptyBedReturnsNothing()
     {
         var bed = RenderBed([]);
-        var regions = PhotoDetector.DetectRegions(bed, 150);
+        var regions = FlatbedScenes.Detect(bed, 150);
         Assert.Empty(regions);
     }
 
@@ -171,7 +171,7 @@ public class PhotoDetectorTests
         var bed = RenderBed([keeper, scrap]);
 
         var options = new PhotoDetectorOptions { MinPhotoSideInches = 1.0 };
-        var regions = PhotoDetector.DetectRegions(bed, 150, options);
+        var regions = FlatbedScenes.Detect(bed, 150, options);
         Assert.Single(regions);
         Assert.True(regions[0].Center.DistanceTo(keeper.Center) <= 25,
                     "Surviving region should be the large photo");
@@ -183,56 +183,7 @@ public class PhotoDetectorTests
     // above. The synthetic bed has hard, pixel-exact edges, so an axis-aligned photo's
     // true extent is known to the pixel.
 
-    /// <summary>The bed's luminance as the detector measures it (0.96 → byte 245).</summary>
-    private const double BedLuminance = 245 / 255.0;
-
     private static readonly (double R, double G, double B) Red = (0.80, 0.12, 0.12);
-
-    [Fact]
-    public void RefineTrimsBedSlivers()
-    {
-        var photo = new BedPhoto(new PointD(600, 700), new SizeD(400, 300), 0, Red);
-        var bed = RenderBed([photo]);
-        // A loose, off-center fit: ~15 px of bed on every side, more on two.
-        var loose = new DetectedPhotoRegion(new PointD(606, 694), new SizeD(430, 330), 0);
-
-        var refined = PhotoDetector.RefineRegion(loose, bed, BedLuminance);
-        Assert.NotNull(refined);
-        Assert.True(Math.Abs(refined!.Size.Width - 400) <= 1, $"width {refined.Size.Width}");
-        Assert.True(Math.Abs(refined.Size.Height - 300) <= 1, $"height {refined.Size.Height}");
-        Assert.True(refined.Center.DistanceTo(photo.Center) <= 1, $"center {refined.Center}");
-        Assert.Equal(0, refined.AngleDegrees);
-    }
-
-    [Fact]
-    public void RefineGrowsTightFitToPhotoEdges()
-    {
-        var photo = new BedPhoto(new PointD(600, 700), new SizeD(400, 300), 0, Red);
-        var bed = RenderBed([photo]);
-        var tight = new DetectedPhotoRegion(new PointD(597, 703), new SizeD(380, 284), 0);
-
-        var refined = PhotoDetector.RefineRegion(tight, bed, BedLuminance);
-        Assert.NotNull(refined);
-        Assert.True(Math.Abs(refined!.Size.Width - 400) <= 1, $"width {refined.Size.Width}");
-        Assert.True(Math.Abs(refined.Size.Height - 300) <= 1, $"height {refined.Size.Height}");
-        Assert.True(refined.Center.DistanceTo(photo.Center) <= 1, $"center {refined.Center}");
-    }
-
-    [Fact]
-    public void RefineMapsCenterShiftThroughRotation()
-    {
-        // A rotated photo fitted with the right angle but an off-center, loose rect: the
-        // upright-frame shift must be rotated back into image coordinates.
-        var photo = new BedPhoto(new PointD(640, 800), new SizeD(420, 300), 20, Red);
-        var bed = RenderBed([photo]);
-        var loose = new DetectedPhotoRegion(new PointD(652, 790), new SizeD(450, 330), 20);
-
-        var refined = PhotoDetector.RefineRegion(loose, bed, BedLuminance);
-        Assert.NotNull(refined);
-        Assert.True(refined!.Center.DistanceTo(photo.Center) <= 1.5, $"center {refined.Center}");
-        Assert.True(Math.Abs(refined.Size.Width - 420) <= 2, $"width {refined.Size.Width}");
-        Assert.True(Math.Abs(refined.Size.Height - 300) <= 2, $"height {refined.Size.Height}");
-    }
 
     [Fact]
     public void ExtractRotatedMapsPixelCentersExactly()
@@ -264,24 +215,16 @@ public class PhotoDetectorTests
         Assert.Equal(expectedWidth, extracted!.Width);
         Assert.Equal(expectedHeight, extracted.Height);
 
-        var photo = PhotoDetector.ExtractPhoto(source, new DetectedPhotoRegion(new PointD(200, 20),
+        var photo = FlatbedScanner.Extract(source, new DetectedPhotoRegion(new PointD(200, 20),
                                                new SizeD(width, height), 0), deskew: true);
         Assert.Equal(expectedWidth, photo!.Width);
-    }
-
-    [Fact]
-    public void RefineKeepsOriginalWhenRegionIsBackground()
-    {
-        var bed = RenderBed([]);
-        var region = new DetectedPhotoRegion(new PointD(600, 700), new SizeD(400, 300), 0);
-        Assert.Null(PhotoDetector.RefineRegion(region, bed, BedLuminance));
     }
 
     [Fact]
     public void DetectedAxisAlignedPhotoIsPixelExact()
     {
         var photo = new BedPhoto(new PointD(600, 700), new SizeD(400, 300), 0, Red);
-        var regions = PhotoDetector.DetectRegions(RenderBed([photo]), 150);
+        var regions = FlatbedScenes.Detect(RenderBed([photo]), 150);
         Assert.Single(regions);
         Assert.True(Math.Abs(regions[0].Size.Width - 400) <= 1, $"width {regions[0].Size.Width}");
         Assert.True(Math.Abs(regions[0].Size.Height - 300) <= 1, $"height {regions[0].Size.Height}");
@@ -296,7 +239,7 @@ public class PhotoDetectorTests
         // just the dark interior; refinement must grow the region out over the border.
         var border = new BedPhoto(new PointD(600, 700), new SizeD(432, 332), 0, (1.0, 1.0, 1.0));
         var interior = new BedPhoto(new PointD(600, 700), new SizeD(400, 300), 0, (0.15, 0.20, 0.35));
-        var regions = PhotoDetector.DetectRegions(RenderBed([border, interior]), 150);
+        var regions = FlatbedScenes.Detect(RenderBed([border, interior]), 150);
         Assert.Single(regions);
         Assert.True(Math.Abs(regions[0].Size.Width - 432) <= 2, $"width {regions[0].Size.Width}");
         Assert.True(Math.Abs(regions[0].Size.Height - 332) <= 2, $"height {regions[0].Size.Height}");
@@ -310,7 +253,7 @@ public class PhotoDetectorTests
         // separated by a clean background gap.
         var left = new BedPhoto(new PointD(400, 600), new SizeD(400, 300), 0, Red);
         var right = new BedPhoto(new PointD(812, 600), new SizeD(400, 300), 0, (0.10, 0.25, 0.80));
-        var regions = PhotoDetector.DetectRegions(RenderBed([left, right]), 150);
+        var regions = FlatbedScenes.Detect(RenderBed([left, right]), 150);
         Assert.Equal(2, regions.Count);
         foreach (var expected in new[] { left, right })
         {
@@ -319,13 +262,5 @@ public class PhotoDetectorTests
             Assert.True(Math.Abs(match.Size.Height - 300) <= 1, $"height {match.Size.Height} at {expected.Center}");
             Assert.True(match.Center.DistanceTo(expected.Center) <= 1, $"center {match.Center}");
         }
-
-        // A deliberately loose fit whose edge ends inside the gap (x 600...612), with the
-        // neighbor well within the margin ring, still stops at the gap.
-        var loose = new DetectedPhotoRegion(new PointD(404, 600), new SizeD(412, 320), 0);
-        var refined = PhotoDetector.RefineRegion(loose, RenderBed([left, right]), BedLuminance);
-        Assert.NotNull(refined);
-        Assert.True(Math.Abs(refined!.Size.Width - 400) <= 1, $"width {refined.Size.Width}");
-        Assert.True(refined.Center.DistanceTo(left.Center) <= 1, $"center {refined.Center}");
     }
 }

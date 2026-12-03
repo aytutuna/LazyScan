@@ -95,7 +95,7 @@ public class ModelsTests
         };
         var source = Gray(200, 200);
         var edited = new DetectedPhotoRegion(new PointD(60, 55), new SizeD(90, 70), -2);
-        var image = PhotoDetector.ExtractPhoto(source, edited, deskew: true)!;
+        var image = FlatbedScanner.Extract(source, edited, deskew: true)!;
         var updated = original.Recropped(edited, image);
 
         Assert.Equal(original.Id, updated.Id);

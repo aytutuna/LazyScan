@@ -1846,7 +1846,7 @@ public sealed class DetectedPhoto
     /// <summary>
     /// Manual crop correction: the same photo (id, source page, color mode, inclusion, rotation)
     /// with a user-adjusted region and its re-extracted pixels (see
-    /// <see cref="PhotoDetector.ExtractPhoto"/>). Port of AppState.recropPhoto(id:region:).
+    /// <see cref="FlatbedScanner.Extract"/>). Port of AppState.recropPhoto(id:region:).
     /// </summary>
     public DetectedPhoto Recropped(DetectedPhotoRegion region, RgbaImage image) =>
         new(region, image, Dpi, Id, SourcePageId, ColorMode)

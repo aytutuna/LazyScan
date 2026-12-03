@@ -9,6 +9,13 @@ internal static class FlatbedScenes
 {
     public const int Dpi = 300;
 
+    /// <summary>The photos the Rust scanner finds on <paramref name="image"/> scanned at <paramref name="dpi"/>.</summary>
+    public static IReadOnlyList<DetectedPhotoRegion> Detect(RgbaImage image, int dpi, PhotoDetectorOptions? options = null)
+    {
+        using var scan = FlatbedScanner.Open(image, dpi);
+        return scan.DetectPhotoRegions(options ?? new PhotoDetectorOptions());
+    }
+
     public static readonly string[] Names = ["text-page", "sheet-on-backdrop", "three-photos"];
 
     public static RgbaImage Scene(string name) => name switch

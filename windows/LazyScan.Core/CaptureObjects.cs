@@ -10,7 +10,7 @@ namespace LazyScan.Core;
 /// (<see cref="EnhanceStep"/>: photos and cards as photos, never evened out). The task decides the
 /// kind (<see cref="KindFor"/>); a shot in which no object was found comes in whole
 /// (<see cref="FallbackPage"/>), for the flatbed's own search to look at it (receipts on a white
-/// table: <see cref="ReceiptScanner"/>; photos on a plain table: <see cref="PhotoDetector"/>) at
+/// table: <see cref="ReceiptScanner"/>; photos on a plain table: <see cref="FlatbedScanner"/>) at
 /// <see cref="FallbackDpi"/>. A page cut out this way (<see cref="IsCutOut"/>) is one object already:
 /// the review takes it whole.
 /// </summary>

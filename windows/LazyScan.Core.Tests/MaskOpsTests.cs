@@ -270,7 +270,7 @@ public class MaskOpsTests
     public void PhotoDetector_FindsExactlyTheRegionsItFoundBefore(int dpi, double[] expected)
     {
         var bed = MockBedRenderer.RenderBed(dpi, ScanIntent.Photo);
-        var regions = PhotoDetector.DetectRegions(bed, dpi);
+        var regions = FlatbedScenes.Detect(bed, dpi);
         var actual = regions.SelectMany(r => new[] { r.Center.X, r.Center.Y, r.Size.Width, r.Size.Height, r.AngleDegrees });
         Assert.Equal(expected, actual);
     }

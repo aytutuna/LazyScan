@@ -391,7 +391,7 @@ public class CaptureObjectsTests
         var page = CaptureObjects.FallbackPage(ObjectShots.PrintsOnTable());
         var processed = PageProcessor.ForCapture(Task(ScanTask.Photos)).Process([page]).Pages.Single();
         var options = new PhotoDetectorOptions { MinPhotoSideInches = new ScanSettings().PhotoMinSideInches };
-        var regions = PhotoDetector.DetectRegions(processed.Image, processed.Dpi, options);
+        var regions = FlatbedScenes.Detect(processed.Image, processed.Dpi, options);
         Assert.Equal(2, regions.Count);
         Assert.InRange(regions[0].Center.X, 345 - 6, 345 + 6);
         Assert.InRange(regions[0].Center.Y, 300 - 6, 300 + 6);

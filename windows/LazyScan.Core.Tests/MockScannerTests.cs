@@ -264,7 +264,7 @@ public class MockScannerTests
         var (_, session) = await Open();
         var pages = await session.PerformScanAsync(FeederSettings(ScanIntent.Photo), selection: null);
         Assert.Equal(3, pages.Count);
-        Assert.All(pages, page => Assert.Single(PhotoDetector.DetectRegions(page.Image, page.Dpi)));
+        Assert.All(pages, page => Assert.Single(FlatbedScenes.Detect(page.Image, page.Dpi)));
     }
 
     [Fact]

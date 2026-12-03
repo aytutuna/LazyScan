@@ -33,7 +33,7 @@ public sealed record MultiQuadOptions
 /// the object whole), then taken surest first (larger, then earlier, on a tie)
 /// unless it overlaps one already taken by more than <see cref="MultiQuadOptions.MaxOverlap"/>, up to
 /// <see cref="MultiQuadOptions.MaxCount"/>, and returned in reading order: rows from the top, left to
-/// right in each (<see cref="PhotoDetector"/>'s row grouping on their bounding boxes).
+/// right in each (the photo detector's row grouping on their bounding boxes).
 /// </summary>
 public static class MultiQuadPicker
 {
@@ -246,9 +246,40 @@ public static class MultiQuadPicker
             regions.Add(region);
             byRegion[region.Id] = quad;
         }
-        var sorted = PhotoDetector.SortRowMajor(regions);
+        var sorted = SortRowMajor(regions);
         var ordered = new List<Quad>(sorted.Count);
         foreach (var region in sorted) ordered.Add(byRegion[region.Id]);
         return ordered;
+    }
+
+    /// <summary>
+    /// Sort top-to-bottom then left-to-right, grouping into rows with a tolerance of
+    /// half the mean region height.
+    /// </summary>
+    private static List<DetectedPhotoRegion> SortRowMajor(List<DetectedPhotoRegion> regions)
+    {
+        if (regions.Count <= 1) return regions;
+        double meanHeight = regions.Sum(r => r.Size.Height) / regions.Count;
+        double tolerance = Math.Max(1.0, meanHeight / 2);
+        var byY = regions.OrderBy(r => r.Center.Y).ToList();
+        var rows = new List<List<DetectedPhotoRegion>>();
+        var currentRow = new List<DetectedPhotoRegion>();
+        double rowY = 0.0;
+        foreach (var region in byY)
+        {
+            if (currentRow.Count == 0 || region.Center.Y - rowY <= tolerance)
+            {
+                if (currentRow.Count == 0) rowY = region.Center.Y;
+                currentRow.Add(region);
+            }
+            else
+            {
+                rows.Add(currentRow);
+                currentRow = [region];
+                rowY = region.Center.Y;
+            }
+        }
+        if (currentRow.Count > 0) rows.Add(currentRow);
+        return rows.SelectMany(row => row.OrderBy(r => r.Center.X)).ToList();
     }
 }

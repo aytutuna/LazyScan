@@ -11,9 +11,8 @@ internal sealed class MaskComponent
 }
 
 /// <summary>
-/// Binary-mask operations shared by the detectors (photos, blank pages, and later receipts and
-/// page edges). A mask is one byte per pixel, row-major, 1 = set and 0 = clear. Moved out of
-/// <see cref="PhotoDetector"/> unchanged, so photo detection gives exactly the same regions.
+/// Binary-mask operations shared by the detectors (blank pages, the spine's shadow). A mask is one
+/// byte per pixel, row-major, 1 = set and 0 = clear.
 /// </summary>
 internal static class MaskOps
 {

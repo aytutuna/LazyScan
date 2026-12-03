@@ -2,6 +2,15 @@ using uniffi.lazy_scan_ffi;
 
 namespace LazyScan.Core;
 
+/// <summary>How the photos on the glass are looked for.</summary>
+public sealed class PhotoDetectorOptions
+{
+    public double MinPhotoSideInches { get; set; } = 1.0;
+    public int MaxPhotoCount { get; set; } = 20;
+    /// <summary>Pixels (at full scan resolution) shaved off each edge of the detected rect before extraction.</summary>
+    public int EdgeInsetPixels { get; set; } = 0;
+}
+
 /// <summary>
 /// One scan of the glass in the Rust scanner, copied across once for every question asked of it: the photos on it, the sheet,
 /// the way its text runs, the page cut to the sheet and straightened. Each question gives the answer the code gave before the

@@ -787,6 +787,12 @@ public class PageProcessorTests
                    p => Assert.Equal(((PageSide?)null, (int?)null), (p.Side, p.SheetIndex)));
     }
 
+    private static double SkewOf(RgbaImage page)
+    {
+        using var scan = FlatbedScanner.Open(page, 100);
+        return scan.EstimateTextLayout().SkewDegrees;
+    }
+
     [Fact]
     public void Process_ASpreadScannedCrooked_IsTurnedLevelBeforeItsGutterIsFound()
     {
@@ -797,8 +803,8 @@ public class PageProcessorTests
         // The spread kept for splitting it again is the turned one, and its text lines run level.
         Assert.Equal(spread.Id, level.Arranged[0].Id);
         Assert.Equal(crooked.Pixels, kept.Arranged[0].Image.Pixels);
-        Assert.Equal(3, DocumentGeometry.EstimateTextLayout(GrayImage.From(crooked, 100)).SkewDegrees, 0.3);
-        Assert.InRange(Math.Abs(DocumentGeometry.EstimateTextLayout(GrayImage.From(level.Arranged[0].Image, 100)).SkewDegrees), 0, 0.3);
+        Assert.Equal(3, SkewOf(crooked), 0.3);
+        Assert.InRange(Math.Abs(SkewOf(level.Arranged[0].Image)), 0, 0.3);
         Assert.Equal(2, level.Pages.Count);
         Assert.Equal(level.Arranged[0].Image.Width, level.Pages[0].Image.Width + level.Pages[1].Image.Width);
         Assert.False(level.Pages[0].Spread!.IsWhole);

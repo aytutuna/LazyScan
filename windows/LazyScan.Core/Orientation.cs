@@ -117,7 +117,7 @@ public sealed record OrientationCheck(OrientationVerdict Verdict, int QuarterTur
 
 /// <summary>
 /// Rotate pages upright: which way up a page reads, by text recognition. The lines of text on the
-/// page (<see cref="DocumentGeometry.EstimateTextLayout"/>) say which ways up are worth reading:
+/// page (<see cref="FlatbedScanner.EstimateTextLayout"/>) say which ways up are worth reading:
 /// across the page, as it is or upside down; down the page, a quarter turn either way; not clear,
 /// all four. Each is read once on a copy at most <see cref="AnalysisMaxSide"/> pixels long, the
 /// likeliest first; one that reads clearly (<see cref="OrientationScore.ReadsClearly"/>) is taken at
