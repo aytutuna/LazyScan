@@ -1,0 +1,1880 @@
+{
+  "source": "the C# BookSplitter of LazyScan main 516caeef on the scenes of BookScenes.cs; cuts and positions in pixels of the scan, checksums of the RGBA pixels (PhotoScenes.Checksum)",
+  "scenes": [
+    {
+      "name": "shadow-300",
+      "width": 3300,
+      "height": 2550,
+      "dpi": 300,
+      "sceneChecksum": 837286700,
+      "gutter": {
+        "axis": "Vertical",
+        "position": 1718,
+        "confidence": 0.19739159891599492,
+        "kind": "Shadow"
+      },
+      "cuts": [
+        {
+          "cutAt": "Automatic",
+          "lastCut": null,
+          "result": {
+            "axis": "Vertical",
+            "position": 1718,
+            "confidence": 0.19739159891599492,
+            "kind": "Shadow"
+          }
+        },
+        {
+          "cutAt": "Middle",
+          "lastCut": null,
+          "result": {
+            "axis": "Vertical",
+            "position": 1650,
+            "confidence": 1,
+            "kind": "Manual"
+          }
+        },
+        {
+          "cutAt": "SameAsLast",
+          "lastCut": 0.3,
+          "result": {
+            "axis": "Vertical",
+            "position": 990,
+            "confidence": 1,
+            "kind": "Manual"
+          }
+        },
+        {
+          "cutAt": "SameAsLast",
+          "lastCut": null,
+          "result": {
+            "axis": "Vertical",
+            "position": 1650,
+            "confidence": 1,
+            "kind": "Manual"
+          }
+        }
+      ],
+      "splits": [
+        {
+          "gutter": {
+            "axis": "Vertical",
+            "position": 1718,
+            "confidence": 0.19739159891599492,
+            "kind": "Shadow"
+          },
+          "turns": 0,
+          "rightToLeft": false,
+          "pages": [
+            {
+              "width": 1718,
+              "height": 2550,
+              "checksum": 265290930
+            },
+            {
+              "width": 1582,
+              "height": 2550,
+              "checksum": 4011904687
+            }
+          ]
+        },
+        {
+          "gutter": {
+            "axis": "Vertical",
+            "position": 1718,
+            "confidence": 0.19739159891599492,
+            "kind": "Shadow"
+          },
+          "turns": 0,
+          "rightToLeft": true,
+          "pages": [
+            {
+              "width": 1582,
+              "height": 2550,
+              "checksum": 4011904687
+            },
+            {
+              "width": 1718,
+              "height": 2550,
+              "checksum": 265290930
+            }
+          ]
+        },
+        {
+          "gutter": {
+            "axis": "Vertical",
+            "position": 1718,
+            "confidence": 0.19739159891599492,
+            "kind": "Shadow"
+          },
+          "turns": 1,
+          "rightToLeft": false,
+          "pages": [
+            {
+              "width": 2550,
+              "height": 1718,
+              "checksum": 2945585010
+            },
+            {
+              "width": 2550,
+              "height": 1582,
+              "checksum": 369125527
+            }
+          ]
+        },
+        {
+          "gutter": {
+            "axis": "Vertical",
+            "position": 1718,
+            "confidence": 0.19739159891599492,
+            "kind": "Shadow"
+          },
+          "turns": 1,
+          "rightToLeft": true,
+          "pages": [
+            {
+              "width": 2550,
+              "height": 1718,
+              "checksum": 2945585010
+            },
+            {
+              "width": 2550,
+              "height": 1582,
+              "checksum": 369125527
+            }
+          ]
+        },
+        {
+          "gutter": {
+            "axis": "Vertical",
+            "position": 1718,
+            "confidence": 0.19739159891599492,
+            "kind": "Shadow"
+          },
+          "turns": 3,
+          "rightToLeft": false,
+          "pages": [
+            {
+              "width": 2550,
+              "height": 1582,
+              "checksum": 3970262423
+            },
+            {
+              "width": 2550,
+              "height": 1718,
+              "checksum": 3077014858
+            }
+          ]
+        },
+        {
+          "gutter": {
+            "axis": "Vertical",
+            "position": 1718,
+            "confidence": 0.19739159891599492,
+            "kind": "Shadow"
+          },
+          "turns": 3,
+          "rightToLeft": true,
+          "pages": [
+            {
+              "width": 2550,
+              "height": 1582,
+              "checksum": 3970262423
+            },
+            {
+              "width": 2550,
+              "height": 1718,
+              "checksum": 3077014858
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "shadow",
+      "width": 1100,
+      "height": 850,
+      "dpi": 100,
+      "sceneChecksum": 4197554060,
+      "gutter": {
+        "axis": "Vertical",
+        "position": 573,
+        "confidence": 0.19739159891599492,
+        "kind": "Shadow"
+      },
+      "cuts": [
+        {
+          "cutAt": "Automatic",
+          "lastCut": null,
+          "result": {
+            "axis": "Vertical",
+            "position": 573,
+            "confidence": 0.19739159891599492,
+            "kind": "Shadow"
+          }
+        },
+        {
+          "cutAt": "Middle",
+          "lastCut": null,
+          "result": {
+            "axis": "Vertical",
+            "position": 550,
+            "confidence": 1,
+            "kind": "Manual"
+          }
+        },
+        {
+          "cutAt": "SameAsLast",
+          "lastCut": 0.3,
+          "result": {
+            "axis": "Vertical",
+            "position": 330,
+            "confidence": 1,
+            "kind": "Manual"
+          }
+        },
+        {
+          "cutAt": "SameAsLast",
+          "lastCut": null,
+          "result": {
+            "axis": "Vertical",
+            "position": 550,
+            "confidence": 1,
+            "kind": "Manual"
+          }
+        }
+      ],
+      "splits": [
+        {
+          "gutter": {
+            "axis": "Vertical",
+            "position": 573,
+            "confidence": 0.19739159891599492,
+            "kind": "Shadow"
+          },
+          "turns": 0,
+          "rightToLeft": false,
+          "pages": [
+            {
+              "width": 573,
+              "height": 850,
+              "checksum": 1708623411
+            },
+            {
+              "width": 527,
+              "height": 850,
+              "checksum": 1591514878
+            }
+          ]
+        },
+        {
+          "gutter": {
+            "axis": "Vertical",
+            "position": 573,
+            "confidence": 0.19739159891599492,
+            "kind": "Shadow"
+          },
+          "turns": 0,
+          "rightToLeft": true,
+          "pages": [
+            {
+              "width": 527,
+              "height": 850,
+              "checksum": 1591514878
+            },
+            {
+              "width": 573,
+              "height": 850,
+              "checksum": 1708623411
+            }
+          ]
+        },
+        {
+          "gutter": {
+            "axis": "Vertical",
+            "position": 573,
+            "confidence": 0.19739159891599492,
+            "kind": "Shadow"
+          },
+          "turns": 1,
+          "rightToLeft": false,
+          "pages": [
+            {
+              "width": 850,
+              "height": 573,
+              "checksum": 3273959371
+            },
+            {
+              "width": 850,
+              "height": 527,
+              "checksum": 3432957366
+            }
+          ]
+        },
+        {
+          "gutter": {
+            "axis": "Vertical",
+            "position": 573,
+            "confidence": 0.19739159891599492,
+            "kind": "Shadow"
+          },
+          "turns": 1,
+          "rightToLeft": true,
+          "pages": [
+            {
+              "width": 850,
+              "height": 573,
+              "checksum": 3273959371
+            },
+            {
+              "width": 850,
+              "height": 527,
+              "checksum": 3432957366
+            }
+          ]
+        },
+        {
+          "gutter": {
+            "axis": "Vertical",
+            "position": 573,
+            "confidence": 0.19739159891599492,
+            "kind": "Shadow"
+          },
+          "turns": 3,
+          "rightToLeft": false,
+          "pages": [
+            {
+              "width": 850,
+              "height": 527,
+              "checksum": 1329656262
+            },
+            {
+              "width": 850,
+              "height": 573,
+              "checksum": 417714131
+            }
+          ]
+        },
+        {
+          "gutter": {
+            "axis": "Vertical",
+            "position": 573,
+            "confidence": 0.19739159891599492,
+            "kind": "Shadow"
+          },
+          "turns": 3,
+          "rightToLeft": true,
+          "pages": [
+            {
+              "width": 850,
+              "height": 527,
+              "checksum": 1329656262
+            },
+            {
+              "width": 850,
+              "height": 573,
+              "checksum": 417714131
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "margin",
+      "width": 1100,
+      "height": 850,
+      "dpi": 100,
+      "sceneChecksum": 3687626685,
+      "gutter": {
+        "axis": "Vertical",
+        "position": 543,
+        "confidence": 0.117,
+        "kind": "Margin"
+      },
+      "cuts": [
+        {
+          "cutAt": "Automatic",
+          "lastCut": null,
+          "result": {
+            "axis": "Vertical",
+            "position": 543,
+            "confidence": 0.117,
+            "kind": "Margin"
+          }
+        },
+        {
+          "cutAt": "Middle",
+          "lastCut": null,
+          "result": {
+            "axis": "Vertical",
+            "position": 550,
+            "confidence": 1,
+            "kind": "Manual"
+          }
+        },
+        {
+          "cutAt": "SameAsLast",
+          "lastCut": 0.3,
+          "result": {
+            "axis": "Vertical",
+            "position": 330,
+            "confidence": 1,
+            "kind": "Manual"
+          }
+        },
+        {
+          "cutAt": "SameAsLast",
+          "lastCut": null,
+          "result": {
+            "axis": "Vertical",
+            "position": 550,
+            "confidence": 1,
+            "kind": "Manual"
+          }
+        }
+      ],
+      "splits": [
+        {
+          "gutter": {
+            "axis": "Vertical",
+            "position": 543,
+            "confidence": 0.117,
+            "kind": "Margin"
+          },
+          "turns": 0,
+          "rightToLeft": false,
+          "pages": [
+            {
+              "width": 543,
+              "height": 850,
+              "checksum": 2960481388
+            },
+            {
+              "width": 557,
+              "height": 850,
+              "checksum": 765867020
+            }
+          ]
+        },
+        {
+          "gutter": {
+            "axis": "Vertical",
+            "position": 543,
+            "confidence": 0.117,
+            "kind": "Margin"
+          },
+          "turns": 0,
+          "rightToLeft": true,
+          "pages": [
+            {
+              "width": 557,
+              "height": 850,
+              "checksum": 765867020
+            },
+            {
+              "width": 543,
+              "height": 850,
+              "checksum": 2960481388
+            }
+          ]
+        },
+        {
+          "gutter": {
+            "axis": "Vertical",
+            "position": 543,
+            "confidence": 0.117,
+            "kind": "Margin"
+          },
+          "turns": 1,
+          "rightToLeft": false,
+          "pages": [
+            {
+              "width": 850,
+              "height": 543,
+              "checksum": 2317533276
+            },
+            {
+              "width": 850,
+              "height": 557,
+              "checksum": 702385052
+            }
+          ]
+        },
+        {
+          "gutter": {
+            "axis": "Vertical",
+            "position": 543,
+            "confidence": 0.117,
+            "kind": "Margin"
+          },
+          "turns": 1,
+          "rightToLeft": true,
+          "pages": [
+            {
+              "width": 850,
+              "height": 543,
+              "checksum": 2317533276
+            },
+            {
+              "width": 850,
+              "height": 557,
+              "checksum": 702385052
+            }
+          ]
+        },
+        {
+          "gutter": {
+            "axis": "Vertical",
+            "position": 543,
+            "confidence": 0.117,
+            "kind": "Margin"
+          },
+          "turns": 3,
+          "rightToLeft": false,
+          "pages": [
+            {
+              "width": 850,
+              "height": 557,
+              "checksum": 2911735108
+            },
+            {
+              "width": 850,
+              "height": 543,
+              "checksum": 3385234788
+            }
+          ]
+        },
+        {
+          "gutter": {
+            "axis": "Vertical",
+            "position": 543,
+            "confidence": 0.117,
+            "kind": "Margin"
+          },
+          "turns": 3,
+          "rightToLeft": true,
+          "pages": [
+            {
+              "width": 850,
+              "height": 557,
+              "checksum": 2911735108
+            },
+            {
+              "width": 850,
+              "height": 543,
+              "checksum": 3385234788
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "blank-facing",
+      "width": 1100,
+      "height": 850,
+      "dpi": 100,
+      "sceneChecksum": 3583717322,
+      "gutter": {
+        "axis": "Vertical",
+        "position": 551,
+        "confidence": 0.24957049381656168,
+        "kind": "Shadow"
+      },
+      "cuts": [
+        {
+          "cutAt": "Automatic",
+          "lastCut": null,
+          "result": {
+            "axis": "Vertical",
+            "position": 551,
+            "confidence": 0.24957049381656168,
+            "kind": "Shadow"
+          }
+        },
+        {
+          "cutAt": "Middle",
+          "lastCut": null,
+          "result": {
+            "axis": "Vertical",
+            "position": 550,
+            "confidence": 1,
+            "kind": "Manual"
+          }
+        },
+        {
+          "cutAt": "SameAsLast",
+          "lastCut": 0.3,
+          "result": {
+            "axis": "Vertical",
+            "position": 330,
+            "confidence": 1,
+            "kind": "Manual"
+          }
+        },
+        {
+          "cutAt": "SameAsLast",
+          "lastCut": null,
+          "result": {
+            "axis": "Vertical",
+            "position": 550,
+            "confidence": 1,
+            "kind": "Manual"
+          }
+        }
+      ],
+      "splits": [
+        {
+          "gutter": {
+            "axis": "Vertical",
+            "position": 551,
+            "confidence": 0.24957049381656168,
+            "kind": "Shadow"
+          },
+          "turns": 0,
+          "rightToLeft": false,
+          "pages": [
+            {
+              "width": 551,
+              "height": 850,
+              "checksum": 1165035969
+            },
+            {
+              "width": 549,
+              "height": 850,
+              "checksum": 1923195862
+            }
+          ]
+        },
+        {
+          "gutter": {
+            "axis": "Vertical",
+            "position": 551,
+            "confidence": 0.24957049381656168,
+            "kind": "Shadow"
+          },
+          "turns": 0,
+          "rightToLeft": true,
+          "pages": [
+            {
+              "width": 549,
+              "height": 850,
+              "checksum": 1923195862
+            },
+            {
+              "width": 551,
+              "height": 850,
+              "checksum": 1165035969
+            }
+          ]
+        },
+        {
+          "gutter": {
+            "axis": "Vertical",
+            "position": 551,
+            "confidence": 0.24957049381656168,
+            "kind": "Shadow"
+          },
+          "turns": 1,
+          "rightToLeft": false,
+          "pages": [
+            {
+              "width": 850,
+              "height": 551,
+              "checksum": 31525177
+            },
+            {
+              "width": 850,
+              "height": 549,
+              "checksum": 605480382
+            }
+          ]
+        },
+        {
+          "gutter": {
+            "axis": "Vertical",
+            "position": 551,
+            "confidence": 0.24957049381656168,
+            "kind": "Shadow"
+          },
+          "turns": 1,
+          "rightToLeft": true,
+          "pages": [
+            {
+              "width": 850,
+              "height": 551,
+              "checksum": 31525177
+            },
+            {
+              "width": 850,
+              "height": 549,
+              "checksum": 605480382
+            }
+          ]
+        },
+        {
+          "gutter": {
+            "axis": "Vertical",
+            "position": 551,
+            "confidence": 0.24957049381656168,
+            "kind": "Shadow"
+          },
+          "turns": 3,
+          "rightToLeft": false,
+          "pages": [
+            {
+              "width": 850,
+              "height": 549,
+              "checksum": 1589944990
+            },
+            {
+              "width": 850,
+              "height": 551,
+              "checksum": 446091105
+            }
+          ]
+        },
+        {
+          "gutter": {
+            "axis": "Vertical",
+            "position": 551,
+            "confidence": 0.24957049381656168,
+            "kind": "Shadow"
+          },
+          "turns": 3,
+          "rightToLeft": true,
+          "pages": [
+            {
+              "width": 850,
+              "height": 549,
+              "checksum": 1589944990
+            },
+            {
+              "width": 850,
+              "height": 551,
+              "checksum": 446091105
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "stacked",
+      "width": 850,
+      "height": 1100,
+      "dpi": 100,
+      "sceneChecksum": 2308722540,
+      "gutter": {
+        "axis": "Horizontal",
+        "position": 572,
+        "confidence": 0.19739159891599492,
+        "kind": "Shadow"
+      },
+      "cuts": [
+        {
+          "cutAt": "Automatic",
+          "lastCut": null,
+          "result": {
+            "axis": "Horizontal",
+            "position": 572,
+            "confidence": 0.19739159891599492,
+            "kind": "Shadow"
+          }
+        },
+        {
+          "cutAt": "Middle",
+          "lastCut": null,
+          "result": {
+            "axis": "Horizontal",
+            "position": 550,
+            "confidence": 1,
+            "kind": "Manual"
+          }
+        },
+        {
+          "cutAt": "SameAsLast",
+          "lastCut": 0.3,
+          "result": {
+            "axis": "Horizontal",
+            "position": 330,
+            "confidence": 1,
+            "kind": "Manual"
+          }
+        },
+        {
+          "cutAt": "SameAsLast",
+          "lastCut": null,
+          "result": {
+            "axis": "Horizontal",
+            "position": 550,
+            "confidence": 1,
+            "kind": "Manual"
+          }
+        }
+      ],
+      "splits": [
+        {
+          "gutter": {
+            "axis": "Horizontal",
+            "position": 572,
+            "confidence": 0.19739159891599492,
+            "kind": "Shadow"
+          },
+          "turns": 0,
+          "rightToLeft": false,
+          "pages": [
+            {
+              "width": 850,
+              "height": 572,
+              "checksum": 375565290
+            },
+            {
+              "width": 850,
+              "height": 528,
+              "checksum": 2107301623
+            }
+          ]
+        },
+        {
+          "gutter": {
+            "axis": "Horizontal",
+            "position": 572,
+            "confidence": 0.19739159891599492,
+            "kind": "Shadow"
+          },
+          "turns": 0,
+          "rightToLeft": true,
+          "pages": [
+            {
+              "width": 850,
+              "height": 572,
+              "checksum": 375565290
+            },
+            {
+              "width": 850,
+              "height": 528,
+              "checksum": 2107301623
+            }
+          ]
+        },
+        {
+          "gutter": {
+            "axis": "Horizontal",
+            "position": 572,
+            "confidence": 0.19739159891599492,
+            "kind": "Shadow"
+          },
+          "turns": 1,
+          "rightToLeft": false,
+          "pages": [
+            {
+              "width": 528,
+              "height": 850,
+              "checksum": 1047754991
+            },
+            {
+              "width": 572,
+              "height": 850,
+              "checksum": 223590994
+            }
+          ]
+        },
+        {
+          "gutter": {
+            "axis": "Horizontal",
+            "position": 572,
+            "confidence": 0.19739159891599492,
+            "kind": "Shadow"
+          },
+          "turns": 1,
+          "rightToLeft": true,
+          "pages": [
+            {
+              "width": 572,
+              "height": 850,
+              "checksum": 223590994
+            },
+            {
+              "width": 528,
+              "height": 850,
+              "checksum": 1047754991
+            }
+          ]
+        },
+        {
+          "gutter": {
+            "axis": "Horizontal",
+            "position": 572,
+            "confidence": 0.19739159891599492,
+            "kind": "Shadow"
+          },
+          "turns": 3,
+          "rightToLeft": false,
+          "pages": [
+            {
+              "width": 572,
+              "height": 850,
+              "checksum": 3699208074
+            },
+            {
+              "width": 528,
+              "height": 850,
+              "checksum": 3342064415
+            }
+          ]
+        },
+        {
+          "gutter": {
+            "axis": "Horizontal",
+            "position": 572,
+            "confidence": 0.19739159891599492,
+            "kind": "Shadow"
+          },
+          "turns": 3,
+          "rightToLeft": true,
+          "pages": [
+            {
+              "width": 528,
+              "height": 850,
+              "checksum": 3342064415
+            },
+            {
+              "width": 572,
+              "height": 850,
+              "checksum": 3699208074
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "title-with-shadow",
+      "width": 1100,
+      "height": 850,
+      "dpi": 100,
+      "sceneChecksum": 1387364583,
+      "gutter": {
+        "axis": "Vertical",
+        "position": 551,
+        "confidence": 0.24912011009025314,
+        "kind": "Shadow"
+      },
+      "cuts": [
+        {
+          "cutAt": "Automatic",
+          "lastCut": null,
+          "result": {
+            "axis": "Vertical",
+            "position": 551,
+            "confidence": 0.24912011009025314,
+            "kind": "Shadow"
+          }
+        },
+        {
+          "cutAt": "Middle",
+          "lastCut": null,
+          "result": {
+            "axis": "Vertical",
+            "position": 550,
+            "confidence": 1,
+            "kind": "Manual"
+          }
+        },
+        {
+          "cutAt": "SameAsLast",
+          "lastCut": 0.3,
+          "result": {
+            "axis": "Vertical",
+            "position": 330,
+            "confidence": 1,
+            "kind": "Manual"
+          }
+        },
+        {
+          "cutAt": "SameAsLast",
+          "lastCut": null,
+          "result": {
+            "axis": "Vertical",
+            "position": 550,
+            "confidence": 1,
+            "kind": "Manual"
+          }
+        }
+      ],
+      "splits": [
+        {
+          "gutter": {
+            "axis": "Vertical",
+            "position": 551,
+            "confidence": 0.24912011009025314,
+            "kind": "Shadow"
+          },
+          "turns": 0,
+          "rightToLeft": false,
+          "pages": [
+            {
+              "width": 551,
+              "height": 850,
+              "checksum": 3731816175
+            },
+            {
+              "width": 549,
+              "height": 850,
+              "checksum": 2057856773
+            }
+          ]
+        },
+        {
+          "gutter": {
+            "axis": "Vertical",
+            "position": 551,
+            "confidence": 0.24912011009025314,
+            "kind": "Shadow"
+          },
+          "turns": 0,
+          "rightToLeft": true,
+          "pages": [
+            {
+              "width": 549,
+              "height": 850,
+              "checksum": 2057856773
+            },
+            {
+              "width": 551,
+              "height": 850,
+              "checksum": 3731816175
+            }
+          ]
+        },
+        {
+          "gutter": {
+            "axis": "Vertical",
+            "position": 551,
+            "confidence": 0.24912011009025314,
+            "kind": "Shadow"
+          },
+          "turns": 1,
+          "rightToLeft": false,
+          "pages": [
+            {
+              "width": 850,
+              "height": 551,
+              "checksum": 4227234023
+            },
+            {
+              "width": 850,
+              "height": 549,
+              "checksum": 73500493
+            }
+          ]
+        },
+        {
+          "gutter": {
+            "axis": "Vertical",
+            "position": 551,
+            "confidence": 0.24912011009025314,
+            "kind": "Shadow"
+          },
+          "turns": 1,
+          "rightToLeft": true,
+          "pages": [
+            {
+              "width": 850,
+              "height": 551,
+              "checksum": 4227234023
+            },
+            {
+              "width": 850,
+              "height": 549,
+              "checksum": 73500493
+            }
+          ]
+        },
+        {
+          "gutter": {
+            "axis": "Vertical",
+            "position": 551,
+            "confidence": 0.24912011009025314,
+            "kind": "Shadow"
+          },
+          "turns": 3,
+          "rightToLeft": false,
+          "pages": [
+            {
+              "width": 850,
+              "height": 549,
+              "checksum": 457445165
+            },
+            {
+              "width": 850,
+              "height": 551,
+              "checksum": 3000515543
+            }
+          ]
+        },
+        {
+          "gutter": {
+            "axis": "Vertical",
+            "position": 551,
+            "confidence": 0.24912011009025314,
+            "kind": "Shadow"
+          },
+          "turns": 3,
+          "rightToLeft": true,
+          "pages": [
+            {
+              "width": 850,
+              "height": 549,
+              "checksum": 457445165
+            },
+            {
+              "width": 850,
+              "height": 551,
+              "checksum": 3000515543
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "title-without-shadow",
+      "width": 1100,
+      "height": 850,
+      "dpi": 100,
+      "sceneChecksum": 854987259,
+      "gutter": null,
+      "cuts": [
+        {
+          "cutAt": "Automatic",
+          "lastCut": null,
+          "result": {
+            "axis": "Vertical",
+            "position": 550,
+            "confidence": 1,
+            "kind": "Manual"
+          }
+        },
+        {
+          "cutAt": "Middle",
+          "lastCut": null,
+          "result": {
+            "axis": "Vertical",
+            "position": 550,
+            "confidence": 1,
+            "kind": "Manual"
+          }
+        },
+        {
+          "cutAt": "SameAsLast",
+          "lastCut": 0.3,
+          "result": {
+            "axis": "Vertical",
+            "position": 330,
+            "confidence": 1,
+            "kind": "Manual"
+          }
+        },
+        {
+          "cutAt": "SameAsLast",
+          "lastCut": null,
+          "result": {
+            "axis": "Vertical",
+            "position": 550,
+            "confidence": 1,
+            "kind": "Manual"
+          }
+        }
+      ],
+      "splits": [
+        {
+          "gutter": {
+            "axis": "Vertical",
+            "position": 550,
+            "confidence": 1,
+            "kind": "Manual"
+          },
+          "turns": 0,
+          "rightToLeft": false,
+          "pages": [
+            {
+              "width": 550,
+              "height": 850,
+              "checksum": 1471296326
+            },
+            {
+              "width": 550,
+              "height": 850,
+              "checksum": 757573316
+            }
+          ]
+        },
+        {
+          "gutter": {
+            "axis": "Vertical",
+            "position": 550,
+            "confidence": 1,
+            "kind": "Manual"
+          },
+          "turns": 0,
+          "rightToLeft": true,
+          "pages": [
+            {
+              "width": 550,
+              "height": 850,
+              "checksum": 757573316
+            },
+            {
+              "width": 550,
+              "height": 850,
+              "checksum": 1471296326
+            }
+          ]
+        },
+        {
+          "gutter": {
+            "axis": "Vertical",
+            "position": 550,
+            "confidence": 1,
+            "kind": "Manual"
+          },
+          "turns": 1,
+          "rightToLeft": false,
+          "pages": [
+            {
+              "width": 850,
+              "height": 550,
+              "checksum": 3881197190
+            },
+            {
+              "width": 850,
+              "height": 550,
+              "checksum": 2211300380
+            }
+          ]
+        },
+        {
+          "gutter": {
+            "axis": "Vertical",
+            "position": 550,
+            "confidence": 1,
+            "kind": "Manual"
+          },
+          "turns": 1,
+          "rightToLeft": true,
+          "pages": [
+            {
+              "width": 850,
+              "height": 550,
+              "checksum": 3881197190
+            },
+            {
+              "width": 850,
+              "height": 550,
+              "checksum": 2211300380
+            }
+          ]
+        },
+        {
+          "gutter": {
+            "axis": "Vertical",
+            "position": 550,
+            "confidence": 1,
+            "kind": "Manual"
+          },
+          "turns": 3,
+          "rightToLeft": false,
+          "pages": [
+            {
+              "width": 850,
+              "height": 550,
+              "checksum": 738826980
+            },
+            {
+              "width": 850,
+              "height": 550,
+              "checksum": 4054351590
+            }
+          ]
+        },
+        {
+          "gutter": {
+            "axis": "Vertical",
+            "position": 550,
+            "confidence": 1,
+            "kind": "Manual"
+          },
+          "turns": 3,
+          "rightToLeft": true,
+          "pages": [
+            {
+              "width": 850,
+              "height": 550,
+              "checksum": 738826980
+            },
+            {
+              "width": 850,
+              "height": 550,
+              "checksum": 4054351590
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "single-page",
+      "width": 850,
+      "height": 1100,
+      "dpi": 100,
+      "sceneChecksum": 194686507,
+      "gutter": null,
+      "cuts": [
+        {
+          "cutAt": "Automatic",
+          "lastCut": null,
+          "result": {
+            "axis": "Horizontal",
+            "position": 550,
+            "confidence": 1,
+            "kind": "Manual"
+          }
+        },
+        {
+          "cutAt": "Middle",
+          "lastCut": null,
+          "result": {
+            "axis": "Horizontal",
+            "position": 550,
+            "confidence": 1,
+            "kind": "Manual"
+          }
+        },
+        {
+          "cutAt": "SameAsLast",
+          "lastCut": 0.3,
+          "result": {
+            "axis": "Horizontal",
+            "position": 330,
+            "confidence": 1,
+            "kind": "Manual"
+          }
+        },
+        {
+          "cutAt": "SameAsLast",
+          "lastCut": null,
+          "result": {
+            "axis": "Horizontal",
+            "position": 550,
+            "confidence": 1,
+            "kind": "Manual"
+          }
+        }
+      ],
+      "splits": [
+        {
+          "gutter": {
+            "axis": "Horizontal",
+            "position": 550,
+            "confidence": 1,
+            "kind": "Manual"
+          },
+          "turns": 0,
+          "rightToLeft": false,
+          "pages": [
+            {
+              "width": 850,
+              "height": 550,
+              "checksum": 435226198
+            },
+            {
+              "width": 850,
+              "height": 550,
+              "checksum": 720096556
+            }
+          ]
+        },
+        {
+          "gutter": {
+            "axis": "Horizontal",
+            "position": 550,
+            "confidence": 1,
+            "kind": "Manual"
+          },
+          "turns": 0,
+          "rightToLeft": true,
+          "pages": [
+            {
+              "width": 850,
+              "height": 550,
+              "checksum": 435226198
+            },
+            {
+              "width": 850,
+              "height": 550,
+              "checksum": 720096556
+            }
+          ]
+        },
+        {
+          "gutter": {
+            "axis": "Horizontal",
+            "position": 550,
+            "confidence": 1,
+            "kind": "Manual"
+          },
+          "turns": 1,
+          "rightToLeft": false,
+          "pages": [
+            {
+              "width": 550,
+              "height": 850,
+              "checksum": 2412030428
+            },
+            {
+              "width": 550,
+              "height": 850,
+              "checksum": 2898466950
+            }
+          ]
+        },
+        {
+          "gutter": {
+            "axis": "Horizontal",
+            "position": 550,
+            "confidence": 1,
+            "kind": "Manual"
+          },
+          "turns": 1,
+          "rightToLeft": true,
+          "pages": [
+            {
+              "width": 550,
+              "height": 850,
+              "checksum": 2898466950
+            },
+            {
+              "width": 550,
+              "height": 850,
+              "checksum": 2412030428
+            }
+          ]
+        },
+        {
+          "gutter": {
+            "axis": "Horizontal",
+            "position": 550,
+            "confidence": 1,
+            "kind": "Manual"
+          },
+          "turns": 3,
+          "rightToLeft": false,
+          "pages": [
+            {
+              "width": 550,
+              "height": 850,
+              "checksum": 3134468726
+            },
+            {
+              "width": 550,
+              "height": 850,
+              "checksum": 2861744836
+            }
+          ]
+        },
+        {
+          "gutter": {
+            "axis": "Horizontal",
+            "position": 550,
+            "confidence": 1,
+            "kind": "Manual"
+          },
+          "turns": 3,
+          "rightToLeft": true,
+          "pages": [
+            {
+              "width": 550,
+              "height": 850,
+              "checksum": 2861744836
+            },
+            {
+              "width": 550,
+              "height": 850,
+              "checksum": 3134468726
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "folded-letter",
+      "width": 850,
+      "height": 1100,
+      "dpi": 100,
+      "sceneChecksum": 3330194334,
+      "gutter": null,
+      "cuts": [
+        {
+          "cutAt": "Automatic",
+          "lastCut": null,
+          "result": {
+            "axis": "Horizontal",
+            "position": 550,
+            "confidence": 1,
+            "kind": "Manual"
+          }
+        },
+        {
+          "cutAt": "Middle",
+          "lastCut": null,
+          "result": {
+            "axis": "Horizontal",
+            "position": 550,
+            "confidence": 1,
+            "kind": "Manual"
+          }
+        },
+        {
+          "cutAt": "SameAsLast",
+          "lastCut": 0.3,
+          "result": {
+            "axis": "Horizontal",
+            "position": 330,
+            "confidence": 1,
+            "kind": "Manual"
+          }
+        },
+        {
+          "cutAt": "SameAsLast",
+          "lastCut": null,
+          "result": {
+            "axis": "Horizontal",
+            "position": 550,
+            "confidence": 1,
+            "kind": "Manual"
+          }
+        }
+      ],
+      "splits": [
+        {
+          "gutter": {
+            "axis": "Horizontal",
+            "position": 550,
+            "confidence": 1,
+            "kind": "Manual"
+          },
+          "turns": 0,
+          "rightToLeft": false,
+          "pages": [
+            {
+              "width": 850,
+              "height": 550,
+              "checksum": 1329465588
+            },
+            {
+              "width": 850,
+              "height": 550,
+              "checksum": 3586387147
+            }
+          ]
+        },
+        {
+          "gutter": {
+            "axis": "Horizontal",
+            "position": 550,
+            "confidence": 1,
+            "kind": "Manual"
+          },
+          "turns": 0,
+          "rightToLeft": true,
+          "pages": [
+            {
+              "width": 850,
+              "height": 550,
+              "checksum": 1329465588
+            },
+            {
+              "width": 850,
+              "height": 550,
+              "checksum": 3586387147
+            }
+          ]
+        },
+        {
+          "gutter": {
+            "axis": "Horizontal",
+            "position": 550,
+            "confidence": 1,
+            "kind": "Manual"
+          },
+          "turns": 1,
+          "rightToLeft": false,
+          "pages": [
+            {
+              "width": 550,
+              "height": 850,
+              "checksum": 3821360427
+            },
+            {
+              "width": 550,
+              "height": 850,
+              "checksum": 1985184764
+            }
+          ]
+        },
+        {
+          "gutter": {
+            "axis": "Horizontal",
+            "position": 550,
+            "confidence": 1,
+            "kind": "Manual"
+          },
+          "turns": 1,
+          "rightToLeft": true,
+          "pages": [
+            {
+              "width": 550,
+              "height": 850,
+              "checksum": 1985184764
+            },
+            {
+              "width": 550,
+              "height": 850,
+              "checksum": 3821360427
+            }
+          ]
+        },
+        {
+          "gutter": {
+            "axis": "Horizontal",
+            "position": 550,
+            "confidence": 1,
+            "kind": "Manual"
+          },
+          "turns": 3,
+          "rightToLeft": false,
+          "pages": [
+            {
+              "width": 550,
+              "height": 850,
+              "checksum": 167658372
+            },
+            {
+              "width": 550,
+              "height": 850,
+              "checksum": 334346355
+            }
+          ]
+        },
+        {
+          "gutter": {
+            "axis": "Horizontal",
+            "position": 550,
+            "confidence": 1,
+            "kind": "Manual"
+          },
+          "turns": 3,
+          "rightToLeft": true,
+          "pages": [
+            {
+              "width": 550,
+              "height": 850,
+              "checksum": 334346355
+            },
+            {
+              "width": 550,
+              "height": 850,
+              "checksum": 167658372
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "beside-empty-glass",
+      "width": 1100,
+      "height": 850,
+      "dpi": 100,
+      "sceneChecksum": 895961526,
+      "gutter": {
+        "axis": "Vertical",
+        "position": 421,
+        "confidence": 0.23961610444445902,
+        "kind": "Shadow"
+      },
+      "cuts": [
+        {
+          "cutAt": "Automatic",
+          "lastCut": null,
+          "result": {
+            "axis": "Vertical",
+            "position": 421,
+            "confidence": 0.23961610444445902,
+            "kind": "Shadow"
+          }
+        },
+        {
+          "cutAt": "Middle",
+          "lastCut": null,
+          "result": {
+            "axis": "Vertical",
+            "position": 550,
+            "confidence": 1,
+            "kind": "Manual"
+          }
+        },
+        {
+          "cutAt": "SameAsLast",
+          "lastCut": 0.3,
+          "result": {
+            "axis": "Vertical",
+            "position": 330,
+            "confidence": 1,
+            "kind": "Manual"
+          }
+        },
+        {
+          "cutAt": "SameAsLast",
+          "lastCut": null,
+          "result": {
+            "axis": "Vertical",
+            "position": 550,
+            "confidence": 1,
+            "kind": "Manual"
+          }
+        }
+      ],
+      "splits": [
+        {
+          "gutter": {
+            "axis": "Vertical",
+            "position": 421,
+            "confidence": 0.23961610444445902,
+            "kind": "Shadow"
+          },
+          "turns": 0,
+          "rightToLeft": false,
+          "pages": [
+            {
+              "width": 421,
+              "height": 850,
+              "checksum": 1344127193
+            },
+            {
+              "width": 679,
+              "height": 850,
+              "checksum": 2543326810
+            }
+          ]
+        },
+        {
+          "gutter": {
+            "axis": "Vertical",
+            "position": 421,
+            "confidence": 0.23961610444445902,
+            "kind": "Shadow"
+          },
+          "turns": 0,
+          "rightToLeft": true,
+          "pages": [
+            {
+              "width": 679,
+              "height": 850,
+              "checksum": 2543326810
+            },
+            {
+              "width": 421,
+              "height": 850,
+              "checksum": 1344127193
+            }
+          ]
+        },
+        {
+          "gutter": {
+            "axis": "Vertical",
+            "position": 421,
+            "confidence": 0.23961610444445902,
+            "kind": "Shadow"
+          },
+          "turns": 1,
+          "rightToLeft": false,
+          "pages": [
+            {
+              "width": 850,
+              "height": 421,
+              "checksum": 1140346073
+            },
+            {
+              "width": 850,
+              "height": 679,
+              "checksum": 459561770
+            }
+          ]
+        },
+        {
+          "gutter": {
+            "axis": "Vertical",
+            "position": 421,
+            "confidence": 0.23961610444445902,
+            "kind": "Shadow"
+          },
+          "turns": 1,
+          "rightToLeft": true,
+          "pages": [
+            {
+              "width": 850,
+              "height": 421,
+              "checksum": 1140346073
+            },
+            {
+              "width": 850,
+              "height": 679,
+              "checksum": 459561770
+            }
+          ]
+        },
+        {
+          "gutter": {
+            "axis": "Vertical",
+            "position": 421,
+            "confidence": 0.23961610444445902,
+            "kind": "Shadow"
+          },
+          "turns": 3,
+          "rightToLeft": false,
+          "pages": [
+            {
+              "width": 850,
+              "height": 679,
+              "checksum": 2110714354
+            },
+            {
+              "width": 850,
+              "height": 421,
+              "checksum": 861403033
+            }
+          ]
+        },
+        {
+          "gutter": {
+            "axis": "Vertical",
+            "position": 421,
+            "confidence": 0.23961610444445902,
+            "kind": "Shadow"
+          },
+          "turns": 3,
+          "rightToLeft": true,
+          "pages": [
+            {
+              "width": 850,
+              "height": 679,
+              "checksum": 2110714354
+            },
+            {
+              "width": 850,
+              "height": 421,
+              "checksum": 861403033
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

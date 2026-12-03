@@ -531,7 +531,7 @@ public class MockScannerTests
         // Other scans leave the book where it is.
         var document = Assert.Single(await session.PerformScanAsync(new ScanSettings { Resolution = Dpi }, selection: null));
         Assert.Equal(2, backend.BookSpread);
-        Assert.Null(BookSplitter.FindGutter(document.Image, Dpi));
+        using (var scan = BookScanner.Open(document.Image, Dpi)) Assert.Null(scan.FindGutter());
     }
 
     [Fact]
