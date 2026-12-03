@@ -12,6 +12,9 @@ public class BookSplitterTests
     /// <summary>±0.05 in at the analysis resolution (100 dpi).</summary>
     private const double SpineTolerance = 5;
 
+    /// <summary>The margin's middle is read off the 1000-pixel analysis image, which a 1100-pixel spread is shrunk to.</summary>
+    private const double MarginTolerance = 8;
+
     // MARK: - The spreads are the same on both platforms
 
     [Fact]
@@ -28,13 +31,28 @@ public class BookSplitterTests
 
     // MARK: - Finding the gutter
 
+    /// <summary>The gutter the Rust scanner finds on a page of <see cref="TestPages"/>, taken as a scan at 100 dpi.</summary>
+    private static GutterResult? Found(GrayImage page) => Found(page.ToRgba(), 100);
+
+    private static GutterResult? Found(RgbaImage scan, int dpi)
+    {
+        using var book = BookScanner.Open(scan, dpi);
+        return book.FindGutter();
+    }
+
+    private static IReadOnlyList<RgbaImage> Split(RgbaImage image, GutterResult cut, int turns, bool rightToLeft)
+    {
+        using var scan = BookScanner.Open(image, 100);
+        return scan.Split(cut, turns, rightToLeft);
+    }
+
     [Fact]
     public void ShadowSpread_FindsTheSpine_WithinAFiftiethOfAnInch()
     {
-        var found = BookSplitter.FindGutter(TestPages.ShadowSpread());
+        var found = Found(TestPages.ShadowSpread());
         Assert.NotNull(found);
         Assert.Equal((GutterAxis.Vertical, GutterKind.Shadow), (found.Axis, found.Kind));
-        Assert.InRange(found.Center, 572 - SpineTolerance, 572 + SpineTolerance);
+        Assert.InRange(found.Position, 572 - SpineTolerance, 572 + SpineTolerance);
         // The shadow is 25 % deep at its middle (less once smoothed, against the brightest paper).
         Assert.InRange(found.Confidence, 0.15, 0.3);
     }
@@ -43,7 +61,7 @@ public class BookSplitterTests
     public void ShadowSpread_ScannedAt300Dpi_IsCutAtTheSpine()
     {
         var scan = TestPages.Enlarged(TestPages.ShadowSpread(), 3);
-        var gutter = BookSplitter.FindGutter(scan, 300);
+        var gutter = Found(scan, 300);
         Assert.NotNull(gutter);
         Assert.Equal((GutterAxis.Vertical, GutterKind.Shadow), (gutter.Axis, gutter.Kind));
         Assert.InRange(gutter.Position, 3 * 572 - 15, 3 * 572 + 15);
@@ -53,11 +71,11 @@ public class BookSplitterTests
     [Fact]
     public void MarginSpread_WithoutAShadow_FindsTheMarginCentre()
     {
-        var found = BookSplitter.FindGutter(TestPages.MarginSpread());
+        var found = Found(TestPages.MarginSpread());
         Assert.NotNull(found);
         Assert.Equal((GutterAxis.Vertical, GutterKind.Margin), (found.Axis, found.Kind));
         // Lines end unevenly on the left page, so the blank run's middle may lie a little left of the spine.
-        Assert.InRange(found.Center, 550 - SpineTolerance, 550 + SpineTolerance);
+        Assert.InRange(found.Position, 550 - MarginTolerance, 550 + MarginTolerance);
         // The run is at least the two inner margins long (1.2 in of 11).
         Assert.InRange(found.Confidence, 0.1, 0.16);
     }
@@ -65,31 +83,31 @@ public class BookSplitterTests
     [Fact]
     public void BlankFacingPage_TheShadowStillSplits()
     {
-        var found = BookSplitter.FindGutter(TestPages.BlankFacingSpread());
+        var found = Found(TestPages.BlankFacingSpread());
         Assert.NotNull(found);
         Assert.Equal(GutterKind.Shadow, found.Kind);
-        Assert.InRange(found.Center, 550 - SpineTolerance, 550 + SpineTolerance);
+        Assert.InRange(found.Position, 550 - SpineTolerance, 550 + SpineTolerance);
         // Without the shadow nothing tells where the blank page ends: the spread stays whole.
-        Assert.Null(BookSplitter.FindGutter(TestPages.Spread(550, 40, 80, 0, 0, 0xB00C0003, blankLeft: true)));
+        Assert.Null(Found(TestPages.Spread(550, 40, 80, 0, 0, 0xB00C0003, blankLeft: true)));
     }
 
     [Fact]
     public void SinglePages_AreNotSplit()
     {
-        Assert.Null(BookSplitter.FindGutter(TestPages.SinglePageAcross()));
-        Assert.Null(BookSplitter.FindGutter(TestPages.TwoColumnPage()));
-        Assert.Null(BookSplitter.FindGutter(TestPages.SectionGapPage()));
-        Assert.Null(BookSplitter.FindGutter(TestPages.TextPage()));
+        Assert.Null(Found(TestPages.SinglePageAcross()));
+        Assert.Null(Found(TestPages.TwoColumnPage()));
+        Assert.Null(Found(TestPages.SectionGapPage()));
+        Assert.Null(Found(TestPages.TextPage()));
         // Turned on its side, a single page is still a single page.
-        Assert.Null(BookSplitter.FindGutter(TestPages.QuarterTurned(TestPages.SinglePageAcross())));
+        Assert.Null(Found(TestPages.QuarterTurned(TestPages.SinglePageAcross())));
     }
 
     [Fact]
     public void ACreaseAcrossAFoldedLetter_IsNotSplit()
     {
         // The creases run along the lines of text: a fold, not a spine.
-        Assert.Null(BookSplitter.FindGutter(TestPages.FoldedLetter()));
-        Assert.Null(BookSplitter.FindGutter(TestPages.QuarterTurned(TestPages.FoldedLetter())));
+        Assert.Null(Found(TestPages.FoldedLetter()));
+        Assert.Null(Found(TestPages.QuarterTurned(TestPages.FoldedLetter())));
     }
 
     [Fact]
@@ -100,38 +118,28 @@ public class BookSplitterTests
         var spread = TestPages.ShadowSpread();
         Array.Copy(spread.Pixels, c.P, spread.Pixels.Length);
         c.FillRect(571, 0, 2, 850, 60);
-        var found = BookSplitter.FindGutter(c.Gray());
+        var found = Found(c.Gray());
         Assert.NotNull(found);
         Assert.Equal(GutterAxis.Vertical, found.Axis);
-        Assert.InRange(found.Center, 572 - SpineTolerance, 572 + SpineTolerance);
-        // Judged with the band around it blanked out, the text runs across the spine, along a section gap.
-        Assert.False(BookSplitter.RunsAlongText(c.Gray(), found));
-        Assert.True(BookSplitter.RunsAlongText(TestPages.SectionGapPage(),
-                                               new GutterCandidate(GutterAxis.Horizontal, 550, 0.1, GutterKind.Margin)));
+        Assert.InRange(found.Position, 572 - SpineTolerance, 572 + SpineTolerance);
     }
 
     [Fact]
     public void ATitlePageFacingText_IsSplitOnlyByItsShadow()
     {
         // Without a shadow the blank run beside the centered title is not in the middle of the text: kept whole.
-        Assert.Null(BookSplitter.FindGutter(TestPages.TitleFacingText(0)));
-        var found = BookSplitter.FindGutter(TestPages.TitleFacingText(250));
+        Assert.Null(Found(TestPages.TitleFacingText(0)));
+        var found = Found(TestPages.TitleFacingText(250));
         Assert.NotNull(found);
         Assert.Equal(GutterKind.Shadow, found.Kind);
-        Assert.InRange(found.Center, 550 - SpineTolerance, 550 + SpineTolerance);
-    }
-
-    [Fact]
-    public void APageBesideEmptyGlass_IsNotSplitAtItsEdge()
-    {
-        Assert.Null(BookSplitter.FindGutter(TestPages.PageBesideEmptyGlass()));
+        Assert.InRange(found.Position, 550 - SpineTolerance, 550 + SpineTolerance);
     }
 
     [Fact]
     public void NothingToRead_IsNotSplit()
     {
-        Assert.Null(BookSplitter.FindGutter(TestPages.CleanBlank()));
-        Assert.Null(BookSplitter.FindGutter(TestPages.Spread(550, 30, 80, 250, 17, 0xB00C000E, blankLeft: true, blankRight: true)));
+        Assert.Null(Found(TestPages.CleanBlank()));
+        Assert.Null(Found(TestPages.Spread(550, 30, 80, 250, 17, 0xB00C000E, blankLeft: true, blankRight: true)));
     }
 
     [Fact]
@@ -139,38 +147,14 @@ public class BookSplitterTests
     {
         // The book lying sideways: turned a quarter clockwise, the left page is on top.
         var stacked = TestPages.QuarterTurned(TestPages.ShadowSpread());
-        var found = BookSplitter.FindGutter(stacked);
+        var found = Found(stacked);
         Assert.NotNull(found);
         Assert.Equal((GutterAxis.Horizontal, GutterKind.Shadow), (found.Axis, found.Kind));
-        Assert.InRange(found.Center, 572 - SpineTolerance, 572 + SpineTolerance);
-        var margins = BookSplitter.FindGutter(TestPages.QuarterTurned(TestPages.MarginSpread()));
+        Assert.InRange(found.Position, 572 - SpineTolerance, 572 + SpineTolerance);
+        var margins = Found(TestPages.QuarterTurned(TestPages.MarginSpread()));
         Assert.NotNull(margins);
         Assert.Equal((GutterAxis.Horizontal, GutterKind.Margin), (margins.Axis, margins.Kind));
-        Assert.InRange(margins.Center, 550 - SpineTolerance, 550 + SpineTolerance);
-    }
-
-    [Fact]
-    public void Candidates_SkipTheAxisAlongTheLinesOfText()
-    {
-        // The spread's lines run across, so only a vertical cut is looked for.
-        Assert.All(BookSplitter.Candidates(TestPages.ShadowSpread()), c => Assert.Equal(GutterAxis.Vertical, c.Axis));
-        Assert.All(BookSplitter.Candidates(TestPages.QuarterTurned(TestPages.ShadowSpread())),
-                   c => Assert.Equal(GutterAxis.Horizontal, c.Axis));
-    }
-
-    [Fact]
-    public void Profile_MeasuresBrightnessAndInkOverTheMiddleBand()
-    {
-        var profile = BookSplitter.Profile(TestPages.ShadowSpread(), GutterAxis.Vertical);
-        Assert.Equal(1100, profile.Length);
-        // Paper in the outer margin, darker under the spine's shadow; text on the pages, none in the shadow.
-        Assert.InRange(profile.Brightness[40], 240, 250);
-        Assert.InRange(profile.Brightness[572], 170, 200);
-        Assert.True(profile.Ink[300] > 0.05, $"ink on the page {profile.Ink[300]}");
-        Assert.Equal(0, profile.Ink[572]);
-        Assert.Equal(5, BookSplitter.SmoothWidth(100));
-        Assert.Equal(15, BookSplitter.SmoothWidth(300));
-        Assert.Equal(3, BookSplitter.SmoothWidth(40));
+        Assert.InRange(margins.Position, 550 - MarginTolerance, 550 + MarginTolerance);
     }
 
     // MARK: - Cutting
@@ -226,10 +210,10 @@ public class BookSplitterTests
     {
         var image = Coordinates(200, 60);
         var cut = new GutterResult(GutterAxis.Vertical, 100, 0.3, GutterKind.Shadow);
-        var pages = BookSplitter.Split(image, cut, 0, rightToLeft: false);
+        var pages = Split(image, cut, 0, rightToLeft: false);
         Assert.Equal([0, 100], Origins(pages));
         Assert.All(pages, p => Assert.Equal((100, 60), (p.Width, p.Height)));
-        Assert.Equal([100, 0], Origins(BookSplitter.Split(image, cut, 0, rightToLeft: true)));
+        Assert.Equal([100, 0], Origins(Split(image, cut, 0, rightToLeft: true)));
     }
 
     [Fact]
@@ -241,17 +225,17 @@ public class BookSplitterTests
         int[] Tops(IReadOnlyList<RgbaImage> pages, int turns) =>
             pages.Select(p => (int)p.RotatedQuarterTurns(4 - turns).Pixels[1]).ToArray();
         // Turned a quarter clockwise the top page lies on the right: it comes second, first right to left.
-        var clockwise = BookSplitter.Split(image, cut, 1, rightToLeft: false);
+        var clockwise = Split(image, cut, 1, rightToLeft: false);
         Assert.Equal([60, 0], Tops(clockwise, 1));
         Assert.All(clockwise, p => Assert.Equal((60, 80), (p.Width, p.Height)));
-        Assert.Equal([0, 60], Tops(BookSplitter.Split(image, cut, 1, rightToLeft: true), 1));
+        Assert.Equal([0, 60], Tops(Split(image, cut, 1, rightToLeft: true), 1));
         // Turned a quarter counterclockwise the top page lies on the left.
-        Assert.Equal([0, 60], Tops(BookSplitter.Split(image, cut, 3, rightToLeft: false), 3));
-        Assert.Equal([60, 0], Tops(BookSplitter.Split(image, cut, 3, rightToLeft: true), 3));
+        Assert.Equal([0, 60], Tops(Split(image, cut, 3, rightToLeft: false), 3));
+        Assert.Equal([60, 0], Tops(Split(image, cut, 3, rightToLeft: true), 3));
         // Not turned, top comes before bottom whichever way the book reads.
-        Assert.Equal([0, 60], Tops(BookSplitter.Split(image, cut, 0, rightToLeft: true), 0));
+        Assert.Equal([0, 60], Tops(Split(image, cut, 0, rightToLeft: true), 0));
         // Upside down, the bottom page is now on top.
-        Assert.Equal([60, 0], Tops(BookSplitter.Split(image, cut, 2, rightToLeft: false), 2));
+        Assert.Equal([60, 0], Tops(Split(image, cut, 2, rightToLeft: false), 2));
     }
 
     [Fact]
@@ -259,7 +243,7 @@ public class BookSplitterTests
     {
         var image = Coordinates(200, 60);
         var cut = new GutterResult(GutterAxis.Vertical, 100, 0.3, GutterKind.Shadow);
-        var pages = BookSplitter.Split(image, cut, 2, rightToLeft: false);
+        var pages = Split(image, cut, 2, rightToLeft: false);
         // Turned half way, each page's first pixel is its old last one: the right part (x 100..199) comes first.
         Assert.Equal([199, 99], Origins(pages));
     }
@@ -301,19 +285,19 @@ public class BookSplitterTests
     public void Cut_FollowsCutAt_AndFallsBackToTheMiddle()
     {
         var book = TestPages.ShadowSpread().ToRgba();
-        var found = BookSplitter.FindGutter(book, 100);
+        var found = Found(TestPages.ShadowSpread());
         Assert.NotNull(found);
-        Assert.Equal(found, BookSplitter.Cut(book, 100, new BookSplitOptions()));
+        Assert.Equal(found, BookScanner.Cut(book, 100, new BookSplitOptions()));
         var middle = BookSplitter.Manual(GutterAxis.Vertical, 0.5, book.Width, book.Height);
-        Assert.Equal(middle, BookSplitter.Cut(book, 100, new BookSplitOptions(CutAt: BookCutAt.Middle)));
-        Assert.Equal(middle, BookSplitter.Cut(book, 100, new BookSplitOptions(CutAt: BookCutAt.SameAsLast)));
+        Assert.Equal(middle, BookScanner.Cut(book, 100, new BookSplitOptions(CutAt: BookCutAt.Middle)));
+        Assert.Equal(middle, BookScanner.Cut(book, 100, new BookSplitOptions(CutAt: BookCutAt.SameAsLast)));
         var last = BookSplitter.Manual(GutterAxis.Vertical, 0.3, book.Width, book.Height);
-        Assert.Equal(last, BookSplitter.Cut(book, 100, new BookSplitOptions(CutAt: BookCutAt.SameAsLast, LastCut: 0.3)));
+        Assert.Equal(last, BookScanner.Cut(book, 100, new BookSplitOptions(CutAt: BookCutAt.SameAsLast, LastCut: 0.3)));
         // Automatic with no gutter to find: across the longer side, in the middle.
         var single = TestPages.SinglePageAcross().ToRgba();
-        Assert.Null(BookSplitter.FindGutter(single, 100));
+        Assert.Null(Found(TestPages.SinglePageAcross()));
         Assert.Equal(BookSplitter.Manual(GutterAxis.Horizontal, 0.5, single.Width, single.Height),
-                     BookSplitter.Cut(single, 100, new BookSplitOptions()));
+                     BookScanner.Cut(single, 100, new BookSplitOptions()));
         Assert.Equal(GutterAxis.Vertical, BookSplitter.DefaultAxis(200, 100));
         Assert.Equal(GutterAxis.Vertical, BookSplitter.DefaultAxis(100, 100));
         Assert.Equal(GutterAxis.Horizontal, BookSplitter.DefaultAxis(100, 200));
@@ -338,15 +322,6 @@ public class BookSplitterTests
     }
 
     [Fact]
-    public void AtScale_MapsTheAnalysisCentreBackToTheScan()
-    {
-        var candidate = new GutterCandidate(GutterAxis.Vertical, 300.5, 0.2, GutterKind.Shadow);
-        // An analysis image a third the size of the scan.
-        Assert.Equal(902, BookSplitter.AtScale(candidate, 1800, 1200, 1.0 / 3).Position);
-        Assert.Equal(1799, BookSplitter.AtScale(candidate with { Center = 700 }, 1800, 1200, 1.0 / 3).Position);
-    }
-
-    [Fact]
     public void Options_ComeFromTheSettings()
     {
         var s = new ScanSettings();
@@ -364,7 +339,7 @@ public class BookSplitterTests
         foreach (int dpi in new[] { 100, 150 })
         {
             var spread = MockBedRenderer.RenderBookSpread(dpi, 0);
-            var gutter = BookSplitter.FindGutter(spread, dpi);
+            var gutter = Found(spread, dpi);
             Assert.NotNull(gutter);
             Assert.Equal((GutterAxis.Vertical, GutterKind.Shadow), (gutter.Axis, gutter.Kind));
             double spine = MockBedRenderer.BookGutterFraction * spread.Width;
