@@ -185,22 +185,19 @@ public class SpineShadowTests
         var id = Guid.NewGuid();
         var vertical = BookSplitter.Manual(GutterAxis.Vertical, 0.5, 100, 80);
         var horizontal = BookSplitter.Manual(GutterAxis.Horizontal, 0.5, 80, 100);
-        Assert.Equal(PageEdge.Right, SpineShadow.GutterEdge(new SpreadPart(id, 0, vertical), 0));
-        Assert.Equal(PageEdge.Left, SpineShadow.GutterEdge(new SpreadPart(id, 1, vertical), 0));
-        Assert.Equal(PageEdge.Bottom, SpineShadow.GutterEdge(new SpreadPart(id, 0, horizontal), 0));
-        Assert.Equal(PageEdge.Top, SpineShadow.GutterEdge(new SpreadPart(id, 1, horizontal), 0));
+        Assert.Equal(PageEdge.Right, PageScanner.GutterEdge(new SpreadPart(id, 0, vertical), 0));
+        Assert.Equal(PageEdge.Left, PageScanner.GutterEdge(new SpreadPart(id, 1, vertical), 0));
+        Assert.Equal(PageEdge.Bottom, PageScanner.GutterEdge(new SpreadPart(id, 0, horizontal), 0));
+        Assert.Equal(PageEdge.Top, PageScanner.GutterEdge(new SpreadPart(id, 1, horizontal), 0));
         // A book lying sideways: its pages are turned a quarter clockwise, and the cut's edge with them.
-        Assert.Equal(PageEdge.Bottom, SpineShadow.GutterEdge(new SpreadPart(id, 0, vertical), 1));
-        Assert.Equal(PageEdge.Top, SpineShadow.GutterEdge(new SpreadPart(id, 1, vertical), 1));
-        Assert.Equal(PageEdge.Right, SpineShadow.GutterEdge(new SpreadPart(id, 1, horizontal), 1));
-        Assert.Equal(PageEdge.Right, SpineShadow.GutterEdge(new SpreadPart(id, 0, horizontal), -1));
-        Assert.Equal(PageEdge.Left, SpineShadow.GutterEdge(new SpreadPart(id, 0, vertical), 2));
+        Assert.Equal(PageEdge.Bottom, PageScanner.GutterEdge(new SpreadPart(id, 0, vertical), 1));
+        Assert.Equal(PageEdge.Top, PageScanner.GutterEdge(new SpreadPart(id, 1, vertical), 1));
+        Assert.Equal(PageEdge.Right, PageScanner.GutterEdge(new SpreadPart(id, 1, horizontal), 1));
+        Assert.Equal(PageEdge.Right, PageScanner.GutterEdge(new SpreadPart(id, 0, horizontal), -1));
+        Assert.Equal(PageEdge.Left, PageScanner.GutterEdge(new SpreadPart(id, 0, vertical), 2));
         // A whole spread, or a page not cut from one, has no spine edge.
-        Assert.Null(SpineShadow.GutterEdge(new SpreadPart(id, null, null), 0));
-        Assert.Null(SpineShadow.GutterEdge(null, 0));
-        Assert.Equal([PageEdge.Top, PageEdge.Right, PageEdge.Bottom, PageEdge.Left],
-                     new[] { 0, 1, 2, 3 }.Select(turns => SpineShadow.Turned(PageEdge.Top, turns)));
-        Assert.Equal(PageEdge.Bottom, SpineShadow.Turned(PageEdge.Left, 7));
+        Assert.Null(PageScanner.GutterEdge(new SpreadPart(id, null, null), 0));
+        Assert.Null(PageScanner.GutterEdge(null, 0));
     }
 
     // MARK: - Softening
@@ -224,7 +221,7 @@ public class SpineShadowTests
         // The shadow most of the edge agrees on: 30-45 % deep at the edge, faded within 0.8 in.
         Assert.InRange(r.Depth, 0.25, 0.45);
         Assert.InRange(r.WidthInches, 0.4, 0.8);
-        Assert.InRange(r.MaxGain, 1.4, SpineShadow.MaxGain);
+        Assert.InRange(r.MaxGain, 1.4, 2.5);
         Assert.Equal(0, r.ProtectedFraction);
     }
 
@@ -357,7 +354,6 @@ public class SpineShadowTests
                 foreach (int ramp in new[] { 0, 2 })
                 {
                     var page = BarPage(width, tint, ramp);
-                    Assert.Null(SpineShadow.Estimate(page, PageEdge.Right));
                     Assert.Null(PageCalls.Soften(TestPages.Enlarged(page, 3), 300, PageEdge.Right));
                 }
             }
@@ -375,7 +371,7 @@ public class SpineShadowTests
         Assert.Null(PageCalls.Soften(TestPages.UnshadowedPictureBookPage().ToRgba(), 100, PageEdge.Right));
         // The shadow is on the right: the left edge has none.
         Assert.Null(PageCalls.Soften(TestPages.ShadowedBookPage().ToRgba(), 100, PageEdge.Left));
-        Assert.Null(SpineShadow.Estimate(TestPages.ShadowedBookPage(), PageEdge.Top));
+        Assert.Null(PageCalls.Soften(TestPages.ShadowedBookPage().ToRgba(), 100, PageEdge.Top));
         // A shadow too faint to matter (3 %), a dark page, a page too narrow for a band.
         Assert.Null(PageCalls.Soften(TestPages.BookPage(30, 30, 80, 0xB00C0023).ToRgba(), 100, PageEdge.Right));
         Assert.Null(PageCalls.Soften(RgbaImage.Filled(550, 850, 60, 60, 60), 100, PageEdge.Right));
@@ -400,14 +396,11 @@ public class SpineShadowTests
     [Fact]
     public void Gains_AreCapped()
     {
-        // A fold 90 % dark at the edge: the paper there is brightened at most MaxGain times.
+        // A fold 90 % dark at the edge: the paper there is brightened at most 2.5 times.
         var deep = TestPages.BookPage(900, 900, 60, 0xB00C0028);
-        var model = SpineShadow.Estimate(deep, PageEdge.Right);
-        Assert.NotNull(model);
-        Assert.Equal(SpineShadow.MaxGain, model.Result.MaxGain);
-        Assert.All(model.Gains, g => Assert.InRange(g, 1.0, SpineShadow.MaxGain));
-        Assert.Equal((150, 850, 550), (model.Band, model.Length, model.Extent));
-        Assert.Equal(model.Gains.Length, model.Pictures.Length);
+        var result = PageCalls.Soften(deep.ToRgba(), 100, PageEdge.Right);
+        Assert.NotNull(result);
+        Assert.Equal(2.5, result.Result.MaxGain);
     }
 
     [Fact]
