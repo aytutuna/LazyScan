@@ -85,34 +85,34 @@ public class GlareDetectorTests
     [Fact]
     public void ACardWithoutAReflectionHasNoGlare()
     {
-        Assert.Equal(GlareReading.None, GlareDetector.Measure(GlareCards.Card()));
-        Assert.False(GlareDetector.HasGlare(GlareCards.Card()));
+        Assert.Equal(GlareReading.None, PageCalls.Measure(GlareCards.Card()));
+        Assert.False(PageCalls.HasGlare(GlareCards.Card()));
         // A light card whose white is not blown out.
-        Assert.Equal(GlareReading.None, GlareDetector.Measure(GlareCards.Card(236, 238, 240)));
+        Assert.Equal(GlareReading.None, PageCalls.Measure(GlareCards.Card(236, 238, 240)));
     }
 
     [Fact]
     public void AWhitePatchOnTheCardIsGlare()
     {
-        var reading = GlareDetector.Measure(GlareCards.Card(glare: true));
+        var reading = PageCalls.Measure(GlareCards.Card(glare: true));
         Assert.Equal(0.08509803921568627, reading.ClippedShare, 12);
         Assert.Equal(0.08509803921568627, reading.LargestBlobShare, 12);
         Assert.True(reading.HasGlare);
-        Assert.True(GlareDetector.HasGlare(GlareCards.Card(glare: true)));
+        Assert.True(PageCalls.HasGlare(GlareCards.Card(glare: true)));
         Assert.Equal("Tilt to avoid glare", GlareDetector.Hint);
     }
 
     [Fact]
     public void WhiteSpecksAndTheEdgeAreNotGlare()
     {
-        var specks = GlareDetector.Measure(GlareCards.Card(specks: true));
+        var specks = PageCalls.Measure(GlareCards.Card(specks: true));
         Assert.Equal(0.0010980392156862745, specks.ClippedShare, 12);
         Assert.Equal(3.9215686274509805e-05, specks.LargestBlobShare, 12);
         Assert.False(specks.HasGlare);
         // A white strip along the edge lies in the band left out.
-        Assert.Equal(GlareReading.None, GlareDetector.Measure(GlareCards.Card(edge: true)));
+        Assert.Equal(GlareReading.None, PageCalls.Measure(GlareCards.Card(edge: true)));
         // All three: the specks count as clipped, the largest patch is the glare's.
-        var all = GlareDetector.Measure(GlareCards.Card(glare: true, specks: true, edge: true));
+        var all = PageCalls.Measure(GlareCards.Card(glare: true, specks: true, edge: true));
         Assert.Equal(0.08619607843137254, all.ClippedShare, 12);
         Assert.Equal(0.08509803921568627, all.LargestBlobShare, 12);
         Assert.True(all.HasGlare);
@@ -122,18 +122,18 @@ public class GlareDetectorTests
     public void OnlyTheOutlineGivenIsMeasured()
     {
         var card = GlareCards.Card(glare: true);
-        Assert.Equal(GlareReading.None, GlareDetector.Measure(card, GlareCards.Rect(0, 0, 214, 270)));
-        var right = GlareDetector.Measure(card, GlareCards.Rect(214, 0, 428, 270));
+        Assert.Equal(GlareReading.None, PageCalls.Measure(card, GlareCards.Rect(0, 0, 214, 270)));
+        var right = PageCalls.Measure(card, GlareCards.Rect(214, 0, 428, 270));
         Assert.Equal(0.1780855199222546, right.ClippedShare, 12);
         Assert.Equal(0.1780855199222546, right.LargestBlobShare, 12);
         var tilted = new Quad(new PointD(190, 30), new PointD(410, 60), new PointD(390, 230), new PointD(170, 200));
-        var reading = GlareDetector.Measure(card, tilted);
+        var reading = PageCalls.Measure(card, tilted);
         Assert.Equal(0.2681216850576114, reading.ClippedShare, 12);
         Assert.Equal(0.2681216850576114, reading.LargestBlobShare, 12);
         // An outline that crosses itself, or lies outside the picture, measures nothing.
         var bowTie = new Quad(new PointD(0, 0), new PointD(428, 270), new PointD(428, 0), new PointD(0, 270));
-        Assert.Equal(GlareReading.None, GlareDetector.Measure(card, bowTie));
-        Assert.Equal(GlareReading.None, GlareDetector.Measure(card, GlareCards.Rect(500, 300, 600, 400)));
+        Assert.Equal(GlareReading.None, PageCalls.Measure(card, bowTie));
+        Assert.Equal(GlareReading.None, PageCalls.Measure(card, GlareCards.Rect(500, 300, 600, 400)));
     }
 
     [Fact]
@@ -149,7 +149,7 @@ public class GlareDetectorTests
                 Array.Copy(small.Pixels, ((y / 3) * small.Width + x / 3) * 4, large, (y * small.Width * 3 + x) * 4, 4);
             }
         }
-        var reading = GlareDetector.Measure(new RgbaImage(small.Width * 3, small.Height * 3, large));
+        var reading = PageCalls.Measure(new RgbaImage(small.Width * 3, small.Height * 3, large));
         Assert.True(reading.HasGlare);
         Assert.InRange(reading.LargestBlobShare, 0.08, 0.09);
     }

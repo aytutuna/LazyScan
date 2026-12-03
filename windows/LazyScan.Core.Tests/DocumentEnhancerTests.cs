@@ -49,7 +49,7 @@ public class DocumentEnhancerTests
         var before = Lumas(page, 0);
         // The shadow: the paper from about 37 % to full light.
         Assert.True(before.Max - before.Min >= 100, $"paper {before.Min}...{before.Max}");
-        var result = DocumentEnhancer.Enhance(page, DocumentEnhanceMode.Gray);
+        var result = PageCalls.Enhance(page, DocumentEnhanceMode.Gray);
         Assert.Equal(DocumentEnhanceMode.Gray, result.Mode);
         Assert.Equal(page.Width, result.Image.Width);
         Assert.Equal(page.Height, result.Image.Height);
@@ -71,7 +71,7 @@ public class DocumentEnhancerTests
     [Fact]
     public void ColorTakesThePapersTintOutAndKeepsTheStampRed()
     {
-        var result = DocumentEnhancer.Enhance(EnhancerPages.Shadowed(), DocumentEnhanceMode.Color);
+        var result = PageCalls.Enhance(EnhancerPages.Shadowed(), DocumentEnhanceMode.Color);
         Assert.Equal(DocumentEnhanceMode.Color, result.Mode);
         var image = result.Image;
         long stampR = 0, stampG = 0, stamps = 0;
@@ -103,14 +103,14 @@ public class DocumentEnhancerTests
     public void AutoKeepsColorOnlyWhereThePageHasColor()
     {
         var colored = EnhancerPages.Shadowed();
-        var auto = DocumentEnhancer.Enhance(colored, DocumentEnhanceMode.Auto);
+        var auto = PageCalls.Enhance(colored, DocumentEnhanceMode.Auto);
         Assert.Equal(DocumentEnhanceMode.Color, auto.Mode);
-        Assert.Equal(DocumentEnhancer.Enhance(colored, DocumentEnhanceMode.Color).Image.Pixels, auto.Image.Pixels);
+        Assert.Equal(PageCalls.Enhance(colored, DocumentEnhanceMode.Color).Image.Pixels, auto.Image.Pixels);
 
         var plain = EnhancerPages.Shadowed(stamp: false);
-        var grayAuto = DocumentEnhancer.Enhance(plain, DocumentEnhanceMode.Auto);
+        var grayAuto = PageCalls.Enhance(plain, DocumentEnhanceMode.Auto);
         Assert.Equal(DocumentEnhanceMode.Gray, grayAuto.Mode);
-        Assert.Equal(DocumentEnhancer.Enhance(plain, DocumentEnhanceMode.Gray).Image.Pixels, grayAuto.Image.Pixels);
+        Assert.Equal(PageCalls.Enhance(plain, DocumentEnhanceMode.Gray).Image.Pixels, grayAuto.Image.Pixels);
     }
 
     [Fact]
@@ -136,13 +136,13 @@ public class DocumentEnhancerTests
         }
         int p = (5 * width + 5) * 4;
 
-        var yellow = DocumentEnhancer.Enhance(Page(240, 220, 120), DocumentEnhanceMode.Auto);
+        var yellow = PageCalls.Enhance(Page(240, 220, 120), DocumentEnhanceMode.Auto);
         Assert.Equal(DocumentEnhanceMode.Color, yellow.Mode);
         Assert.True(yellow.Image.Pixels[p] - yellow.Image.Pixels[p + 2] >= 40, "the yellow stays");
 
         var warm = Page(250, 232, 205);
-        Assert.Equal(DocumentEnhanceMode.Gray, DocumentEnhancer.Enhance(warm, DocumentEnhanceMode.Auto).Mode);
-        var warmColor = DocumentEnhancer.Enhance(warm, DocumentEnhanceMode.Color);
+        Assert.Equal(DocumentEnhanceMode.Gray, PageCalls.Enhance(warm, DocumentEnhanceMode.Auto).Mode);
+        var warmColor = PageCalls.Enhance(warm, DocumentEnhanceMode.Color);
         Assert.True(warmColor.Image.Pixels[p] >= 250 && warmColor.Image.Pixels[p + 1] >= 250 && warmColor.Image.Pixels[p + 2] >= 250);
     }
 
@@ -152,7 +152,7 @@ public class DocumentEnhancerTests
         foreach (var (paper, ink, thin) in new[] { (226, 158, false), (245, 176, true) })
         {
             var page = EnhancerPages.Faint(paper, ink, thin);
-            var bw = DocumentEnhancer.Enhance(page, DocumentEnhanceMode.BlackAndWhite);
+            var bw = PageCalls.Enhance(page, DocumentEnhanceMode.BlackAndWhite);
             Assert.Equal(DocumentEnhanceMode.BlackAndWhite, bw.Mode);
             for (int y = 0; y < page.Height; y++)
             {
@@ -189,8 +189,8 @@ public class DocumentEnhancerTests
             return count;
         }
         var page = EnhancerPages.Faint(226, 158, false);
-        int Black(double threshold) => BlackPixels(DocumentEnhancer.Enhance(page, DocumentEnhanceMode.BlackAndWhite, threshold).Image);
-        Assert.Equal(BlackPixels(DocumentEnhancer.Enhance(page, DocumentEnhanceMode.BlackAndWhite).Image), Black(0.5));
+        int Black(double threshold) => BlackPixels(PageCalls.Enhance(page, DocumentEnhanceMode.BlackAndWhite, threshold).Image);
+        Assert.Equal(BlackPixels(PageCalls.Enhance(page, DocumentEnhanceMode.BlackAndWhite).Image), Black(0.5));
         Assert.True(Black(0.5) > 0);
         Assert.Equal(0, Black(0));
         Assert.True(Black(1) >= Black(0.5));
@@ -199,7 +199,7 @@ public class DocumentEnhancerTests
     [Fact]
     public void BlackAndWhiteIsPrintOnPaper()
     {
-        var result = DocumentEnhancer.Enhance(EnhancerPages.Shadowed(), DocumentEnhanceMode.BlackAndWhite);
+        var result = PageCalls.Enhance(EnhancerPages.Shadowed(), DocumentEnhanceMode.BlackAndWhite);
         Assert.Equal(DocumentEnhanceMode.BlackAndWhite, result.Mode);
         var image = result.Image;
         for (int y = 0; y < image.Height; y++)
@@ -223,7 +223,7 @@ public class DocumentEnhancerTests
     public void ALargeDarkPictureIsNotWashedOut()
     {
         var page = EnhancerPages.Shadowed(stamp: false, picture: true);
-        var result = DocumentEnhancer.Enhance(page, DocumentEnhanceMode.Gray).Image;
+        var result = PageCalls.Enhance(page, DocumentEnhanceMode.Gray).Image;
         Assert.True(Lumas(result, 0, false, true).Min >= 250);
         var picture = Lumas(result, 3, false, true);
         Assert.True(picture.Mean <= 70, $"picture mean {picture.Mean}");
@@ -239,7 +239,7 @@ public class DocumentEnhancerTests
     public void APhotoIsStretchedAsAWholeNotEvenedOut()
     {
         var page = EnhancerPages.Shadowed();
-        var result = DocumentEnhancer.Enhance(page, DocumentEnhanceMode.Photo);
+        var result = PageCalls.Enhance(page, DocumentEnhanceMode.Photo);
         Assert.Equal(DocumentEnhanceMode.Photo, result.Mode);
         var paper = Lumas(result.Image, 0);
         // The shadow stays (the light is the photo's), the ends of the range are stretched.
@@ -248,7 +248,7 @@ public class DocumentEnhancerTests
         Assert.True(Lumas(result.Image, 1).Min <= 5);
         // A flat picture is left as it is.
         var flat = RgbaImage.Filled(40, 30, 120, 110, 100);
-        var same = DocumentEnhancer.Enhance(flat, DocumentEnhanceMode.Photo).Image;
+        var same = PageCalls.Enhance(flat, DocumentEnhanceMode.Photo).Image;
         Assert.Equal(flat.Pixels, same.Pixels);
         Assert.NotSame(flat, same);
     }
@@ -258,7 +258,7 @@ public class DocumentEnhancerTests
     {
         // A faded print: levels 70 to 136, one of each.
         var faded = Ramp(70, 136);
-        var result = DocumentEnhancer.Enhance(faded, DocumentEnhanceMode.Photo).Image;
+        var result = PageCalls.Enhance(faded, DocumentEnhanceMode.Photo).Image;
         int first = result.Pixels[0], last = result.Pixels[(faded.Width - 1) * 4];
         Assert.True(last - first <= (136 - 70) * DocumentEnhancer.MaxPhotoGain + 1, $"{first}...{last}");
         Assert.True(last - first > 136 - 70);
@@ -268,7 +268,7 @@ public class DocumentEnhancerTests
 
         // A photo that already spans the range is stretched to the ends as before.
         var normal = Ramp(10, 250);
-        var stretched = DocumentEnhancer.Enhance(normal, DocumentEnhanceMode.Photo).Image;
+        var stretched = PageCalls.Enhance(normal, DocumentEnhanceMode.Photo).Image;
         Assert.Equal(0, stretched.Pixels[0]);
         Assert.Equal(255, stretched.Pixels[(normal.Width - 1) * 4]);
         Assert.Equal(0x7E1D5280u, PhotoScenes.Checksum(stretched));
@@ -293,12 +293,12 @@ public class DocumentEnhancerTests
     public void AWhiteboardIsEvenedOutAndItsPrintIsNotStretchedToBlack()
     {
         var page = EnhancerPages.Shadowed();
-        var board = DocumentEnhancer.Enhance(page, DocumentEnhanceMode.Whiteboard);
+        var board = PageCalls.Enhance(page, DocumentEnhanceMode.Whiteboard);
         Assert.Equal(DocumentEnhanceMode.Whiteboard, board.Mode);
         Assert.Equal((page.Width, page.Height), (board.Image.Width, board.Image.Height));
         Assert.True(Lumas(board.Image, 0).Min >= 245);
         Assert.True(Lumas(board.Image, 1).Min > 30);
-        Assert.True(Lumas(DocumentEnhancer.Enhance(page, DocumentEnhanceMode.Color).Image, 1).Max <= 10);
+        Assert.True(Lumas(PageCalls.Enhance(page, DocumentEnhanceMode.Color).Image, 1).Max <= 10);
     }
 
     [Fact]
@@ -318,7 +318,7 @@ public class DocumentEnhancerTests
                 pixels[i + 3] = 255;
             }
         }
-        var board = DocumentEnhancer.Enhance(new RgbaImage(64, 64, pixels), DocumentEnhanceMode.Whiteboard).Image;
+        var board = PageCalls.Enhance(new RgbaImage(64, 64, pixels), DocumentEnhanceMode.Whiteboard).Image;
         int mid = (32 * 64 + 32) * 4;
         int chroma = board.Pixels[mid] - board.Pixels[mid + 1];
         Assert.InRange(chroma, 30, 45);
@@ -330,15 +330,15 @@ public class DocumentEnhancerTests
     public void TheBytesAreTheSameOnBothPlatforms()
     {
         var page = EnhancerPages.Shadowed();
-        Assert.Equal(0x70604295u, PhotoScenes.Checksum(DocumentEnhancer.Enhance(page, DocumentEnhanceMode.Auto).Image));
-        Assert.Equal(0x70604295u, PhotoScenes.Checksum(DocumentEnhancer.Enhance(page, DocumentEnhanceMode.Color).Image));
-        Assert.Equal(0xEC4526A3u, PhotoScenes.Checksum(DocumentEnhancer.Enhance(page, DocumentEnhanceMode.Gray).Image));
-        Assert.Equal(0x43422875u, PhotoScenes.Checksum(DocumentEnhancer.Enhance(page, DocumentEnhanceMode.BlackAndWhite).Image));
-        Assert.Equal(0xBCA2862Cu, PhotoScenes.Checksum(DocumentEnhancer.Enhance(page, DocumentEnhanceMode.Photo).Image));
+        Assert.Equal(0x70604295u, PhotoScenes.Checksum(PageCalls.Enhance(page, DocumentEnhanceMode.Auto).Image));
+        Assert.Equal(0x70604295u, PhotoScenes.Checksum(PageCalls.Enhance(page, DocumentEnhanceMode.Color).Image));
+        Assert.Equal(0xEC4526A3u, PhotoScenes.Checksum(PageCalls.Enhance(page, DocumentEnhanceMode.Gray).Image));
+        Assert.Equal(0x43422875u, PhotoScenes.Checksum(PageCalls.Enhance(page, DocumentEnhanceMode.BlackAndWhite).Image));
+        Assert.Equal(0xBCA2862Cu, PhotoScenes.Checksum(PageCalls.Enhance(page, DocumentEnhanceMode.Photo).Image));
         var plain = EnhancerPages.Shadowed(stamp: false);
-        Assert.Equal(0xF81468D6u, PhotoScenes.Checksum(DocumentEnhancer.Enhance(plain, DocumentEnhanceMode.Auto).Image));
+        Assert.Equal(0xF81468D6u, PhotoScenes.Checksum(PageCalls.Enhance(plain, DocumentEnhanceMode.Auto).Image));
         var picture = EnhancerPages.Shadowed(stamp: false, picture: true);
-        Assert.Equal(0x13CF7A4Cu, PhotoScenes.Checksum(DocumentEnhancer.Enhance(picture, DocumentEnhanceMode.Gray).Image));
+        Assert.Equal(0x13CF7A4Cu, PhotoScenes.Checksum(PageCalls.Enhance(picture, DocumentEnhanceMode.Gray).Image));
     }
 
     [Fact]
@@ -420,8 +420,8 @@ public class DocumentEnhancerTests
         Assert.True(paper.ValueAt(40, 20) > 220);
         // The paper one white on both sides (but within a tile of the shadow's edge, where the map steps
         // between tile centers), the print black on both; in black and white the print stays in the shadow too.
-        var result = DocumentEnhancer.Enhance(page, DocumentEnhanceMode.Gray);
-        var bw = DocumentEnhancer.Enhance(page, DocumentEnhanceMode.BlackAndWhite);
+        var result = PageCalls.Enhance(page, DocumentEnhanceMode.Gray);
+        var bw = PageCalls.Enhance(page, DocumentEnhanceMode.BlackAndWhite);
         Assert.Equal(DocumentEnhanceMode.BlackAndWhite, bw.Mode);
         for (int y = 0; y < h; y++)
         {
@@ -445,8 +445,8 @@ public class DocumentEnhancerTests
         }
         Assert.Equal(0x2E7FEF38u, PhotoScenes.Checksum(result.Image));
         Assert.Equal(0x74283C44u, PhotoScenes.Checksum(bw.Image));
-        Assert.Equal(0x2C520A1Du, PhotoScenes.Checksum(DocumentEnhancer.Enhance(page, DocumentEnhanceMode.Color).Image));
-        var auto = DocumentEnhancer.Enhance(page, DocumentEnhanceMode.Auto);
+        Assert.Equal(0x2C520A1Du, PhotoScenes.Checksum(PageCalls.Enhance(page, DocumentEnhanceMode.Color).Image));
+        var auto = PageCalls.Enhance(page, DocumentEnhanceMode.Auto);
         Assert.Equal(DocumentEnhanceMode.Gray, auto.Mode);
         Assert.Equal(result.Image.Pixels, auto.Image.Pixels);
     }
@@ -468,7 +468,7 @@ public class DocumentEnhancerTests
         foreach (var (mode, applied) in modes)
         {
             // Stretched as a whole: the ground black, the print white, never the whole page white.
-            var result = DocumentEnhancer.Enhance(page, mode);
+            var result = PageCalls.Enhance(page, mode);
             Assert.Equal(applied, result.Mode);
             for (int y = 0; y < h; y++)
             {
@@ -518,8 +518,8 @@ public class DocumentEnhancerTests
             int tile = DocumentEnhancer.TileSize(w, h);
             // A short note or a blank sheet under a phone's shadow: the shadowed paper white like the lit
             // paper (not black), the print black in the shadow too, in gray and in black and white.
-            var gray = DocumentEnhancer.Enhance(page, DocumentEnhanceMode.Gray);
-            var bw = DocumentEnhancer.Enhance(page, DocumentEnhanceMode.BlackAndWhite);
+            var gray = PageCalls.Enhance(page, DocumentEnhanceMode.Gray);
+            var bw = PageCalls.Enhance(page, DocumentEnhanceMode.BlackAndWhite);
             Assert.Equal(DocumentEnhanceMode.Gray, gray.Mode);
             Assert.Equal(DocumentEnhanceMode.BlackAndWhite, bw.Mode);
             for (int y = 0; y < h; y++)
@@ -543,14 +543,14 @@ public class DocumentEnhancerTests
             }
         }
         var note = EnhancerPages.HardShadow(print: EnhancerPages.ShadowPrint.FewLines);
-        var noteGray = DocumentEnhancer.Enhance(note, DocumentEnhanceMode.Gray).Image;
+        var noteGray = PageCalls.Enhance(note, DocumentEnhanceMode.Gray).Image;
         Assert.Equal(0x7181A6C5u, PhotoScenes.Checksum(noteGray));
-        var noteAuto = DocumentEnhancer.Enhance(note, DocumentEnhanceMode.Auto);
+        var noteAuto = PageCalls.Enhance(note, DocumentEnhanceMode.Auto);
         Assert.Equal(DocumentEnhanceMode.Gray, noteAuto.Mode);
         Assert.Equal(noteGray.Pixels, noteAuto.Image.Pixels);
-        Assert.Equal(0x5BFD1FE5u, PhotoScenes.Checksum(DocumentEnhancer.Enhance(note, DocumentEnhanceMode.BlackAndWhite).Image));
+        Assert.Equal(0x5BFD1FE5u, PhotoScenes.Checksum(PageCalls.Enhance(note, DocumentEnhanceMode.BlackAndWhite).Image));
         var blank = EnhancerPages.HardShadow(print: EnhancerPages.ShadowPrint.Blank);
-        Assert.Equal(0xF2CEFDC5u, PhotoScenes.Checksum(DocumentEnhancer.Enhance(blank, DocumentEnhanceMode.BlackAndWhite).Image));
+        Assert.Equal(0xF2CEFDC5u, PhotoScenes.Checksum(PageCalls.Enhance(blank, DocumentEnhanceMode.BlackAndWhite).Image));
     }
 
     [Fact]
@@ -559,7 +559,7 @@ public class DocumentEnhancerTests
         var page = EnhancerPages.PictureWithCaption();
         Assert.Equal(0x78DD9B25u, PhotoScenes.Checksum(page));
         int w = page.Width, h = page.Height;
-        var gray = DocumentEnhancer.Enhance(page, DocumentEnhanceMode.Gray);
+        var gray = PageCalls.Enhance(page, DocumentEnhanceMode.Gray);
         Assert.Equal(DocumentEnhanceMode.Gray, gray.Mode);
         int paperMin = 255, captionMax = 0;
         long pictureSum = 0, pictureCount = 0;
@@ -581,7 +581,7 @@ public class DocumentEnhancerTests
         Assert.True(captionMax <= 30, $"caption {captionMax}");
         Assert.True(pictureSum / (double)pictureCount <= 70, $"picture mean {pictureSum / (double)pictureCount}");
         Assert.Equal(0x895657F5u, PhotoScenes.Checksum(gray.Image));
-        Assert.Equal(0x4ACCE6B5u, PhotoScenes.Checksum(DocumentEnhancer.Enhance(page, DocumentEnhanceMode.BlackAndWhite).Image));
+        Assert.Equal(0x4ACCE6B5u, PhotoScenes.Checksum(PageCalls.Enhance(page, DocumentEnhanceMode.BlackAndWhite).Image));
     }
 
     [Fact]
@@ -694,7 +694,7 @@ public class DocumentEnhancerTests
         var cleaned = step.Apply(cut);
         Assert.Equal(DocumentEnhanceMode.Color, cleaned.Capture!.Enhancement);
         Assert.Equal(cut.Capture! with { Enhancement = DocumentEnhanceMode.Color, Filter = CaptureFilter.Enhanced }, cleaned.Capture);
-        Assert.Equal(DocumentEnhancer.Enhance(cut.Image, DocumentEnhanceMode.Auto).Image.Pixels, cleaned.Image.Pixels);
+        Assert.Equal(PageCalls.Enhance(cut.Image, DocumentEnhanceMode.Auto).Image.Pixels, cleaned.Image.Pixels);
         Assert.Same(photo, cleaned.Alternate!.Image);
         Assert.Equal(cut.Geometry, cleaned.Geometry);
         Assert.Equal(cut.Dpi, cleaned.Dpi);

@@ -49,7 +49,7 @@ public class PdfATests
     /// <summary>The blank-page tests' text page in black &amp; white, as a G4 Letter page at 100 dpi.</summary>
     private static PdfPageInput BlackAndWhitePage()
     {
-        var page = ImagePipeline.Apply(new AdjustmentSettings(), TestPages.TextPage().ToRgba(), ColorMode.BlackWhite);
+        var page = PageCalls.Apply(new AdjustmentSettings(), TestPages.TextPage().ToRgba(), ColorMode.BlackWhite);
         return new(PdfCcittImage.Encode(page), page.Width, page.Height, 100, ScriptLines());
     }
 

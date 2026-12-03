@@ -109,7 +109,7 @@ public class PageFlattenTests
         double bent = LineRow(page, Width / 2, straight + 20)!.Value;
         Assert.True(Math.Abs(bent - straight) > 0.01 * Height);
 
-        var flat = PageFlatten.Flatten(page)!;
+        var flat = PageCalls.Flatten(page)!;
         Assert.Equal((Width, Height), (flat.Width, flat.Height));
         foreach (double share in LineShares)
         {
@@ -128,24 +128,24 @@ public class PageFlattenTests
     {
         var page = CurvedPage(30);
         Paint(page, [50, 45, 40], (x, y) => y < 80 && x < Width / 2);
-        Assert.Null(PageFlatten.Flatten(page));
+        Assert.Null(PageCalls.Flatten(page));
     }
 
     [Fact]
     public void Flatten_IsRepeatable()
     {
         var page = CurvedPage(24);
-        Assert.NotNull(PageFlatten.Flatten(page));
-        Assert.Equal(PageFlatten.Flatten(page)!.Pixels, PageFlatten.Flatten(page)!.Pixels);
+        Assert.NotNull(PageCalls.Flatten(page));
+        Assert.Equal(PageCalls.Flatten(page)!.Pixels, PageCalls.Flatten(page)!.Pixels);
     }
 
     [Fact]
     public void Flatten_LeavesStraightAndEdgelessPagesAlone()
     {
-        Assert.Null(PageFlatten.Flatten(CurvedPage(0)));
-        Assert.Null(PageFlatten.Flatten(CurvedPage(1)));
-        Assert.Null(PageFlatten.Flatten(RgbaImage.Filled(Width, Height, Paper[0], Paper[1], Paper[2])));
-        Assert.Null(PageFlatten.Flatten(RgbaImage.Filled(Width, Height, 40, 40, 40)));
+        Assert.Null(PageCalls.Flatten(CurvedPage(0)));
+        Assert.Null(PageCalls.Flatten(CurvedPage(1)));
+        Assert.Null(PageCalls.Flatten(RgbaImage.Filled(Width, Height, Paper[0], Paper[1], Paper[2])));
+        Assert.Null(PageCalls.Flatten(RgbaImage.Filled(Width, Height, 40, 40, 40)));
     }
 
     // MARK: Fingers
@@ -169,7 +169,7 @@ public class PageFlattenTests
             return dx * dx + dy * dy <= 1;
         });
         Assert.Equal([214, 160, 130], Pixel(page, 20, 300));
-        var filled = PageFlatten.FillFingers(page, Dpi)!;
+        var filled = PageCalls.FillFingers(page, Dpi)!;
         foreach (var (x, y) in new[] { (0, 300), (20, 300), (60, 280), (85, 300), (40, 340) })
         {
             var p = Pixel(filled, x, y);
@@ -185,14 +185,14 @@ public class PageFlattenTests
     [Fact]
     public void FillFingers_LeavesPicturesThatRunPastTheBandAndPlainPagesAlone()
     {
-        Assert.Null(PageFlatten.FillFingers(PaperPage(), Dpi));
+        Assert.Null(PageCalls.FillFingers(PaperPage(), Dpi));
         var page = PaperPage();
         Paint(page, [214, 160, 130], (x, y) => x < 220 && y >= 100 && y < 220);
-        Assert.Null(PageFlatten.FillFingers(page, Dpi));
+        Assert.Null(PageCalls.FillFingers(page, Dpi));
         // A patch that does not touch the border is no finger.
         var island = PaperPage();
         Paint(island, [214, 160, 130], (x, y) => x >= 30 && x < 90 && y >= 270 && y < 330);
-        Assert.Null(PageFlatten.FillFingers(island, Dpi));
+        Assert.Null(PageCalls.FillFingers(island, Dpi));
     }
 
     [Fact]
@@ -200,7 +200,7 @@ public class PageFlattenTests
     {
         var page = RgbaImage.Filled(900, 600, 225, 205, 160);
         Paint(page, [40, 40, 40], (x, y) => x >= 300 && x < 600 && y >= 200 && y < 203);
-        Assert.Null(PageFlatten.FillFingers(page, Dpi));
+        Assert.Null(PageCalls.FillFingers(page, Dpi));
     }
 
     // MARK: The book task's steps
@@ -218,7 +218,7 @@ public class PageFlattenTests
         var flat = step.Apply(cut);
         Assert.True(flat.Capture!.Flattened);
         Assert.Same(photo, flat.Alternate!.Image);
-        Assert.Equal(PageFlatten.Flatten(cut.Image)!.Pixels, flat.Image.Pixels);
+        Assert.Equal(PageCalls.Flatten(cut.Image)!.Pixels, flat.Image.Pixels);
         // Not for a page cleaned up already, nor for one that was not cut out of a photo.
         var cleaned = new EnhanceStep(null).Apply(cut);
         Assert.Same(cleaned, step.Apply(cleaned));

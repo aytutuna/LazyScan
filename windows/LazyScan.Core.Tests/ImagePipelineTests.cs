@@ -72,7 +72,7 @@ public class ImagePipelineTests
     {
         var input = MakeGradientImage();
         var settings = new AdjustmentSettings { Brightness = 0.5 };
-        var output = ImagePipeline.Apply(settings, input, ColorMode.Color);
+        var output = PageCalls.Apply(settings, input, ColorMode.Color);
         Assert.Equal(input.Width, output.Width);
         Assert.Equal(input.Height, output.Height);
         Assert.True(LuminanceStats(output).Mean > LuminanceStats(input).Mean + 10,
@@ -84,7 +84,7 @@ public class ImagePipelineTests
     {
         var input = MakeGradientImage();
         var settings = new AdjustmentSettings { Contrast = 2.0 };
-        var output = ImagePipeline.Apply(settings, input, ColorMode.Color);
+        var output = PageCalls.Apply(settings, input, ColorMode.Color);
         Assert.True(LuminanceStats(output).StdDev > LuminanceStats(input).StdDev * 1.2,
                     "contrast 2.0 must widen the luminance distribution");
     }
@@ -93,7 +93,7 @@ public class ImagePipelineTests
     public void IdentityReturnsUnchangedPixels()
     {
         var input = MakeGradientImage();
-        var output = ImagePipeline.Apply(new AdjustmentSettings(), input, ColorMode.Color);
+        var output = PageCalls.Apply(new AdjustmentSettings(), input, ColorMode.Color);
         if (ReferenceEquals(output, input)) return; // returning the same instance is explicitly allowed
         Assert.Equal(input.Width, output.Width);
         Assert.Equal(input.Height, output.Height);
@@ -104,7 +104,7 @@ public class ImagePipelineTests
     public void GrayscaleMakesChannelsEqual()
     {
         var input = MakeGradientImage();
-        var output = ImagePipeline.Apply(new AdjustmentSettings(), input, ColorMode.Grayscale);
+        var output = PageCalls.Apply(new AdjustmentSettings(), input, ColorMode.Grayscale);
         int maxDelta = 0;
         for (int i = 0; i < output.Pixels.Length; i += 4)
         {
@@ -118,7 +118,7 @@ public class ImagePipelineTests
     public void BlackWhiteBinarizes()
     {
         var input = MakeGradientImage();
-        var output = ImagePipeline.Apply(new AdjustmentSettings(), input, ColorMode.BlackWhite);
+        var output = PageCalls.Apply(new AdjustmentSettings(), input, ColorMode.BlackWhite);
         int maxMidDistance = 0;
         for (int i = 0; i < output.Pixels.Length; i += 4)
         {
@@ -177,7 +177,7 @@ public class ImagePipelineTests
     }
 
     private static RgbaImage Soften(RgbaImage input, double sharpness) =>
-        ImagePipeline.Apply(new AdjustmentSettings { Sharpness = sharpness }, input, ColorMode.Color);
+        PageCalls.Apply(new AdjustmentSettings { Sharpness = sharpness }, input, ColorMode.Color);
 
     [Fact]
     public void SoftenReducesEdgeContrast()
@@ -225,8 +225,8 @@ public class ImagePipelineTests
     {
         var input = MakeHalftone(96, dpi / 75);
         var settings = new AdjustmentSettings { Descreen = true };
-        double atDefault = LuminanceStats(ImagePipeline.Apply(settings, input, ColorMode.Color)).StdDev;
-        double scaled = LuminanceStats(ImagePipeline.Apply(settings, input, ColorMode.Color, dpi)).StdDev;
+        double atDefault = LuminanceStats(PageCalls.Apply(settings, input, ColorMode.Color)).StdDev;
+        double scaled = LuminanceStats(PageCalls.Apply(settings, input, ColorMode.Color, dpi)).StdDev;
         Assert.True(scaled < atDefault * 0.6, $"stddev at {dpi} dpi {scaled:F1}, at 300 dpi {atDefault:F1}");
     }
 
@@ -310,7 +310,7 @@ public class ImagePipelineTests
         var input = MakeYellowedRamp();
         Assert.True(Spread(Pixel(input, 63, 10)) > 100);
         Assert.True(Spread(Pixel(input, 0, 10)) > 20);
-        var output = ImagePipeline.Apply(new AdjustmentSettings { RestoreFadedColors = true }, input, ColorMode.Color);
+        var output = PageCalls.Apply(new AdjustmentSettings { RestoreFadedColors = true }, input, ColorMode.Color);
         var white = Pixel(output, 63, 10);
         var black = Pixel(output, 0, 10);
         Assert.True(Spread(white) <= 12, $"white end must be near neutral, got {white}");
@@ -322,8 +322,8 @@ public class ImagePipelineTests
     public void RestoreFadedColorsLeavesGrayscaleToTheModeOnly()
     {
         var input = MakeYellowedRamp();
-        var restored = ImagePipeline.Apply(new AdjustmentSettings { RestoreFadedColors = true }, input, ColorMode.Grayscale);
-        var plain = ImagePipeline.Apply(new AdjustmentSettings(), input, ColorMode.Grayscale);
+        var restored = PageCalls.Apply(new AdjustmentSettings { RestoreFadedColors = true }, input, ColorMode.Grayscale);
+        var plain = PageCalls.Apply(new AdjustmentSettings(), input, ColorMode.Grayscale);
         Assert.True(Pixel(restored, 63, 10).R < Pixel(plain, 63, 10).R + 20,
                     "grayscale keeps the original white level");
     }
@@ -410,9 +410,9 @@ public class ImagePipelineTests
     {
         var input = MakeGradientImage(41, 97);
         for (int i = 0; i < input.Pixels.Length; i += 4) input.Pixels[i + 1] ^= (byte)(i * 7);
-        var whole = ImagePipeline.Apply(settings, input, mode, 600, input.Height);
+        var whole = PageCalls.Apply(settings, input, mode, 600, input.Height);
         foreach (int rows in new[] { 1, 5, 32 })
-            Assert.Equal(whole.Pixels, ImagePipeline.Apply(settings, input, mode, 600, rows).Pixels);
+            Assert.Equal(whole.Pixels, PageCalls.Apply(settings, input, mode, 600, rows).Pixels);
     }
 
     [Fact]
@@ -429,7 +429,7 @@ public class ImagePipelineTests
         double hi = luma[Math.Min(n - 1, (int)(n * 0.99))];
         Assert.True(hi - lo >= 0.05);
 
-        var output = ImagePipeline.Apply(new AdjustmentSettings { AutoEnhance = true }, input, ColorMode.Color);
+        var output = PageCalls.Apply(new AdjustmentSettings { AutoEnhance = true }, input, ColorMode.Color);
         for (int i = 0; i < n * 4; i++)
         {
             if (i % 4 == 3) continue;
@@ -447,7 +447,7 @@ public class ImagePipelineTests
             byte v = (byte)(80 + i % 100 / 2);
             input.Pixels[i * 4] = input.Pixels[i * 4 + 1] = input.Pixels[i * 4 + 2] = v;
         }
-        var output = ImagePipeline.Apply(new AdjustmentSettings { AutoEnhance = true }, input, ColorMode.Color);
+        var output = PageCalls.Apply(new AdjustmentSettings { AutoEnhance = true }, input, ColorMode.Color);
         // 80...129 with the 1st/99th percentiles at 80 and 129: the ends map to 0 and 255.
         Assert.Equal(0, Pixel(output, 0, 0).R);
         Assert.Equal(255, Pixel(output, 98, 0).R);
@@ -486,8 +486,8 @@ public class ImagePipelineTests
     public void RemoveSpecksDropsSmallDarkSpecksAndKeepsText()
     {
         var page = MakeSpeckPage();
-        var kept = ImagePipeline.Apply(new AdjustmentSettings(), page, ColorMode.BlackWhite);
-        var cleaned = ImagePipeline.Apply(new AdjustmentSettings { RemoveSpecks = true }, page, ColorMode.BlackWhite);
+        var kept = PageCalls.Apply(new AdjustmentSettings(), page, ColorMode.BlackWhite);
+        var cleaned = PageCalls.Apply(new AdjustmentSettings { RemoveSpecks = true }, page, ColorMode.BlackWhite);
         foreach (var (x, y, w, h, keep) in SpeckBlocks)
         {
             for (int py = y; py < y + h; py++)
@@ -513,8 +513,8 @@ public class ImagePipelineTests
     {
         var page = MakeSpeckPage();
         var settings = new AdjustmentSettings { RemoveSpecks = true };
-        Assert.Equal(0, Pixel(ImagePipeline.Apply(settings, page, ColorMode.Grayscale), 5, 5).R);
-        Assert.Equal(0, Pixel(ImagePipeline.Apply(settings, page, ColorMode.Color), 5, 5).R);
+        Assert.Equal(0, Pixel(PageCalls.Apply(settings, page, ColorMode.Grayscale), 5, 5).R);
+        Assert.Equal(0, Pixel(PageCalls.Apply(settings, page, ColorMode.Color), 5, 5).R);
     }
 
     [Fact]

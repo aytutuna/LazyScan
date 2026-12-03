@@ -17,7 +17,7 @@ public class BilevelOutputTests
 {
     /// <summary>The blank-page tests' text page (850 × 1100) as the black &amp; white mode makes it.</summary>
     private static RgbaImage TextPage() =>
-        ImagePipeline.Apply(new AdjustmentSettings(), TestPages.TextPage().ToRgba(), ColorMode.BlackWhite);
+        PageCalls.Apply(new AdjustmentSettings(), TestPages.TextPage().ToRgba(), ColorMode.BlackWhite);
 
     private static PdfPageInput G4Page(RgbaImage image, int dpi = 100, IReadOnlyList<OcrLine>? lines = null) =>
         new(PdfCcittImage.Encode(image), image.Width, image.Height, dpi, lines);

@@ -358,7 +358,7 @@ public class CaptureObjectsTests
         Assert.InRange(Math.Max(widthMm, heightMm), 85.10, 86.10);
         Assert.InRange(Math.Min(widthMm, heightMm), 53.48, 54.48);
         // No glare on this card.
-        Assert.False(GlareDetector.HasGlare(photo, quad));
+        Assert.False(PageCalls.HasGlare(photo, quad));
     }
 
     [Fact]

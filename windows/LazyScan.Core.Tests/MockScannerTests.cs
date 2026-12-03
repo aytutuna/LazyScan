@@ -140,7 +140,7 @@ public class MockScannerTests
         backend.FeederBlankBackSheets = [1];
         var pages = await session.PerformScanAsync(FeederSettings(duplex: DuplexMode.Both), selection: null);
         Assert.Equal(6, pages.Count);
-        var blank = pages.Select(p => BlankPageDetector.Analyze(p.Image, p.Dpi).IsBlank).ToList();
+        var blank = pages.Select(p => PageCalls.Analyze(p.Image, p.Dpi).IsBlank).ToList();
         Assert.Equal([false, false, false, true, false, false], blank);
         // The blank back is paper, not white: noise and the front showing through.
         var back = pages[3].Image;
@@ -159,10 +159,10 @@ public class MockScannerTests
         var (backend, session) = await Open();
         backend.FeederBlankBackSheets = [0, 2];
         var fronts = await session.PerformScanAsync(FeederSettings(duplex: DuplexMode.Manual), selection: null);
-        Assert.All(fronts, p => Assert.False(BlankPageDetector.Analyze(p.Image, p.Dpi).IsBlank));
+        Assert.All(fronts, p => Assert.False(PageCalls.Analyze(p.Image, p.Dpi).IsBlank));
         var backs = await session.PerformScanAsync(FeederSettings(duplex: DuplexMode.Manual), selection: null);
         // Last sheet first: sheets 2, 1, 0.
-        Assert.Equal([true, false, true], backs.Select(p => BlankPageDetector.Analyze(p.Image, p.Dpi).IsBlank));
+        Assert.Equal([true, false, true], backs.Select(p => PageCalls.Analyze(p.Image, p.Dpi).IsBlank));
         Assert.Equal(2, SheetMarks(backs[1].Image));
     }
 
@@ -451,8 +451,8 @@ public class MockScannerTests
         settings.Resolution = Dpi;
         var pages = await session.PerformScanAsync(settings, selection: null);
         Assert.Equal(7, pages.Count);
-        Assert.Equal([PatchCode.PatchT, PatchCode.PatchT], pages.Select(p => PatchCodeDetector.Detect(p.Image, p.Dpi)?.Code).OfType<PatchCode>());
-        Assert.Equal([false, false, true, false, true, false, false], pages.Select(p => PatchCodeDetector.Detect(p.Image, p.Dpi) is not null));
+        Assert.Equal([PatchCode.PatchT, PatchCode.PatchT], pages.Select(p => PageCalls.Detect(p.Image, p.Dpi)?.Code).OfType<PatchCode>());
+        Assert.Equal([false, false, true, false, true, false, false], pages.Select(p => PageCalls.Detect(p.Image, p.Dpi) is not null));
         // The documents' sheets keep their numbers.
         Assert.Equal([1, 2, 4, 6, 7], pages.Where((_, i) => i is not (2 or 4)).Select(p => SheetMarks(p.Image)));
         // Through the page processor and the splitter: three documents of two, one and two sheets.
@@ -481,13 +481,13 @@ public class MockScannerTests
         Assert.Equal(MockBedRenderer.RenderBarcodeSeparatorSheet(Dpi, "LS-SEP INVOICE 1002").Pixels, pages[2].Image.Pixels);
         Assert.Equal(MockBedRenderer.RenderBarcodeSeparatorSheet(Dpi, "LS-SEP INVOICE 1003").Pixels, pages[4].Image.Pixels);
         // No patch code on them, and the documents' sheets keep their numbers.
-        Assert.All(pages, p => Assert.Null(PatchCodeDetector.Detect(p.Image, p.Dpi)));
+        Assert.All(pages, p => Assert.Null(PageCalls.Detect(p.Image, p.Dpi)));
         Assert.Equal([1, 2, 4, 6, 7], pages.Where((_, i) => i is not (2 or 4)).Select(p => SheetMarks(p.Image)));
         // The patch-code split finds nothing on them.
         var patchSplit = TaskCatalog.Apply(ScanTask.Batch, new ScanSettings());
         patchSplit.Resolution = Dpi;
         Assert.Equal([2, 4], (await session.PerformScanAsync(patchSplit, selection: null))
-            .Select((p, i) => (p, i)).Where(e => PatchCodeDetector.Detect(e.p.Image, e.p.Dpi) is not null).Select(e => e.i));
+            .Select((p, i) => (p, i)).Where(e => PageCalls.Detect(e.p.Image, e.p.Dpi) is not null).Select(e => e.i));
     }
 
     [Fact]
@@ -497,7 +497,7 @@ public class MockScannerTests
         backend.BatchSheetCount = 2;
         var pages = await session.PerformScanAsync(FeederSettings(), selection: null);
         Assert.Equal(3, pages.Count);
-        Assert.All(pages, p => Assert.Null(PatchCodeDetector.Detect(p.Image, p.Dpi)));
+        Assert.All(pages, p => Assert.Null(PageCalls.Detect(p.Image, p.Dpi)));
         var batch = TaskCatalog.Apply(ScanTask.Batch, new ScanSettings());
         batch.Resolution = Dpi;
         Assert.Equal(2, (await session.PerformScanAsync(batch, selection: null)).Count);

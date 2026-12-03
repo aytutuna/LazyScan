@@ -45,7 +45,7 @@ public class PatchCodeTests
     {
         foreach (var code in PatchCodes.All)
         {
-            var across = PatchCodeDetector.Detect(TestPages.PatchPage(code, false, TestPages.Straight));
+            var across = PageCalls.Detect(TestPages.PatchPage(code, false, TestPages.Straight));
             Assert.NotNull(across);
             Assert.Equal(code, across.Code);
             Assert.False(across.VerticalBars);
@@ -53,7 +53,7 @@ public class PatchCodeTests
             Assert.Equal(new RectD(275, 200, 300, 80), across.Bounds);
             Assert.Equal(300, across.Length);
 
-            var down = PatchCodeDetector.Detect(TestPages.PatchPage(code, true, TestPages.Straight));
+            var down = PageCalls.Detect(TestPages.PatchPage(code, true, TestPages.Straight));
             Assert.NotNull(down);
             Assert.Equal(code, down.Code);
             Assert.True(down.VerticalBars);
@@ -70,7 +70,7 @@ public class PatchCodeTests
             {
                 foreach (bool vertical in new[] { false, true })
                 {
-                    var hit = PatchCodeDetector.Detect(TestPages.PatchPage(code, vertical, turn));
+                    var hit = PageCalls.Detect(TestPages.PatchPage(code, vertical, turn));
                     Assert.True(hit is not null, $"{code} vertical {vertical} at {turn.Degrees:F1}°");
                     Assert.Equal(code, hit.Code);
                     Assert.Equal(vertical, hit.VerticalBars);
@@ -83,19 +83,19 @@ public class PatchCodeTests
     [Fact]
     public void TextTablesAndPagesWithoutACode_AreNotRead()
     {
-        Assert.Null(PatchCodeDetector.Detect(TestPages.TextPage()));
-        Assert.Null(PatchCodeDetector.Detect(TestPages.Turned(TestPages.TextPage(), TestPages.Plus3, 245)));
-        Assert.Null(PatchCodeDetector.Detect(TestPages.RuledTable()));
-        Assert.Null(PatchCodeDetector.Detect(TestPages.QuarterTurned(TestPages.RuledTable())));
-        foreach (var (name, page) in TestPages.All()) Assert.True(PatchCodeDetector.Detect(page) is null, name);
-        Assert.Null(PatchCodeDetector.Detect(TestPages.SheetOnBackdrop(TestPages.Plus2, 245, 250, 2, 0x5EE70001)));
+        Assert.Null(PageCalls.Detect(TestPages.TextPage()));
+        Assert.Null(PageCalls.Detect(TestPages.Turned(TestPages.TextPage(), TestPages.Plus3, 245)));
+        Assert.Null(PageCalls.Detect(TestPages.RuledTable()));
+        Assert.Null(PageCalls.Detect(TestPages.QuarterTurned(TestPages.RuledTable())));
+        foreach (var (name, page) in TestPages.All()) Assert.True(PageCalls.Detect(page) is null, name);
+        Assert.Null(PageCalls.Detect(TestPages.SheetOnBackdrop(TestPages.Plus2, 245, 250, 2, 0x5EE70001)));
     }
 
     [Fact]
     public void BarsShorterThanAnInchAndAHalf_AreNotACode()
     {
-        Assert.Null(PatchCodeDetector.Detect(TestPages.PatchPage(PatchCode.PatchT, false, TestPages.Straight, length: 140)));
-        Assert.NotNull(PatchCodeDetector.Detect(TestPages.PatchPage(PatchCode.PatchT, false, TestPages.Straight, length: 160)));
+        Assert.Null(PageCalls.Detect(TestPages.PatchPage(PatchCode.PatchT, false, TestPages.Straight, length: 140)));
+        Assert.NotNull(PageCalls.Detect(TestPages.PatchPage(PatchCode.PatchT, false, TestPages.Straight, length: 160)));
     }
 
     [Fact]
@@ -105,22 +105,22 @@ public class PatchCodeTests
         {
             var sheet = PatchCodeDetector.RenderSheet(code, 8.5, 11, 100);
             Assert.Equal((850, 1100), (sheet.Width, sheet.Height));
-            var hit = PatchCodeDetector.Detect(sheet);
+            var hit = PageCalls.Detect(sheet);
             Assert.NotNull(hit);
             Assert.Equal(code, hit.Code);
             Assert.False(hit.VerticalBars);
             // 6 in bars, centred, 1 in from the top.
             Assert.Equal(new RectD(125, 100, 600, code.Bars().Sum(wide => wide ? 20 : 8) + 3 * 8), hit.Bounds);
             // Fed the other way round, the copy near the other edge reads the same code.
-            Assert.Equal(code, PatchCodeDetector.Detect(TestPages.HalfTurned(sheet))?.Code);
+            Assert.Equal(code, PageCalls.Detect(TestPages.HalfTurned(sheet))?.Code);
             // Fed sideways, its bars run down the page.
-            Assert.True(PatchCodeDetector.Detect(TestPages.QuarterTurned(sheet))?.VerticalBars);
+            Assert.True(PageCalls.Detect(TestPages.QuarterTurned(sheet))?.VerticalBars);
         }
         // A4 at 300 dpi, read at the analysis resolution.
         var a4 = PatchCodeDetector.RenderSheet(PatchCode.PatchT, 8.27, 11.69, 300);
         Assert.Equal((2481, 3507), (a4.Width, a4.Height));
-        Assert.Equal(PatchCode.PatchT, PatchCodeDetector.Detect(a4)?.Code);
-        Assert.Equal(PatchCode.PatchT, PatchCodeDetector.Detect(a4.ToRgba(), 300)?.Code);
+        Assert.Equal(PatchCode.PatchT, PageCalls.Detect(a4)?.Code);
+        Assert.Equal(PatchCode.PatchT, PageCalls.Detect(a4.ToRgba(), 300)?.Code);
     }
 
     [Fact]

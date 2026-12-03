@@ -84,7 +84,7 @@ public class SpineShadowTests
     private static int LargestChangeAt300Dpi(GrayImage page, Func<int, int, bool> where, int shift = 0)
     {
         var scan = Shifted(TestPages.Enlarged(page, 3), shift);
-        var result = SpineShadow.Soften(scan, 300, PageEdge.Right);
+        var result = PageCalls.Soften(scan, 300, PageEdge.Right);
         Assert.NotNull(result);
         return LargestChange(GrayImage.Luma(scan), GrayImage.Luma(result.Image),
                              (x, y) => x >= shift && y >= shift && where((x - shift) / 3, (y - shift) / 3));
@@ -151,7 +151,7 @@ public class SpineShadowTests
     }
 
     private static GrayImage Softened(GrayImage page) =>
-        GrayImage.Luma(SpineShadow.Soften(page.ToRgba(), 100, PageEdge.Right)!.Image);
+        GrayImage.Luma(PageCalls.Soften(page.ToRgba(), 100, PageEdge.Right)!.Image);
 
     // MARK: - The pages are the same on both platforms
 
@@ -171,9 +171,9 @@ public class SpineShadowTests
         Assert.Equal(0xC2E36A2Cu, TestPages.Checksum(Softened(TestPages.ShadowedBookPage())));
         Assert.Equal(0xF5538C1Cu, TestPages.Checksum(Softened(TestPages.PictureBookPage())));
         Assert.Equal(0xDCF26252u, TestPages.Checksum(Softened(TestPages.TintBookPage())));
-        var scan = SpineShadow.Soften(TestPages.Enlarged(TestPages.ShadowedBookPage(), 3), 300, PageEdge.Right)!;
+        var scan = PageCalls.Soften(TestPages.Enlarged(TestPages.ShadowedBookPage(), 3), 300, PageEdge.Right)!;
         Assert.Equal(0x5592BA21u, TestPages.Checksum(GrayImage.Luma(scan.Image)));
-        var picture = SpineShadow.Soften(TestPages.Enlarged(TestPages.PictureBookPage(), 3), 300, PageEdge.Right)!;
+        var picture = PageCalls.Soften(TestPages.Enlarged(TestPages.PictureBookPage(), 3), 300, PageEdge.Right)!;
         Assert.Equal(0xC77AA721u, TestPages.Checksum(GrayImage.Luma(picture.Image)));
     }
 
@@ -209,7 +209,7 @@ public class SpineShadowTests
     public void ShadowedPage_PaperComesBackToWhite_AndTextKeepsItsContrast()
     {
         var shadowed = TestPages.ShadowedBookPage();
-        var result = SpineShadow.Soften(shadowed.ToRgba(), 100, PageEdge.Right);
+        var result = PageCalls.Soften(shadowed.ToRgba(), 100, PageEdge.Right);
         Assert.NotNull(result);
         var zone = MeasureZone(TestPages.UnshadowedBookPage(), shadowed, GrayImage.Luma(result.Image), (_, _) => false);
         // The paper within 0.8 in of the spine was 13 % darker on average (45 % at the edge, top).
@@ -232,7 +232,7 @@ public class SpineShadowTests
     public void ShadowedPage_ScannedAt300Dpi_IsSoftenedAsAt100()
     {
         var scan = TestPages.Enlarged(TestPages.ShadowedBookPage(), 3);
-        var result = SpineShadow.Soften(scan, 300, PageEdge.Right);
+        var result = PageCalls.Soften(scan, 300, PageEdge.Right);
         Assert.NotNull(result);
         var softened = GrayImage.Luma(result.Image).Downsampled(550, 850);
         var zone = MeasureZone(TestPages.UnshadowedBookPage(), TestPages.ShadowedBookPage(), softened, (_, _) => false);
@@ -255,10 +255,10 @@ public class SpineShadowTests
     public void EveryEdge_GivesTheSamePage()
     {
         var page = TestPages.ShadowedBookPage().ToRgba();
-        var right = SpineShadow.Soften(page, 100, PageEdge.Right)!.Image;
-        var left = SpineShadow.Soften(Mirrored(page), 100, PageEdge.Left)!.Image;
-        var bottom = SpineShadow.Soften(Transposed(page), 100, PageEdge.Bottom)!.Image;
-        var top = SpineShadow.Soften(Transposed(Mirrored(page)), 100, PageEdge.Top)!.Image;
+        var right = PageCalls.Soften(page, 100, PageEdge.Right)!.Image;
+        var left = PageCalls.Soften(Mirrored(page), 100, PageEdge.Left)!.Image;
+        var bottom = PageCalls.Soften(Transposed(page), 100, PageEdge.Bottom)!.Image;
+        var top = PageCalls.Soften(Transposed(Mirrored(page)), 100, PageEdge.Top)!.Image;
         Assert.Equal(right.Pixels, Mirrored(left).Pixels);
         Assert.Equal(right.Pixels, Transposed(bottom).Pixels);
         Assert.Equal(right.Pixels, Mirrored(Transposed(top)).Pixels);
@@ -279,7 +279,7 @@ public class SpineShadowTests
             p[i * 4 + 3] = 255;
         }
         var color = new RgbaImage(gray.Width, gray.Height, p);
-        var result = SpineShadow.Soften(color, 100, PageEdge.Right);
+        var result = PageCalls.Soften(color, 100, PageEdge.Right);
         Assert.NotNull(result);
         // Paper at the edge, in the middle of the page (between two lines of text): red, green and blue in the cream's proportions.
         int at = (430 * gray.Width + gray.Width - 3) * 4;
@@ -293,7 +293,7 @@ public class SpineShadowTests
     public void PicturesBesideTheSpine_AreLeftAlone()
     {
         var shadowed = TestPages.PictureBookPage();
-        var result = SpineShadow.Soften(shadowed.ToRgba(), 100, PageEdge.Right);
+        var result = PageCalls.Soften(shadowed.ToRgba(), 100, PageEdge.Right);
         Assert.NotNull(result);
         var softened = GrayImage.Luma(result.Image);
         // The picture keeps its pixels (and the shadow on it): its tones are not washed out.
@@ -308,7 +308,7 @@ public class SpineShadowTests
         // Scanned at 300 dpi, the picture keeps every pixel too, to its outermost rows and columns, and the paper
         // around it is softened as at 100 dpi.
         Assert.Equal(0, LargestChangeAt300Dpi(shadowed, InPicture));
-        var scan = SpineShadow.Soften(TestPages.Enlarged(shadowed, 3), 300, PageEdge.Right)!;
+        var scan = PageCalls.Soften(TestPages.Enlarged(shadowed, 3), 300, PageEdge.Right)!;
         var zone300 = MeasureZone(TestPages.UnshadowedPictureBookPage(), shadowed, GrayImage.Luma(scan.Image).Downsampled(550, 850), InPicture);
         Assert.InRange(zone300.DarkeningAfter, -0.01, 0.03);
         Assert.InRange(zone300.InkContrastAfter / zone300.InkContrastClean, 0.98, 1.02);
@@ -321,7 +321,7 @@ public class SpineShadowTests
         // pixel only partly on a flat mid-tone picture is lighter than the picture, and left out of its box; the
         // picture's outermost rows and columns in that pixel keep their values all the same.
         var page = FlatPicturePage();
-        Assert.Equal(0, LargestChange(page, GrayImage.Luma(SpineShadow.Soften(page.ToRgba(), 100, PageEdge.Right)!.Image), InPicture));
+        Assert.Equal(0, LargestChange(page, GrayImage.Luma(PageCalls.Soften(page.ToRgba(), 100, PageEdge.Right)!.Image), InPicture));
         foreach (int shift in new[] { 0, 1, 2 })
         {
             Assert.Equal(0, LargestChangeAt300Dpi(page, InPicture, shift));
@@ -333,7 +333,7 @@ public class SpineShadowTests
     public void FlatTintReachingTheSpine_IsLeftAlone()
     {
         var shadowed = TestPages.TintBookPage();
-        var result = SpineShadow.Soften(shadowed.ToRgba(), 100, PageEdge.Right);
+        var result = PageCalls.Soften(shadowed.ToRgba(), 100, PageEdge.Right);
         Assert.NotNull(result);
         var softened = GrayImage.Luma(result.Image);
         // A flat gray band reaching the spine looks like shadowed paper close up, but not beside the blocks around it.
@@ -358,12 +358,12 @@ public class SpineShadowTests
                 {
                     var page = BarPage(width, tint, ramp);
                     Assert.Null(SpineShadow.Estimate(page, PageEdge.Right));
-                    Assert.Null(SpineShadow.Soften(TestPages.Enlarged(page, 3), 300, PageEdge.Right));
+                    Assert.Null(PageCalls.Soften(TestPages.Enlarged(page, 3), 300, PageEdge.Right));
                 }
             }
         }
         // A shadow as narrow and faint (0.2 in, 10 % deep) fades gradually, and is softened.
-        Assert.NotNull(SpineShadow.Soften(TestPages.BookPage(100, 100, 20, 0xB00C0029).ToRgba(), 100, PageEdge.Right));
+        Assert.NotNull(PageCalls.Soften(TestPages.BookPage(100, 100, 20, 0xB00C0029).ToRgba(), 100, PageEdge.Right));
     }
 
     // MARK: - Pages left alone
@@ -371,15 +371,15 @@ public class SpineShadowTests
     [Fact]
     public void PagesWithoutAShadow_AreLeftAlone()
     {
-        Assert.Null(SpineShadow.Soften(TestPages.UnshadowedBookPage().ToRgba(), 100, PageEdge.Right));
-        Assert.Null(SpineShadow.Soften(TestPages.UnshadowedPictureBookPage().ToRgba(), 100, PageEdge.Right));
+        Assert.Null(PageCalls.Soften(TestPages.UnshadowedBookPage().ToRgba(), 100, PageEdge.Right));
+        Assert.Null(PageCalls.Soften(TestPages.UnshadowedPictureBookPage().ToRgba(), 100, PageEdge.Right));
         // The shadow is on the right: the left edge has none.
-        Assert.Null(SpineShadow.Soften(TestPages.ShadowedBookPage().ToRgba(), 100, PageEdge.Left));
+        Assert.Null(PageCalls.Soften(TestPages.ShadowedBookPage().ToRgba(), 100, PageEdge.Left));
         Assert.Null(SpineShadow.Estimate(TestPages.ShadowedBookPage(), PageEdge.Top));
         // A shadow too faint to matter (3 %), a dark page, a page too narrow for a band.
-        Assert.Null(SpineShadow.Soften(TestPages.BookPage(30, 30, 80, 0xB00C0023).ToRgba(), 100, PageEdge.Right));
-        Assert.Null(SpineShadow.Soften(RgbaImage.Filled(550, 850, 60, 60, 60), 100, PageEdge.Right));
-        Assert.Null(SpineShadow.Soften(RgbaImage.Filled(40, 850, 200, 200, 200), 100, PageEdge.Right));
+        Assert.Null(PageCalls.Soften(TestPages.BookPage(30, 30, 80, 0xB00C0023).ToRgba(), 100, PageEdge.Right));
+        Assert.Null(PageCalls.Soften(RgbaImage.Filled(550, 850, 60, 60, 60), 100, PageEdge.Right));
+        Assert.Null(PageCalls.Soften(RgbaImage.Filled(40, 850, 200, 200, 200), 100, PageEdge.Right));
     }
 
     [Fact]
@@ -389,12 +389,12 @@ public class SpineShadowTests
         var c = new TestPages.Canvas(550, 850, 245, 0xB00C0024);
         c.TextBlock(60, 60, 300, 36, 20, 40, new TestPages.Rng(0xB00C0025));
         c.Picture(380, 0, 170, 850);
-        Assert.Null(SpineShadow.Soften(c.Gray().ToRgba(), 100, PageEdge.Right));
+        Assert.Null(PageCalls.Soften(c.Gray().ToRgba(), 100, PageEdge.Right));
         // A dark stripe 0.5 in from the edge, the paper at the edge as bright as elsewhere: not the spine's shadow.
         var stripe = new TestPages.Canvas(550, 850, 245, 0xB00C0026);
         stripe.TextBlock(60, 60, 400, 36, 20, 40, new TestPages.Rng(0xB00C0027));
         stripe.FillRect(470, 0, 30, 850, 150);
-        Assert.Null(SpineShadow.Soften(stripe.Gray().ToRgba(), 100, PageEdge.Right));
+        Assert.Null(PageCalls.Soften(stripe.Gray().ToRgba(), 100, PageEdge.Right));
     }
 
     [Fact]

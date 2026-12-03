@@ -357,7 +357,7 @@ public class CcittG4EncoderTests
     [Fact]
     public void Encode_OfAnImage_IsTheEncodingOfItsPackedBits()
     {
-        var page = ImagePipeline.Apply(new AdjustmentSettings(), TestPages.TextPage().ToRgba(), ColorMode.BlackWhite);
+        var page = PageCalls.Apply(new AdjustmentSettings(), TestPages.TextPage().ToRgba(), ColorMode.BlackWhite);
         Assert.Equal(CcittG4Encoder.Encode(Bilevel.Pack(page), page.Width, page.Height), CcittG4Encoder.Encode(page));
         var g4 = PdfCcittImage.Encode(page);
         Assert.Equal((page.Width, page.Height), (g4.Width, g4.Height));

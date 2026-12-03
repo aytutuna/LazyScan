@@ -253,9 +253,9 @@ public class PageProcessorTests
         s.Adjustments.BlackWhiteThreshold = 0.7;
         var scanned = Page(TextImage);
         var result = PageProcessor.ForScan(s).Process([scanned]);
-        Assert.Equal(BlankPageDetector.Analyze(TextImage, 100), result.Pages[0].Blank);
+        Assert.Equal(PageCalls.Analyze(TextImage, 100), result.Pages[0].Blank);
         Assert.NotEqual(TextImage.Pixels, result.Pages[0].Image.Pixels);
-        Assert.NotEqual(BlankPageDetector.Analyze(result.Pages[0].Image, 100), result.Pages[0].Blank);
+        Assert.NotEqual(PageCalls.Analyze(result.Pages[0].Image, 100), result.Pages[0].Blank);
         Assert.Equal(ColorMode.BlackWhite, result.Pages[0].ColorMode);
     }
 
@@ -267,7 +267,7 @@ public class PageProcessorTests
         var processor = new PageProcessor([new BlankDetectionStep(new BlankPageOptions()), bar]);
         var result = processor.Process([Page(BlankImage)]);
         Assert.True(result.Pages[0].Blank!.IsBlank);
-        Assert.False(BlankPageDetector.Analyze(result.Pages[0].Image, 100).IsBlank);
+        Assert.False(PageCalls.Analyze(result.Pages[0].Image, 100).IsBlank);
     }
 
     private sealed class BarStep : IPageStep
@@ -415,7 +415,7 @@ public class PageProcessorTests
         s.Document.AutoStraighten = true;
         var page = PageProcessor.ForScan(s).Process([Page(SheetImage)]).Pages[0];
         Assert.Equal(ColorMode.Grayscale, page.ColorMode);
-        Assert.Equal(ImagePipeline.Apply(s.Adjustments, SheetImage, ColorMode.Grayscale).Pixels, page.Alternate!.Image!.Pixels);
+        Assert.Equal(PageCalls.Apply(s.Adjustments, SheetImage, ColorMode.Grayscale).Pixels, page.Alternate!.Image!.Pixels);
         Assert.NotNull(page.Geometry);
     }
 
@@ -1106,7 +1106,7 @@ public class PageProcessorTests
         Assert.Equal(" 1 straightened. Spine shadow softened on 1 page.", PageCorrections.ScanNote([both, original]));
         // The adjustments reach both versions.
         var gray = new AdjustmentStep(new AdjustmentSettings(), ColorMode.Grayscale).Apply(both);
-        Assert.Equal(ImagePipeline.Apply(new AdjustmentSettings(), SheetImage, ColorMode.Grayscale).Pixels, gray.Alternate!.Image!.Pixels);
+        Assert.Equal(PageCalls.Apply(new AdjustmentSettings(), SheetImage, ColorMode.Grayscale).Pixels, gray.Alternate!.Image!.Pixels);
         Assert.Equal(result, gray.SpineShadow);
     }
 

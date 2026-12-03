@@ -10,7 +10,7 @@ public class BlankPageDetectorTests
     private static readonly BlankSensitivity[] Levels = [BlankSensitivity.Low, BlankSensitivity.Medium, BlankSensitivity.High];
 
     private static BlankPageResult Check(GrayImage page, BlankSensitivity sensitivity = BlankSensitivity.Medium) =>
-        BlankPageDetector.Analyze(page, new BlankPageOptions { Sensitivity = sensitivity });
+        PageCalls.Analyze(page, new BlankPageOptions { Sensitivity = sensitivity });
 
     [Fact]
     public void Fixtures_AreTheSameBytesOnBothPlatforms()
@@ -169,7 +169,7 @@ public class BlankPageDetectorTests
         var scan = Colored(TestPages.NoisyBlank(), 200, 500, 450, 15, 255, 245, 100);
         foreach (var level in Levels)
         {
-            var result = BlankPageDetector.Analyze(scan, 100, new BlankPageOptions { Sensitivity = level });
+            var result = PageCalls.Analyze(scan, 100, new BlankPageOptions { Sensitivity = level });
             Assert.False(result.IsBlank, $"{level}: coverage {result.InkCoverage}");
         }
         Assert.True(Check(GrayImage.From(scan, 100)).IsBlank);
@@ -181,7 +181,7 @@ public class BlankPageDetectorTests
         var scan = Colored(TestPages.CleanBlank(), 300, 600, 150, 60, 200, 215, 245);
         foreach (var level in Levels)
         {
-            var result = BlankPageDetector.Analyze(scan, 100, new BlankPageOptions { Sensitivity = level });
+            var result = PageCalls.Analyze(scan, 100, new BlankPageOptions { Sensitivity = level });
             Assert.False(result.IsBlank, $"{level}: coverage {result.InkCoverage}");
         }
         Assert.True(Check(GrayImage.From(scan, 100)).IsBlank);
@@ -191,7 +191,7 @@ public class BlankPageDetectorTests
     public void PaperThatIsColoredAllOver_IsStillPaper()
     {
         var scan = Colored(TestPages.NoisyBlank(), 0, 0, TestPages.Width, TestPages.Height, 250, 245, 150);
-        Assert.True(BlankPageDetector.Analyze(scan, 100).IsBlank);
+        Assert.True(PageCalls.Analyze(scan, 100).IsBlank);
     }
 
     [Fact]
@@ -208,7 +208,7 @@ public class BlankPageDetectorTests
     [Fact]
     public void TheMargin_KeepsEdgeShadowsAndHolesOut()
     {
-        var noMargin = BlankPageDetector.Analyze(TestPages.NoisyBlank(), new BlankPageOptions { MarginInches = 0 });
+        var noMargin = PageCalls.Analyze(TestPages.NoisyBlank(), new BlankPageOptions { MarginInches = 0 });
         Assert.False(noMargin.IsBlank);
         Assert.True(noMargin.InkCoverage > 0.01);
     }
@@ -222,7 +222,7 @@ public class BlankPageDetectorTests
             var gray = GrayImage.From(scan, 300);
             Assert.Equal((100.0, page.Width, page.Height), (gray.Dpi, gray.Width, gray.Height));
             Assert.Equal(page.Pixels, gray.Pixels);
-            Assert.Equal(Check(page), BlankPageDetector.Analyze(scan, 300));
+            Assert.Equal(Check(page), PageCalls.Analyze(scan, 300));
             Assert.True(name.Length > 0);
         }
     }
@@ -232,10 +232,10 @@ public class BlankPageDetectorTests
     {
         // 50 dpi: half the pixels; marks and tiles scale with it.
         var blank = GrayImage.Filled(425, 550, 240, dpi: 50);
-        Assert.True(BlankPageDetector.Analyze(blank).IsBlank);
+        Assert.True(PageCalls.Analyze(blank).IsBlank);
         var text = TestPages.OneTextLine().Downsampled(425, 550);
         Assert.Equal(50, text.Dpi);
-        Assert.False(BlankPageDetector.Analyze(text).IsBlank);
+        Assert.False(PageCalls.Analyze(text).IsBlank);
     }
 
     [Fact]
@@ -243,21 +243,21 @@ public class BlankPageDetectorTests
     {
         // A 3.5 × 2 in card: the edge band and hole band of a full page would leave almost nothing.
         var card = GrayImage.Filled(350, 200, 245);
-        Assert.True(BlankPageDetector.Analyze(card).IsBlank);
+        Assert.True(PageCalls.Analyze(card).IsBlank);
         var pixels = (byte[])card.Pixels.Clone();
         for (int x = 60; x < 290; x++)
         {
             for (int y = 95; y < 105; y++) pixels[y * 350 + x] = (byte)((x / 4) % 2 == 0 ? 40 : 245);
         }
-        Assert.False(BlankPageDetector.Analyze(new GrayImage(350, 200, pixels)).IsBlank);
+        Assert.False(PageCalls.Analyze(new GrayImage(350, 200, pixels)).IsBlank);
     }
 
     [Fact]
     public void ATinyImage_IsNotBlank()
     {
-        var result = BlankPageDetector.Analyze(GrayImage.Filled(3, 3, 255));
+        var result = PageCalls.Analyze(GrayImage.Filled(3, 3, 255));
         Assert.False(result.IsBlank);
-        Assert.False(BlankPageDetector.Analyze(GrayImage.Filled(1, 1, 255)).IsBlank);
+        Assert.False(PageCalls.Analyze(GrayImage.Filled(1, 1, 255)).IsBlank);
     }
 
     [Fact]
