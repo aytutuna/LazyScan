@@ -231,4 +231,25 @@ public class PageScannerTests
         Assert.False(scan.AnalyzeBlank(new BlankPageOptions { MarginInches = double.NaN }).IsBlank);
         Assert.Equal(GlareReading.None, scan.MeasureGlare(PageScenes.Rect(0, 0, double.NaN, 10)));
     }
+
+    [Fact]
+    public void AStepThatCannotRunLeavesThePageAsItWas()
+    {
+        var page = new ScannedPage(PageScenes.Scene("gradient").Image, 300, ColorMode.Color) { Source = PageSource.Scanner };
+        Assert.Same(page, new AdjustmentStep(new AdjustmentSettings { Brightness = double.NaN }, ColorMode.Color).Apply(page));
+        Assert.Same(page, new CleanUpStep(DocumentEnhanceMode.Gray, double.NaN).Apply(page));
+    }
+
+    [Fact]
+    public void ThePageAndItsOtherVersionAreAdjustedTogether()
+    {
+        var asScanned = PageScenes.Scene("marker").Image;
+        var page = new ScannedPage(asScanned, 300, ColorMode.Color)
+            .WithGeometry(PageScenes.Scene("gradient").Image, new PageGeometry(true, 0, GeometryBasis.PageEdges));
+        var step = new AdjustmentStep(new AdjustmentSettings { Contrast = 1.5 }, ColorMode.Grayscale);
+        var done = step.Apply(page);
+        Assert.NotSame(page, done);
+        Assert.Equal(PageScanner.Adjust(step.Adjustments, asScanned, ColorMode.Grayscale, 300)!.Pixels, done.Alternate!.Image!.Pixels);
+        Assert.Equal(PageScanner.Adjust(step.Adjustments, page.Image, ColorMode.Grayscale, 300)!.Pixels, done.Image.Pixels);
+    }
 }
