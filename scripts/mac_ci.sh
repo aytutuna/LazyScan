@@ -195,7 +195,7 @@ mac() {
   fi
 }
 
-# The shared Swift suite and the iPhone's own tests on the iOS Simulator.
+# The shared Swift suite and the iPhone's own tests on the iOS Simulator, then the app's UI tests on an iPad.
 ios-kit() {
   bash scripts/fetch_docaligner.sh
   python3 scripts/gen_l10n.py
@@ -214,6 +214,52 @@ ios-kit() {
   if ! xcrun simctl list runtimes | grep -q 'iOS 18\.'; then
     echo "SKIPPED the iOS 18 run: the Mac has no iOS 18 Simulator runtime"
   fi
+  ipad
+}
+
+# The UI tests and the screenshot walk on an iPad Pro 13-inch (the 2064 x 2752 size the App Store asks for). They run
+# with the package tests so that neither job comes near the runner's 90 minutes.
+ipad() {
+  bash scripts/fetch_docaligner.sh
+  python3 scripts/gen_l10n.py
+  xcodegen_project ios/project.yml ios/LazyScaniOS/Info.plist l10n/out/languages.ios.txt
+  sim "Lazy Scan iPad CI" com.apple.CoreSimulator.SimDeviceType.iPad-Pro-13-inch-M5-16GB 26.5
+  local ipad=$udid pad=$root/.scratch/ipad-build
+  xcodebuild build-for-testing \
+    -project ios/LazyScaniOS.xcodeproj \
+    -scheme LazyScaniOS \
+    -configuration Release \
+    -destination "platform=iOS Simulator,id=$ipad" \
+    -derivedDataPath "$pad" \
+    CODE_SIGNING_ALLOWED=NO
+  rm -rf .scratch/ios-ipad-tests.xcresult .scratch/ios-ipad-shots-tests.xcresult
+  # Right after the boot xcodebuild sometimes does not see the device yet (exit 70); once more then.
+  local attempt status
+  for attempt in 1 2; do
+    status=0
+    xcodebuild test-without-building \
+      -project ios/LazyScaniOS.xcodeproj \
+      -scheme LazyScaniOS \
+      -configuration Release \
+      -destination "platform=iOS Simulator,id=$ipad" \
+      -derivedDataPath "$pad" \
+      -skip-testing:LazyScaniOSUITests/ScreenshotTests \
+      -resultBundlePath "$root/.scratch/ios-ipad-tests.xcresult" \
+      CODE_SIGNING_ALLOWED=NO || status=$?
+    [ "$status" -eq 70 ] || break
+    rm -rf .scratch/ios-ipad-tests.xcresult
+    sleep 30
+  done
+  [ "$status" -eq 0 ] || exit "$status"
+  xcodebuild test-without-building \
+    -project ios/LazyScaniOS.xcodeproj \
+    -scheme LazyScaniOS \
+    -configuration Release \
+    -destination "platform=iOS Simulator,id=$ipad" \
+    -derivedDataPath "$pad" \
+    -only-testing:LazyScaniOSUITests/ScreenshotTests \
+    -resultBundlePath "$root/.scratch/ios-ipad-shots-tests.xcresult" \
+    CODE_SIGNING_ALLOWED=NO || echo "The iPad screenshot walk failed (not fatal)"
 }
 
 ios-app() {
@@ -278,45 +324,6 @@ ios-app() {
     -resultBundlePath "$root/.scratch/ios-rtl-tests.xcresult" \
     CODE_SIGNING_ALLOWED=NO || echo "The right-to-left walk failed (not fatal)"
   xcrun simctl shutdown "$iphone" || true
-
-  # The UI tests and the screenshot walk on an iPad Pro 13-inch (the 2064 x 2752 size the App Store asks for).
-  sim "Lazy Scan iPad CI" com.apple.CoreSimulator.SimDeviceType.iPad-Pro-13-inch-M5-16GB 26.5
-  local ipad=$udid pad=$root/.scratch/ipad-build
-  xcodebuild build-for-testing \
-    -project ios/LazyScaniOS.xcodeproj \
-    -scheme LazyScaniOS \
-    -configuration Release \
-    -destination "platform=iOS Simulator,id=$ipad" \
-    -derivedDataPath "$pad" \
-    CODE_SIGNING_ALLOWED=NO
-  rm -rf .scratch/ios-ipad-tests.xcresult .scratch/ios-ipad-shots-tests.xcresult
-  # Right after the boot xcodebuild sometimes does not see the device yet (exit 70); once more then.
-  local attempt status
-  for attempt in 1 2; do
-    status=0
-    xcodebuild test-without-building \
-      -project ios/LazyScaniOS.xcodeproj \
-      -scheme LazyScaniOS \
-      -configuration Release \
-      -destination "platform=iOS Simulator,id=$ipad" \
-      -derivedDataPath "$pad" \
-      -skip-testing:LazyScaniOSUITests/ScreenshotTests \
-      -resultBundlePath "$root/.scratch/ios-ipad-tests.xcresult" \
-      CODE_SIGNING_ALLOWED=NO || status=$?
-    [ "$status" -eq 70 ] || break
-    rm -rf .scratch/ios-ipad-tests.xcresult
-    sleep 30
-  done
-  [ "$status" -eq 0 ] || exit "$status"
-  xcodebuild test-without-building \
-    -project ios/LazyScaniOS.xcodeproj \
-    -scheme LazyScaniOS \
-    -configuration Release \
-    -destination "platform=iOS Simulator,id=$ipad" \
-    -derivedDataPath "$pad" \
-    -only-testing:LazyScaniOSUITests/ScreenshotTests \
-    -resultBundlePath "$root/.scratch/ios-ipad-shots-tests.xcresult" \
-    CODE_SIGNING_ALLOWED=NO || echo "The iPad screenshot walk failed (not fatal)"
 }
 
 testflight() {
