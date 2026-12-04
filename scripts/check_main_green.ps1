@@ -1,6 +1,6 @@
 # Stops unless HEAD is the tip of origin/main, the working tree is clean and ci.yml passed on the commit.
 # The Store package and the Android bundle are built on this PC, so they check here what the upload
-# workflows check in scripts/check_main_green.sh.
+# Mac runner checks (SharedKit mac/run.sh).
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot
 $head = (git -C $root rev-parse HEAD).Trim()
