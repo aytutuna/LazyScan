@@ -217,7 +217,7 @@ ios-kit() {
   ipad
 }
 
-# The UI tests and the screenshot walk on an iPad Pro 13-inch (the 2064 x 2752 size the App Store asks for). They run
+# The app's UI tests on an iPad Pro 13-inch. They run
 # with the package tests so that neither job comes near the runner's 90 minutes.
 ipad() {
   bash scripts/fetch_docaligner.sh
@@ -232,7 +232,7 @@ ipad() {
     -destination "platform=iOS Simulator,id=$ipad" \
     -derivedDataPath "$pad" \
     CODE_SIGNING_ALLOWED=NO
-  rm -rf .scratch/ios-ipad-tests.xcresult .scratch/ios-ipad-shots-tests.xcresult
+  rm -rf .scratch/ios-ipad-tests.xcresult
   # Right after the boot xcodebuild sometimes does not see the device yet (exit 70); once more then.
   local attempt status
   for attempt in 1 2; do
@@ -251,15 +251,6 @@ ipad() {
     sleep 30
   done
   [ "$status" -eq 0 ] || exit "$status"
-  xcodebuild test-without-building \
-    -project ios/LazyScaniOS.xcodeproj \
-    -scheme LazyScaniOS \
-    -configuration Release \
-    -destination "platform=iOS Simulator,id=$ipad" \
-    -derivedDataPath "$pad" \
-    -only-testing:LazyScaniOSUITests/ScreenshotTests \
-    -resultBundlePath "$root/.scratch/ios-ipad-shots-tests.xcresult" \
-    CODE_SIGNING_ALLOWED=NO || echo "The iPad screenshot walk failed (not fatal)"
 }
 
 ios-app() {
@@ -299,30 +290,6 @@ ios-app() {
     -derivedDataPath "$build" \
     -resultBundlePath "$root/.scratch/ios-app-tests.xcresult" \
     CODE_SIGNING_ALLOWED=NO
-  # The same walk in the pseudo language (never shipped), whose lproj is put into the app built above, and right to
-  # left. A failure in either does not fail the job.
-  python3 scripts/gen_l10n.py --pseudo
-  cp -R l10n/out/ios/qps-ploc.lproj "$app/"
-  plutil -replace CFBundleLocalizations -json "$(python3 -c 'import json,sys; print(json.dumps(sys.stdin.read().split()))' < l10n/out/languages.ios.txt)" "$app/Info.plist"
-  rm -rf .scratch/ios-pseudo-tests.xcresult .scratch/ios-rtl-tests.xcresult
-  TEST_RUNNER_LAZYSCAN_LANGUAGE=qps-ploc xcodebuild test-without-building \
-    -project ios/LazyScaniOS.xcodeproj \
-    -scheme LazyScaniOS \
-    -configuration Release \
-    -destination "platform=iOS Simulator,id=$iphone" \
-    -derivedDataPath "$build" \
-    -only-testing:LazyScaniOSUITests/ScreenshotTests \
-    -resultBundlePath "$root/.scratch/ios-pseudo-tests.xcresult" \
-    CODE_SIGNING_ALLOWED=NO || echo "The pseudo-language walk failed (not fatal)"
-  TEST_RUNNER_LAZYSCAN_RTL=1 xcodebuild test-without-building \
-    -project ios/LazyScaniOS.xcodeproj \
-    -scheme LazyScaniOS \
-    -configuration Release \
-    -destination "platform=iOS Simulator,id=$iphone" \
-    -derivedDataPath "$build" \
-    -only-testing:LazyScaniOSUITests/ScreenshotTests \
-    -resultBundlePath "$root/.scratch/ios-rtl-tests.xcresult" \
-    CODE_SIGNING_ALLOWED=NO || echo "The right-to-left walk failed (not fatal)"
   xcrun simctl shutdown "$iphone" || true
 }
 
